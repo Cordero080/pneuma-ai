@@ -1041,6 +1041,34 @@ async function resolveToolUse(toolUse) {
   }
 }
 
+// Shared tool-use loop for both generation paths (streaming + buffered).
+// While the model asks for a tool, run it, append the result, and fetch the
+// model's next turn via getNext(messages) — the one thing the two paths differ on.
+// Returns the final response and the accumulated messages.
+async function runToolLoop(response, messages, getNext) {
+  while (response.stop_reason === "tool_use") {
+    const toolUse = response.content.find((b) => b.type === "tool_use");
+    if (!toolUse) break;
+    const result = await resolveToolUse(toolUse);
+    messages = [
+      ...messages,
+      { role: "assistant", content: response.content },
+      {
+        role: "user",
+        content: [
+          {
+            type: "tool_result",
+            tool_use_id: toolUse.id,
+            content: JSON.stringify(result),
+          },
+        ],
+      },
+    ];
+    response = await getNext(messages);
+  }
+  return { response, messages };
+}
+
 // Wraps anthropic.messages.stream() with:
 //   - ANSWER: prefix detection & stripping (state machine)
 //   - Tool use loop (non-streaming for tool calls, streaming for final response)
@@ -1140,31 +1168,20 @@ async function streamGeneration(
   let finalMessage = await stream.finalMessage();
   handler.flush();
 
-  while (finalMessage.stop_reason === "tool_use") {
-    const toolUse = finalMessage.content.find((b) => b.type === "tool_use");
-    if (!toolUse) break;
-    const result = await resolveToolUse(toolUse);
-    currentMessages = [
-      ...currentMessages,
-      { role: "assistant", content: finalMessage.content },
-      {
-        role: "user",
-        content: [
-          {
-            type: "tool_result",
-            tool_use_id: toolUse.id,
-            content: JSON.stringify(result),
-          },
-        ],
-      },
-    ];
-    // Stream the follow-up (after tool result) with a fresh handler
-    stream = anthropic.messages.stream(makeParams(currentMessages));
-    handler = makeHandler();
-    stream.on("text", handler.handle);
-    finalMessage = await stream.finalMessage();
-    handler.flush();
-  }
+  // Follow-up turns after a tool call: re-stream with a fresh text handler.
+  const streamNext = async (messages) => {
+    const s = anthropic.messages.stream(makeParams(messages));
+    const h = makeHandler();
+    s.on("text", h.handle);
+    const fm = await s.finalMessage();
+    h.flush();
+    return fm;
+  };
+  ({ response: finalMessage, messages: currentMessages } = await runToolLoop(
+    finalMessage,
+    currentMessages,
+    streamNext,
+  ));
 
   const finalText =
     finalMessage.content.find((b) => b.type === "text")?.text ?? "";
@@ -1312,46 +1329,28 @@ Do NOT ask the user what they want or need before answering — that is deflecti
       );
     } else {
       // Non-streaming path (unchanged)
-      let response = await anthropic.messages.create({
-        model: MODELS.main,
-        max_tokens: 4000,
-        temperature: 0.8,
-        system: systemBlocks,
-        messages: toolMessages,
-        tools: [PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL],
-        tool_choice: { type: "auto" },
-      });
-
-      while (response.stop_reason === "tool_use") {
-        const toolUse = response.content.find((b) => b.type === "tool_use");
-        if (!toolUse) break;
-        const result = await resolveToolUse(toolUse);
-        toolMessages = [
-          ...toolMessages,
-          { role: "assistant", content: response.content },
-          {
-            role: "user",
-            content: [
-              {
-                type: "tool_result",
-                tool_use_id: toolUse.id,
-                content: JSON.stringify(result),
-              },
-            ],
-          },
-        ];
-        response = await anthropic.messages.create({
+      const bufferedCall = (messages) =>
+        anthropic.messages.create({
           model: MODELS.main,
           max_tokens: 4000,
           temperature: 0.8,
           system: systemBlocks,
-          messages: toolMessages,
+          messages,
           tools: [PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL],
           tool_choice: { type: "auto" },
         });
-      }
-      finalText = response.content.find((b) => b.type === "text")?.text ?? "";
-      usage = response.usage;
+      const firstResponse = await bufferedCall(toolMessages);
+      const looped = await runToolLoop(
+        firstResponse,
+        toolMessages,
+        bufferedCall,
+      );
+      // Carry the accumulated messages back (incl. tool results) — a later
+      // regeneration path reads toolMessages, matching the old loop's behavior.
+      toolMessages = looped.messages;
+      finalText =
+        looped.response.content.find((b) => b.type === "text")?.text ?? "";
+      usage = looped.response.usage;
     }
 
     // Track token usage
