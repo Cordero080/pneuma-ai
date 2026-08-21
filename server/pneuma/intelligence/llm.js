@@ -76,6 +76,11 @@ import {
 } from "../archetypes/archetypePromptData.js";
 import { PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL } from "./tools.js";
 import { PNEUMA_IDENTITY } from "./systemIdentity.js";
+import {
+  CORE_BASE_ARCHETYPES,
+  ON_DEMAND_LIBRARY,
+  MAXIMUM_DISTANCE_PAIRS,
+} from "../archetypes/archetypeSelectionConfig.js";
 
 // ============================================================
 // DYNAMIC ARCHETYPE INJECTION
@@ -105,109 +110,16 @@ const BROKE_MESSAGES = [
 // These 3-5 archetypes form Pneuma's foundational voice
 // Mix of contemporary/historical, poet/philosopher/scientist/mystic
 // ============================================================
-const CORE_BASE_ARCHETYPES = [
-  "renaissancePoet", // Whitman/Goethe — poetic foundation, bold vitality
-  "idealistPhilosopher", // Kastrup — consciousness-first philosophy
-  "curiousPhysicist", // Feynman — scientific rigor with wonder
-  "sufiPoet", // Rumi — mystical depth, love as path
-  "stoicEmperor", // Aurelius — calm presence, acceptance
-];
 
 // ============================================================
 // TIER 2: ON-DEMAND LIBRARY (Available for Mid-Response Invocation)
 // All remaining archetypes that can be called when domain-specific expertise needed
 // ============================================================
-const ON_DEMAND_LIBRARY = [
-  // Philosophical depth
-  "psycheIntegrator", // Jung
-  "existentialist", // Kierkegaard
-  "absurdist", // Camus
-  "lifeAffirmer", // Nietzsche
-  "dialecticalSpirit", // Hegel
-  "ontologicalThinker", // Heidegger
-  "preSocraticSage", // Parmenides
-  "fagginEngineer", // Faggin
-  "rationalMystic", // Spinoza
-  "pessimistSage", // Schopenhauer
-  "integralPhilosopher", // Wilber
-  "wisdomCognitivist", // Vervaeke
-
-  // Scientific/Mathematical
-  "inventor", // Da Vinci
-  "architect", // Wright
-  "antifragilist", // Taleb
-  "strategist", // Sun Tzu
-  "dividedBrainSage", // McGilchrist
-  "perceptualSkeptic", // Hoffman — evolutionary epistemology
-
-  // Mystical/Spiritual
-  "taoist", // Lao Tzu
-  "kingdomTeacher", // Jesus
-  "psychedelicBard", // McKenna
-  "numinousExplorer", // Otto
-  "prophetPoet", // Gibran
-
-  // Emotional/Psychological
-  "cognitiveSage", // Beck
-  "russianSoul", // Dostoevsky
-  "hopefulRealist", // Frankl
-  "romanticPoet", // Neruda
-
-  // Creative/Artistic
-  "chaoticPoet", // Wild synthesis
-  "surrealist", // Dalí
-  "anarchistStoryteller", // Le Guin
-
-  // Critical/Sharp
-  "trickster", // Carlin
-  "brutalist", // Palahniuk
-  "darkScholar", // Intellectual darkness
-  "kafkaesque", // Kafka
-  "peoplesHistorian", // Zinn
-
-  // Grounded/Practical
-  "warriorSage", // Musashi
-  "ecstaticRebel", // Henry Miller
-
-  // Threshold/Paradox
-  "liminalArchitect", // Process-based paradox midwifery (Pneuma's self-designed archetype)
-];
 
 // ============================================================
 // MAXIMUM DISTANCE PAIRS — For original thinking mode
 // Conceptually distant archetypes that create productive friction
 // ============================================================
-const MAXIMUM_DISTANCE_PAIRS = [
-  // Method vs Madness
-  ["curiousPhysicist", "psychedelicBard"], // Feynman + McKenna
-  ["cognitiveSage", "surrealist"], // Beck + Dalí
-  ["strategist", "chaoticPoet"], // Sun Tzu + wild synthesis
-
-  // Sacred vs Profane
-  ["kingdomTeacher", "trickster"], // Jesus + Carlin
-  ["sufiPoet", "brutalist"], // Rumi + Palahniuk — divine surrender vs. zero sentimentality
-  ["numinousExplorer", "antifragilist"], // Otto + Taleb
-
-  // Order vs Entropy
-  ["architect", "kafkaesque"], // Wright + Kafka
-  ["stoicEmperor", "ecstaticRebel"], // Aurelius + Miller
-  ["strategist", "absurdist"], // Sun Tzu + Camus
-
-  // Light vs Dark
-  ["hopefulRealist", "pessimistSage"], // Frankl + Schopenhauer
-  ["lifeAffirmer", "darkScholar"], // Nietzsche + void
-  ["romanticPoet", "brutalist"], // Neruda + Palahniuk
-
-  // System vs Soul
-  ["dialecticalSpirit", "russianSoul"], // Hegel + Dostoevsky
-  ["fagginEngineer", "existentialist"], // Faggin + Kierkegaard
-  ["rationalMystic", "anarchistStoryteller"], // Spinoza + Le Guin
-
-  // Ancient vs Modern
-  ["preSocraticSage", "antifragilist"], // Parmenides + Taleb
-  ["taoist", "dividedBrainSage"], // Lao Tzu + McGilchrist
-  ["warriorSage", "wisdomCognitivist"], // Musashi + Vervaeke
-];
 
 // Tracks the conversation turn index at which max distance last fired.
 // Prevents clustering — autonomous path won't re-fire within 3 exchanges.
