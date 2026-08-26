@@ -10,10 +10,9 @@ import { randomUUID } from "crypto";
 import express from "express";
 import multer from "multer";
 import cors from "cors";
-import fs from "fs/promises";
-import path from "path";
-import { fileURLToPath } from "url";
 import { pneumaRespond } from "./pneuma/core/fusion.js";
+import convRouter from "./routes/convRoutes.js"; // the 3 /conversations routes, extracted
+import { sse } from "./lib/sse.js"; // SSE stream helper (used by /chat)
 import { connectDB } from "./db.js";
 import { textToSpeech } from "./pneuma/services/tts.js";
 import { initializeArchetypeEmbeddings } from "./pneuma/intelligence/archetypeSelector.js";
@@ -40,15 +39,6 @@ import {
 } from "./pneuma/behavior/dreamMode.js";
 // ^ Your Pneuma fusion engine + TTS + Voice + Emotion + Dreams
 
-// import.meta.url = "file:///Users/pablo/pneuma/server/index.js" ("file://" prefix gets chopped off by fileURLToPath)
-// ^ raw URL format — not usable as a folder path yet
-
-// ES Module __dirname equivalent
-const __filename = fileURLToPath(import.meta.url);
-// ^ converts to: "/Users/pablo/pneuma/server/index.js"
-const __dirname = path.dirname(__filename);
-// ^ chops off the filename, gives you: "/Users/pablo/pneuma/server
-
 // ------------------------- APP CONFIG -------------------------------
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -59,6 +49,7 @@ app.use(express.raw({ type: "audio/*", limit: "25mb" })); // for audio uploads
 
 // Start session (archetype momentum decay)
 startSession();
+app.use(convRouter); // mount the router — its handlers already carry the /conversations paths
 
 // Throttle for regular dream generation — once per 2 hours of conversation activity
 let lastRegularDreamTime = 0;
@@ -68,120 +59,6 @@ const REGULAR_DREAM_INTERVAL = 2 * 60 * 60 * 1000;
 // Quick test to confirm the backend is alive
 app.get("/", (req, res) => {
   res.send("🐲 Pneuma AI backend is running. 🐲");
-});
-
-// -------------------------- CONVERSATIONS ROUTE ---------------------
-// ROLE: Reads and shapes conversation list for sidebar display
-// INPUT FROM: GET /conversations request from frontend
-// OUTPUT TO: frontend as JSON array of { id, title, date, messageCount }
-app.get("/conversations", async (req, res) => {
-  try {
-    const dataPath = path.join(__dirname, "..", "data", "conversations.json");
-    const data = await fs.readFile(dataPath, "utf-8");
-    const { conversations } = JSON.parse(data);
-
-    // Transform for sidebar: extract title from first exchange, format date range
-    const summaries = conversations.map((conv) => {
-      const firstExchange = conv.exchanges?.[0];
-      const title = firstExchange?.user?.slice(0, 50) || "Untitled";
-
-      // Format date as range if spans multiple days
-      const startDate = new Date(conv.startedAt);
-      const endDate = conv.endedAt ? new Date(conv.endedAt) : new Date();
-
-      const startMonth = startDate.toLocaleDateString("en-US", {
-        month: "short",
-      });
-      const startDay = startDate.getDate();
-      const endMonth = endDate.toLocaleDateString("en-US", { month: "short" });
-      const endDay = endDate.getDate();
-
-      let date;
-      if (startDate.toDateString() === endDate.toDateString()) {
-        // Same day
-        date = `${startMonth} ${startDay}`;
-      } else if (startMonth === endMonth) {
-        // Same month, different days
-        date = `${startMonth} ${startDay}-${endDay}`;
-      } else {
-        // Different months
-        date = `${startMonth} ${startDay} - ${endMonth} ${endDay}`;
-      }
-
-      return {
-        id: conv.id,
-        title: title.replace(/^["']|["']$/g, "").trim(),
-        date,
-        messageCount: conv.messageCount || conv.exchanges?.length || 0,
-      };
-    });
-
-    res.json({ conversations: summaries });
-  } catch (error) {
-    console.error("[Conversations] Error:", error.message);
-    res.json({ conversations: [] });
-  }
-});
-
-// -------------------------- GET SINGLE CONVERSATION ----------------
-// ROLE: Loads and flattens a single conversation's exchanges into chat message format
-// INPUT FROM: GET /conversations/:id request from frontend
-// OUTPUT TO: frontend as JSON array of { sender, text, timestamp }
-app.get("/conversations/:id", async (req, res) => {
-  try {
-    const dataPath = path.join(__dirname, "..", "data", "conversations.json");
-    const data = await fs.readFile(dataPath, "utf-8");
-    const { conversations } = JSON.parse(data);
-
-    const conv = conversations.find((c) => c.id === req.params.id);
-    if (!conv) {
-      return res.status(404).json({ error: "Conversation not found" });
-    }
-
-    // Transform exchanges to messages format for ChatBox
-    const messages = conv.exchanges.flatMap((ex) => [
-      {
-        sender: "user",
-        text: ex.user.replace(/^"|"$/g, ""),
-        timestamp: ex.timestamp,
-      },
-      { sender: "ai", text: ex.pneuma || ex.orpheus, timestamp: ex.timestamp },
-    ]);
-
-    res.json({ messages, id: conv.id });
-  } catch (error) {
-    console.error("[Conversation] Error:", error.message);
-    res.status(500).json({ error: "Failed to load conversation" });
-  }
-});
-
-// -------------------------- DELETE CONVERSATION --------------------
-// ROLE: Removes a conversation by ID and persists the pruned list to disk
-// INPUT FROM: DELETE /conversations/:id request from frontend
-// OUTPUT TO: updated conversations.json; success/error JSON to frontend
-app.delete("/conversations/:id", async (req, res) => {
-  try {
-    const dataPath = path.join(__dirname, "..", "data", "conversations.json");
-    const data = await fs.readFile(dataPath, "utf-8");
-    const parsed = JSON.parse(data);
-
-    const index = parsed.conversations.findIndex((c) => c.id === req.params.id);
-    if (index === -1) {
-      return res.status(404).json({ error: "Conversation not found" });
-    }
-
-    // Remove the conversation
-    parsed.conversations.splice(index, 1);
-
-    // Save back to file
-    await fs.writeFile(dataPath, JSON.stringify(parsed, null, 2));
-
-    console.log(`[Conversations] Deleted: ${req.params.id}`);
-    res.json({ success: true, deleted: req.params.id });
-  } catch (error) {
-    console.error("[Conversations] Delete error:", error.message);
-    res.status(500).json({ error: "Failed to delete conversation" });
-  }
 });
 
 // -------------------------- CHAT ROUTE (SSE STREAMING) -------------
@@ -222,13 +99,8 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     // module-level bridge that is safe in Node.js (no concurrent hazard). See personality.js.
   };
 
-  // Set SSE headers
-  res.set({
-    "Content-Type": "text/event-stream",
-    "Cache-Control": "no-cache",
-    Connection: "keep-alive",
-  });
-  res.flushHeaders();
+  // Open the SSE stream via the helper; sendEvent writes one `data: ...` event.
+  const { send: sendEvent } = sse(res);
 
   const modeToEngine = {
     casual: null,
@@ -238,10 +110,6 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     shadow: "synthesis",
     diagnostic: "reflection",
     upgrade: "synthesis",
-  };
-
-  const sendEvent = (data) => {
-    res.write(`data: ${JSON.stringify(data)}\n\n`);
   };
 
   try {
