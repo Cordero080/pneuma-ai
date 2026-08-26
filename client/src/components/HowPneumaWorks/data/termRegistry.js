@@ -157,6 +157,6 @@ export const TERM_REGISTRY = {
   momentum: {
     what: "Time-decaying activation weights that track which archetypes have been recently useful — biasing future selection toward voices that resonated.",
     inPneuma:
-      "archetypeMomentum.js updates weights after each exchange. Recently selected archetypes get a boost; all weights decay over time. Over many sessions, a default voice emerges from what worked — not hardcoded, earned through use. Momentum weights feed into archetypeSelector.js scoring alongside cosine similarity.",
+      "archetypeMomentum.js updates weights after each exchange. Recently selected archetypes get a boost (+0.02–0.04); all weights decay toward neutral 0.5 (rate 0.01) after 24h of inactivity. IMPORTANT: in the current code the momentum weight map (getMomentumWeights) is NOT read by live archetype selection — its only live consumer is the dream system (getTopArchetypes picks the top-momentum archetype for the between-session dialectic dream). So momentum shapes dreams, not which archetypes answer you.",
   },
 };

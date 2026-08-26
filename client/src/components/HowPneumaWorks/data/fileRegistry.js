@@ -200,11 +200,12 @@ export const FILE_REGISTRY = {
   "archetypeMomentum.js": {
     path: "server/pneuma/archetypes/archetypeMomentum.js",
     role: "Time-decaying activation weights that shift Pneuma's voice over sessions.",
-    mainFunction: "updateMomentum(archetypeName, score) / getMomentumWeights()",
+    mainFunction:
+      "boostActiveArchetypes(archetypes) / decayInactiveArchetypes() / getTopArchetypes(n)",
     whatItDoes:
       "After each exchange, boosts the activation weight of archetypes that were selected and contributed. Weights decay over time. Over sessions, a default voice emerges from what worked — not hardcoded, earned through use.",
     flowChain:
-      "fusion.js → getMomentumWeights() at request start → weights influence archetypeSelector.js scoring → updateMomentum() after response",
+      "index.js → boostActiveArchetypes(archetypes) after each response (updates weights); startSession() decays idle archetypes. NOTE: getMomentumWeights() is never read by live selection — getTopArchetypes() in dreamMode.js is momentum's only live consumer (it picks the dialectic-dream pair).",
     direction: "REQUEST + RESPONSE",
     directionNote:
       "Weights are read at request start to bias archetype selection, updated after response to reflect what fired.",

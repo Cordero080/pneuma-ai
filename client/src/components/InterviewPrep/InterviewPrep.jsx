@@ -178,11 +178,12 @@ const FILE_REGISTRY = {
   "archetypeMomentum.js": {
     path: "server/pneuma/archetypes/archetypeMomentum.js",
     role: "Time-decaying activation weights that shift Pneuma's voice over sessions.",
-    mainFunction: "updateMomentum(archetypeName, score) / getMomentumWeights()",
+    mainFunction:
+      "boostActiveArchetypes(archetypes) / decayInactiveArchetypes() / getTopArchetypes(n)",
     whatItDoes:
       "After each exchange, boosts the activation weight of archetypes that were selected and contributed. Weights decay over time. Over sessions, a default voice emerges from what worked — not hardcoded, earned through use.",
     flowChain:
-      "fusion.js → getMomentumWeights() at request start → weights influence archetypeSelector.js scoring → updateMomentum() after response",
+      "index.js → boostActiveArchetypes(archetypes) after each response (updates weights); startSession() decays idle archetypes. NOTE: getMomentumWeights() is never read by live selection — getTopArchetypes() in dreamMode.js is momentum's only live consumer (it picks the dialectic-dream pair).",
     direction: "REQUEST + RESPONSE",
     directionNote:
       "Weights are read at request start to bias archetype selection, updated after response to reflect what fired.",
@@ -520,9 +521,9 @@ In practice, all three fire before the Claude call: thread memory supplies anti-
       "How does archetype momentum work and what problem does it solve?",
     answer: `Archetype momentum is a time-decaying activation weight system defined in archetypeMomentum.js. Every archetype starts at a neutral 0.5. When archetypes are activated in a response, boostActiveArchetypes() adds between 0.02 and 0.04 to their momentum, scaled by a user engagement estimate. When archetypes go unused, decayInactiveArchetypes() runs at session start and slowly pulls them back toward 0.5 — at a decay rate of 0.01 per day-equivalent of inactivity.
 
-The problem it solves is archetype drift and stagnation. Without momentum, archetype selection would be stateless — the same intent scores would select the same archetypes every time. With momentum, archetypes that have been resonating with a user recently have a higher base probability of being selected again, which creates continuity of voice across a conversation. But the decay prevents any archetype from permanently dominating — if a user shifts topics, momentum naturally redistributes.
+What it was BUILT to solve is archetype drift and stagnation — giving recently-resonant archetypes continuity across a conversation. But be precise about what it does in the CURRENT code: the momentum weight map is not consumed by live archetype selection. getMomentumWeights() has no callers anywhere in the codebase. So momentum does not currently change which archetypes answer a given message — live selection is driven by the base 5, intent-driven additions, the semantic match, and shadow pairing. Momentum's only live consumer is the dream system.
 
-getMomentumWeights() returns a multiplier per archetype that gets applied during archetype selection. It's not a hard override — it's a soft bias that amplifies selection probability for recently active archetypes and dampens dormant ones.`,
+getMomentumWeights() returns the current weight map, but nothing reads it — the function is defined and never called. The state it maintains (boosted +0.02–0.04 post-response by boostActiveArchetypes(), decayed toward 0.5 over time) is read only by getTopArchetypes() in dreamMode.js, which picks the highest-momentum archetype as one side of the between-session dialectic dream. Honest framing: momentum is a fully-wired usage tracker whose live effect today is on dreams, not on the response's archetype selection.`,
     keyPhrases: [
       "Momentum creates continuity of voice; decay prevents stagnation — it's a bias, not a lock.",
       "Boosts scale with user engagement — strong engagement can double the boost from 0.02 to 0.04.",
