@@ -13,8 +13,9 @@ import cors from "cors";
 import { pneumaRespond } from "./pneuma/core/fusion.js";
 import convRouter from "./routes/convRoutes.js"; // the 3 /conversations routes, extracted
 import { sse } from "./lib/sse.js"; // SSE stream helper (used by /chat)
+import mediaRouter from "./routes/mediaRoutes.js"; // /tts, /transcribe
+import dreamRouter from "./routes/dreamRoutes.js"; // /dreams, /dreams/trigger, /momentum
 import { connectDB } from "./db.js";
-import { textToSpeech } from "./pneuma/services/tts.js";
 import { initializeArchetypeEmbeddings } from "./pneuma/intelligence/archetypeSelector.js";
 import { initializeArchetypeRAG } from "./pneuma/intelligence/archetypeRAG.js";
 import {
@@ -27,12 +28,8 @@ import {
 import {
   startSession,
   boostActiveArchetypes,
-  getMomentumStats,
 } from "./pneuma/archetypes/archetypeMomentum.js";
 import {
-  getUndeliveredDreams,
-  markDreamDelivered,
-  formatDreamForDelivery,
   triggerDreaming,
   triggerDialecticDream,
   triggerBaselineEvolution,
@@ -50,6 +47,8 @@ app.use(express.raw({ type: "audio/*", limit: "25mb" })); // for audio uploads
 // Start session (archetype momentum decay)
 startSession();
 app.use(convRouter); // mount the router — its handlers already carry the /conversations paths
+app.use(mediaRouter);
+app.use(dreamRouter);
 
 // Throttle for regular dream generation — once per 2 hours of conversation activity
 let lastRegularDreamTime = 0;
@@ -183,60 +182,6 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
   }
 });
 
-// -------------------------- TTS ROUTE -------------------------------
-// ROLE: Converts text to speech and streams audio back to the client
-// INPUT FROM: POST /tts request from frontend with { text } body
-// OUTPUT TO: textToSpeech() in tts.js; returns audio/mpeg buffer to frontend
-app.post("/tts", async (req, res) => {
-  try {
-    const { text } = req.body;
-
-    if (!text) {
-      return res.status(400).json({ error: "No text provided" });
-    }
-
-    const audio = await textToSpeech(text);
-
-    if (!audio) {
-      return res.status(500).json({ error: "TTS generation failed" });
-    }
-
-    res.set({
-      "Content-Type": "audio/mpeg",
-      "Content-Length": audio.length,
-    });
-    res.send(audio);
-  } catch (error) {
-    console.error("[TTS] Error:", error.message);
-    res.status(500).json({ error: "TTS failed" });
-  }
-});
-
-// -------------------------- TRANSCRIBE ROUTE ------------------------
-// ROLE: Converts raw audio buffer to text via Whisper — no AI response, just transcription
-// INPUT FROM: POST /transcribe request from frontend with raw audio/webm buffer
-// OUTPUT TO: transcribeAudio() in emotionDetection.js; returns { text, language } to frontend
-app.post("/transcribe", async (req, res) => {
-  try {
-    const audioBuffer = req.body;
-
-    if (!audioBuffer || audioBuffer.length === 0) {
-      return res.status(400).json({ error: "No audio provided" });
-    }
-
-    const result = await transcribeAudio(audioBuffer);
-
-    if (!result.text) {
-      return res.status(400).json({ error: "Could not transcribe audio" });
-    }
-
-    res.json({ text: result.text, language: result.language });
-  } catch (error) {
-    console.error("[Transcribe] Error:", error.message);
-    res.status(500).json({ error: "Transcription failed" });
-  }
-});
-
 // -------------------------- VOICE INPUT ROUTE -----------------------
 // NOTE: Voice route is fully implemented but not yet active in production.
 // Requires Whisper (OpenAI) + Hume AI API keys to enable.
@@ -342,61 +287,6 @@ app.post("/voice", async (req, res) => {
 });
 
 // -------------------------- DREAMS ROUTE ----------------------------
-// ROLE: Delivers the latest undelivered dream and marks it as delivered
-// INPUT FROM: GET /dreams request from frontend
-// OUTPUT TO: getUndeliveredDreams(), formatDreamForDelivery(), markDreamDelivered() in dreamMode.js; returns { dreams, message } to frontend
-app.get("/dreams", async (req, res) => {
-  try {
-    const dreams = getUndeliveredDreams();
-
-    if (dreams.length === 0) {
-      return res.json({ dreams: [], message: null });
-    }
-
-    // Format the most recent dream for delivery
-    const latestDream = dreams[0];
-    const formatted = formatDreamForDelivery(latestDream);
-
-    // Mark as delivered
-    markDreamDelivered(latestDream.id);
-
-    res.json({
-      dreams: [latestDream],
-      message: formatted,
-    });
-  } catch (error) {
-    console.error("[Dreams] Error:", error.message);
-    res.json({ dreams: [], message: null });
-  }
-});
-
-// Trigger dreaming manually (for testing)
-app.post("/dreams/trigger", async (req, res) => {
-  try {
-    const { count = 1 } = req.body;
-    const dreams = await triggerDreaming(count);
-    res.json({ success: true, dreams });
-  } catch (error) {
-    console.error("[Dreams] Trigger error:", error.message);
-    res.status(500).json({ error: "Dream generation failed" });
-  }
-});
-
-// -------------------------- MOMENTUM STATS ROUTE --------------------
-// ROLE: Exposes current archetype momentum state for inspection
-// INPUT FROM: GET /momentum request from frontend
-// OUTPUT TO: getMomentumStats() in archetypeMomentum.js; returns stats JSON to frontend
-app.get("/momentum", (req, res) => {
-  try {
-    const stats = getMomentumStats();
-    res.json(stats);
-  } catch (error) {
-    console.error("[Momentum] Error:", error.message);
-    res.status(500).json({ error: "Could not get momentum stats" });
-  }
-});
-
-// -------------------------- START SERVER ----------------------------
 app.listen(PORT, async () => {
   console.log(`Server is running on http://localhost:${PORT}`);
   // Connect to MongoDB (optional — system works on local JSON if unavailable)

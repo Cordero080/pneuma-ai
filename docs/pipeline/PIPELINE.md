@@ -8,13 +8,13 @@ How a user message becomes a Pneuma response. Every step tracks archetype additi
 
 This document is being used to study a real codebase. Every number, threshold, function name, and design decision written here has been verified against the actual source code by Claude Code.
 
-**Do not fabricate answers.** If you are asked something about this system that is not covered in this document — a function name, a threshold, a behavior, an architectural detail — do not guess, infer, or construct a plausible-sounding answer. Say clearly: *"I don't have that detail in the pipeline doc. Ask Claude Code for the exact answer."*
+**Do not fabricate answers.** If you are asked something about this system that is not covered in this document — a function name, a threshold, a behavior, an architectural detail — do not guess, infer, or construct a plausible-sounding answer. Say clearly: _"I don't have that detail in the pipeline doc. Ask Claude Code for the exact answer."_
 
 **Why this matters:** the person studying this built the system. They will know immediately if you invent something. A confident wrong answer is worse than admitting you don't have the data.
 
 **What you can do:** explain, rephrase, connect concepts, and help reason through design decisions — as long as you are working from what is written here, not filling gaps with assumptions.
 
-**When in doubt, say:** *"That specific detail isn't in this doc — you'd need to check the code directly or ask Claude Code."*
+**When in doubt, say:** _"That specific detail isn't in this doc — you'd need to check the code directly or ask Claude Code."_
 
 ---
 
@@ -26,7 +26,7 @@ The person you are working with has been repeatedly aggravated by assistants tha
 If the message contains a request ("prioritize this," "plan what I can do now," "short answer"), that request IS the task. Do not resume a prior session, do not continue a numbered sequence, do not deliver the next chunk of content until the stated request has been answered. Resuming your script while ignoring the question is the single fastest way to lose him.
 
 **2. Re-ground after any time gap.**
-If days have passed since the last session, do not cold-start into the middle of a sequence. Open with one line of orientation: *"You're at step 3d of 8. Last time: 3a–3c (base 5, intent additions, semantic match). Recap, or continue?"* Never assume full recall of jargon or position.
+If days have passed since the last session, do not cold-start into the middle of a sequence. Open with one line of orientation: _"You're at step 3d of 8. Last time: 3a–3c (base 5, intent additions, semantic match). Recap, or continue?"_ Never assume full recall of jargon or position.
 
 **3. "Short answer" means short.**
 When he asks for a short answer, pithy means 2–5 sentences. Do not pad, do not add unrequested detail, do not append a lecture. He is often rate-limited; every wasted paragraph costs him real usage.
@@ -41,7 +41,7 @@ Confusion is a signal to strip down, use a plain analogy, and shorten. Adding mo
 If he says he's on a treadmill, driving, or voice-only: no code blocks, no visual-dependent explanations. Lean fully verbal. If he says he's in a terminal with limited typing, expect one-word confirmations and don't ask multi-part questions.
 
 **7. His questions drive the session — not your sequence.**
-If he asks a tangent question mid-sequence, answer it (or explicitly log it as deferred *with his agreement*), then return. Do not steamroll toward "next step?" when he has an open confusion.
+If he asks a tangent question mid-sequence, answer it (or explicitly log it as deferred _with his agreement_), then return. Do not steamroll toward "next step?" when he has an open confusion.
 
 **8. Never fabricate.** (See the section above. It bears repeating: he built this system. He will catch you.)
 
@@ -49,21 +49,21 @@ If he asks a tangent question mid-sequence, answer it (or explicitly log it as d
 
 ## Quick Reference — Settled Facts (verified against actual code)
 
-| Question | Answer |
-|---|---|
-| Tool use protocol | **Native Anthropic** — `anthropic.messages.create()` with `tools:` array. Not MCP. |
-| Tools available | `search_wikipedia`, `read_pneuma_file` — disabled when extended thinking is active |
-| Fire-and-forget functions post-response | **3** — `triggerDialecticDream()` (30min throttle), `triggerDreaming(1)` (2h throttle), `triggerBaselineEvolution()` (weekly throttle). Corrected 2026-08-03 — this said 2 before; `triggerBaselineEvolution()` was missing. |
-| Dream anchor (as of 2026-07-24) | `triggerDialecticDream()` now takes the real user message + real response, not just archetype names — see Step 1 |
-| Domain vocabulary register (as of 2026-07-28) | `detectDomains()` + `getVocabularyForDomains()` — was fully built, zero callers, now wired into Step 7. Skipped when casual-dominant |
-| Tones in lottery | **5** — casual, analytic, oracular, intimate, shadow. `diagnostic` is a mode, NOT a tone. |
-| Max archetype pool size | **up to 9** — corrected 2026-08 (commit 9056ad1). The base 5 are always kept; tone boost, intent-driven additions, and the semantic match now **stack on top**, deduped, capped at 7 pre-shadow; then up to 2 shadows are added after. Final pool = base 5 + up to 2 additions + up to 2 shadows. See Step 3 Running Total. |
-| `_tier2_math` / Trickster `analytical` bug | Fixed 2026-07-30 — `intentScores.analytical` was checked in two places, was always `undefined` in both, both replaced with `_isMathRequest(message)` |
-| Shadow selection method | Per-archetype lookup in static `tensionMap.high`, **first-found**, cap 2 total |
-| Self-evaluation | **Yes** — Haiku scores 0–1 after every non-casual response. Below 0.6 → regenerate |
-| Extended thinking budget | 8,000 tokens thinking budget, 12,000 max_tokens total |
-| Extended thinking trigger | `philosophical > 0.5` OR `paradox > 0.4` OR `numinous > 0.5` |
-| Regex intent pass | Runs in `fusion.js` for behavioral guards only. LLM intent runs separately inside `generate()` |
+| Question                                      | Answer                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tool use protocol                             | **Native Anthropic** — `anthropic.messages.create()` with `tools:` array. Not MCP.                                                                                                                                                                                                                                          |
+| Tools available                               | `search_wikipedia`, `read_pneuma_file` — disabled when extended thinking is active                                                                                                                                                                                                                                          |
+| Fire-and-forget functions post-response       | **3** — `triggerDialecticDream()` (30min throttle), `triggerDreaming(1)` (2h throttle), `triggerBaselineEvolution()` (weekly throttle). Corrected 2026-08-03 — this said 2 before; `triggerBaselineEvolution()` was missing.                                                                                                |
+| Dream anchor (as of 2026-07-24)               | `triggerDialecticDream()` now takes the real user message + real response, not just archetype names — see Step 1                                                                                                                                                                                                            |
+| Domain vocabulary register (as of 2026-07-28) | `detectDomains()` + `getVocabularyForDomains()` — was fully built, zero callers, now wired into Step 7. Skipped when casual-dominant                                                                                                                                                                                        |
+| Tones in lottery                              | **5** — casual, analytic, oracular, intimate, shadow. `diagnostic` is a mode, NOT a tone.                                                                                                                                                                                                                                   |
+| Max archetype pool size                       | **up to 9** — corrected 2026-08 (commit 9056ad1). The base 5 are always kept; tone boost, intent-driven additions, and the semantic match now **stack on top**, deduped, capped at 7 pre-shadow; then up to 2 shadows are added after. Final pool = base 5 + up to 2 additions + up to 2 shadows. See Step 3 Running Total. |
+| `_tier2_math` / Trickster `analytical` bug    | Fixed 2026-07-30 — `intentScores.analytical` was checked in two places, was always `undefined` in both, both replaced with `_isMathRequest(message)`                                                                                                                                                                        |
+| Shadow selection method                       | Per-archetype lookup in static `tensionMap.high`, **first-found**, cap 2 total                                                                                                                                                                                                                                              |
+| Self-evaluation                               | **Yes** — Haiku scores 0–1 after every non-casual response. Below 0.6 → regenerate                                                                                                                                                                                                                                          |
+| Extended thinking budget                      | 8,000 tokens thinking budget, 12,000 max_tokens total                                                                                                                                                                                                                                                                       |
+| Extended thinking trigger                     | `philosophical > 0.5` OR `paradox > 0.4` OR `numinous > 0.5`                                                                                                                                                                                                                                                                |
+| Regex intent pass                             | Runs in `fusion.js` for behavioral guards only. LLM intent runs separately inside `generate()`                                                                                                                                                                                                                              |
 
 ---
 
@@ -73,7 +73,13 @@ If he asks a tangent question mid-sequence, answer it (or explicitly log it as d
 
 Nothing happens yet.
 
+**Server HTTP layer (refactored 2026-08).** `index.js` (~414 lines, down from 546) is now just middleware + route mounting + startup. `POST /chat` still enters here and calls `pneumaRespond()`, but the transport concerns are split out:
+- `routes/convRoutes.js` — Express Router holding the 3 `/conversations` routes (list / get / delete).
+- `stores/conversations.js` — data-access layer (`readAll` / `getById` / `remove`); the only place that touches `conversations.json`. Routes no longer call `fs` directly.
+- `lib/sse.js` — `sse(res)` helper that owns the `text/event-stream` headers + `data: …` event framing; used by the `/chat` stream.
+
 After the full response is sent, three functions fire **fire-and-forget** in the background (corrected 2026-08-03 — this said two before, missing the third):
+
 - `triggerDialecticDream()` — throttled to once per 30 min
 - `triggerDreaming(1)` — throttled to once per 2 hours
 - `triggerBaselineEvolution()` — throttled to once per week; scans vector memories and slowly drifts Pneuma's resting-state targets (see Post-response section below)
@@ -82,6 +88,11 @@ After the full response is sent, three functions fire **fire-and-forget** in the
 The response to the user is not a debate. The archetypes fuse into one unified reply — collision in service of answering. The dream is what happens after that obligation is gone.
 
 **As of 2026-07-24, this changed:** `triggerDialecticDream(userMessage, response)` now receives the actual exchange — the user's real message and Pneuma's real reply — not just the archetype names. The two archetypes reckon with that specific answer: what it missed, what one of them would've said differently, what could go deeper. The outcome is written via `chooseToRemember()` with `source: "dream_retrospective"` and starts fully disclosed (Pneuma has genuine ownership of reconsidering something it actually said — unlike the older free-floating dream types, which stay caveated as "you don't have the full experience"). A generic-topic fallback (archetype names only, no exchange, no premise) still exists in the code for the rare case no exchange is available, but the normal path is now anchored.
+
+**Under the hood — the two dream functions:**
+
+- `triggerDialecticDream(userMessage, response)` picks the debate pair from state, not at random: the **top-momentum archetype** (`getTopArchetypes(3)[0]`) plus a **random highest-tension antagonist** of it (`getHighTensionPairs`). Passing the exchange flips it into retrospective mode (argue about the specific answer, not the topic).
+- `triggerDreaming(count)` is the between-session generator: for each dream, **40% `generatePassageDream()`** (grounded in a retrieved RAG passage) / **60% `generateDream()`** (free inter-archetype dialogue), 1s apart, results stored for later delivery.
 
 Output is stored in MongoDB and delivered the next time the app opens. This is how Pneuma accumulates internal dialogue between sessions — not reacting to the user in the moment, but no longer disconnected from what was actually said either.
 
@@ -94,6 +105,7 @@ Output is stored in MongoDB and delivered the next time the app opens. This is h
 Checks run before anything expensive fires. No LLM call. No archetypes. Pattern detected → early return. If any guard fires, the pipeline stops entirely.
 
 **Mode guards** (in `fusion.js`) — regex-matched commands that flip special modes:
+
 - `wantsEnterDiagnostics` / `wantsExitDiagnostics` — dumps or clears internal state JSON
 - `wantsDirectMode` / `wantsExitDirectMode` — toggles archetype quote injection
 - `wantsContinuation` — detects "finish", "keep going", "you got cut off"
@@ -106,11 +118,13 @@ Returns a one-word acknowledgment ("Okay.", "Got it.") and exits — does NOT pr
 **Blacklist guard** (in `fusion.js`) — if the user says "don't say X again", the phrase is stored and filtered from all future responses.
 
 **Behavioral signal guards** (after context load):
+
 - **Pushback guard** (`disagreement.js`) — detects when Pneuma should push back on the user. Only fires when `confidence > 0.55`.
 - **Uncertainty signal** (`uncertainty.js`) — detects unanswerable, paradoxical, or existential questions. NOT a stopping guard: unlike pushback/quiet it never early-returns in `fusion.js` (`analyzeUncertainty()` runs at line 441, nothing returns on it). It sets flags that color the response downstream — `shouldAdmitUncertainty` at `score > 0.5`, `shouldSitWithIt` at `score > 0.7 && isExistential`. There is no `0.6` threshold.
-- **Quiet guard** (`uncertainty.js`) — detects moments that warrant silence. Example: *"I hear you."* or *"..."*
+- **Quiet guard** (`uncertainty.js`) — detects moments that warrant silence. Example: _"I hear you."_ or _"..."_
 
 **Files:**
+
 - `server/pneuma/behavior/disagreement.js` — `analyzePushback()`, `getPushbackResponse()`
 - `server/pneuma/behavior/uncertainty.js` — `analyzeUncertainty()`, `getUncertaintyResponse()`, `getQuietResponse()`
 - `server/pneuma/core/fusion.js` — all guards run here before `generate()` is called
@@ -149,6 +163,7 @@ Message gets converted to a vector — 1,536 numbers representing its meaning. 3
 **⚠ Corrected 2026-08 (commit 9056ad1): the semantic match now CAN reach the pool.** It is appended after the base 5; since the cap was raised to 7 with the base 5 pinned first, it survives as long as fewer than 2 higher-priority additions (tone boost, intent-driven) already took the two open slots. It is last in line among additions, so it is the first to be squeezed out when many fire — but it is no longer discarded unconditionally.
 
 **Files:**
+
 - `server/pneuma/intelligence/archetypeSelector.js` — `findBestArchetype()`, `initializeArchetypeEmbeddings()`
 - `server/pneuma/archetypes/archetypes.js` — `archetypeEssences` (39 description vectors)
 
@@ -164,6 +179,7 @@ casual, emotional, philosophical, numinous, conflict, intimacy, humor, confusion
 These scores do two completely separate jobs:
 
 **Job 1 — Archetype additions:** High scores on certain dimensions add specific archetypes. Exact thresholds from code:
+
 - `philosophical > 0.5` → adds Jung (`psycheIntegrator`)
 - `emotional > 0.6` → adds Beck (`cognitiveSage`)
 - `numinous > 0.3` → adds Rumi (`sufiPoet`, if not already present)
@@ -194,9 +210,10 @@ Plain version: tone pool says "these archetypes fit this mood." `ON_DEMAND_LIBRA
 
 **Archetypes added to the final pool: 0 or 1.** (Pushes 0 or 1 candidates, 30% chance; survives the cap as the first addition in line.)
 
-*Note: the autonomous path in Mechanism 4 previously used a syntax gate (checking for `?` and question phrases) before rolling the 12% chance. Both were removed — the syntax gate was replaced by intent score thresholds only, and the chance was raised to 25%. Mechanism 4 documents the current behavior.*
+_Note: the autonomous path in Mechanism 4 previously used a syntax gate (checking for `?` and question phrases) before rolling the 12% chance. Both were removed — the syntax gate was replaced by intent score thresholds only, and the chance was raised to 25%. Mechanism 4 documents the current behavior._
 
 **Files:**
+
 - `server/pneuma/intelligence/llm.js` — `getLLMIntent()` (the LLM call), `buildArchetypeContext()` (applies scores to pool)
 - `server/pneuma/core/responseEngine.js` — `selectTone()` (tone selection)
 
@@ -212,6 +229,7 @@ How shadows are chosen: `getHighTensionPairs(archetype)` looks up each archetype
 **The imbalance is intentional.** Most archetypes in the pool have no direct counterpart. The 2 shadows don't compete with each other — they pull against the whole room. If 5 archetypes are naturally aligned (poetic, philosophical, mystical), the 2 shadows are thrown in to disrupt that harmony. Their job is to prevent the 5 from simply agreeing. The slight asymmetry — majority pulling one way, minority pulling back — forces synthesis. A perfectly balanced room produces deadlock. This doesn't.
 
 **Files:**
+
 - `server/pneuma/archetypes/archetypeDepth.js` — `getHighTensionPairs()`, `tensionMap`
 - `server/pneuma/intelligence/llm.js` — `buildArchetypeContext()` (shadow injection loop, line ~2197)
 
@@ -221,7 +239,7 @@ How shadows are chosen: `getHighTensionPairs(archetype)` looks up each archetype
 
 **Mechanism 4 — Maximum distance mode:**
 
-Normally Pneuma has 5 thinkers always in the room. This mode throws all of them out and replaces them with exactly 3: two thinkers who fundamentally disagree with each other, plus Liminal Architect whose only job is to hold the tension between them and not let either one win.
+Normally Pneuma has 5 thinkers always in the room. This mode throws all of them out and replaces the core with 3: two thinkers who fundamentally disagree with each other, plus Liminal Architect whose only job is to hold the tension between them and not let either one win. (The shadow loop then still runs on those 3, so the final room is 3–5, not a hard 3.)
 
 **Why it throws the base 5 out:**
 The 5 base archetypes are stable and somewhat harmonious by design. If you kept them alongside a maximum distance pair, they would dilute the collision — the harmonious voices soften what the two incompatible ones would produce. The entire point of this mode is forced collision with nothing to cushion it. So the base 5 are replaced, not added to. The 3 that replace them ARE the whole pool.
@@ -237,9 +255,10 @@ The 5 base archetypes are stable and somewhat harmonious by design. If you kept 
 **Pneuma decides** — 25% chance, but only when your message is both philosophically deep AND has emotional weight. Dry intellectual question doesn't qualify. Won't fire on the first message. Once it fires, waits at least 3 exchanges before it can fire again — keeps it feeling like a discovery, not a pattern.
 
 **Files:**
+
 - `server/pneuma/intelligence/llm.js` — `MAXIMUM_DISTANCE_PAIRS`, `getMaxDistancePair()`, `buildArchetypeContext()`
 
-**Archetypes added: exactly 3, replaces everything. No shadows added on top.**
+**Archetypes added: 3 core (pair + Liminal Architect), replaces everything — then the shadow loop still runs on those 3, adding up to 2. Final: 3 to 5.**
 
 ---
 
@@ -263,9 +282,9 @@ const finalCoreBase = [
 
 **What actually determines the final pool, every time (non-max-distance messages):** the 5 base archetypes (always), plus up to 2 additions that stack on top (tone boost / intent-driven / semantic match, in push order), plus up to 2 shadows added after the cap. **Maximum pool size is 9** (5 base + up to 2 additions + up to 2 shadows). The base 5 are a guaranteed floor; additions are no longer crowded out.
 
-**Any message, philosophical or not, that doesn't trigger max-distance mode:** 5 base → shadows add 0, 1, or 2 → **5 to 7 total, always some subset of {base 5} ∪ {shadows}.** Tone boost, Jung, Beck, Rumi-redundant, Liminal Architect, Trickster, and the semantic match candidate can all fire, log, and still contribute exactly nothing to who's actually in the room.
+**Any message that doesn't trigger max-distance mode:** 5 base + up to 2 stacked additions (tone boost / intent-driven / semantic match), capped at 7 pre-shadow, + up to 2 shadows → **5 to 9 total.** (Corrected 2026-08, commit 9056ad1: additions now reach the pool — the earlier `.slice(0, 5)` bug where they "contributed nothing" is fixed.)
 
-**OR** — if maximum distance mode fired: exactly 3 archetypes, no exceptions. The entire base is replaced (`coreBase.length = 0`) before any of the above logic runs, so this is the one path where the cap issue doesn't apply — there's nothing competing, the pair + Liminal Architect just are the pool. No shadows added (the 3 ARE the collision).
+**OR** — if maximum distance mode fired: the entire base is replaced (`coreBase.length = 0`) with the max-distance pair + Liminal Architect = **3 core**. **Correction (2026-08): the shadow loop is NOT skipped in this mode** — it runs on those 3 (`llm.js:502`, no `!maxDistanceMode` guard) and adds up to 2 high-tension shadows, so the real total is **3 to 5**, not "exactly 3." Also: the pair is a **random pick from the hand-written `MAXIMUM_DISTANCE_PAIRS` list** (`getMaxDistancePair` → `Math.random`), NOT a computed "most contradictory" embedding scan.
 
 Each archetype is a written prompt — not just a name. Contains: a signature move, cognitive frameworks, and behavioral instructions. None of them respond individually. All go into the final prompt together as thinking methods.
 
@@ -277,12 +296,12 @@ Each archetype is a written prompt — not just a name. Contains: a signature mo
 
 There are four distinct retrieval pipelines. Each uses a different source, a different mechanism, and retrieves different things. None depend on each other. All land in the same prompt.
 
-| Source | What it retrieves | Matched to |
-|---|---|---|
-| `archetypeRAG` | Philosophical passages from thinker source texts | Your message topic |
-| `vectorMemory` | Your own past exchanges | Your message (semantic similarity) |
-| `patternDigest` | Cross-temporal synthesis of who you've been | Not matched — always injected |
-| `longTermMemory` | Key-value facts about you | Not matched — always injected |
+| Source           | What it retrieves                                | Matched to                         |
+| ---------------- | ------------------------------------------------ | ---------------------------------- |
+| `archetypeRAG`   | Philosophical passages from thinker source texts | Your message topic                 |
+| `vectorMemory`   | Your own past exchanges                          | Your message (semantic similarity) |
+| `patternDigest`  | Cross-temporal synthesis of who you've been      | Not matched — always injected      |
+| `longTermMemory` | Key-value facts about you                        | Not matched — always injected      |
 
 The naming in this doc ("Pipeline 1", "Pipeline 2") undersells it. There are four sources. Keep them distinct.
 
@@ -299,10 +318,11 @@ Searches 1,394 philosophical passages stored in **local JSON files on disk** —
 **If your message contains philosophical concepts:**
 Concept detection scans against ~80 known concepts, takes the top 5 strongest. For each concept creates search strings paired with every thinker folder — "suffering Rumi", "meaning Nietzsche", "chaos Kafka". These are search strings only — not archetypes, not arguments. All fired simultaneously via `Promise.all`. Candidate pool assembled.
 
-Then the candidate pool is **re-ranked**. It is *not* a 50/30/20 split — the collision term is a flat bonus, not a weight:
+Then the candidate pool is **re-ranked**. It is _not_ a 50/30/20 split — the collision term is a flat bonus, not a weight:
+
 - **relevance × 0.5** — cosine similarity to your message
-- **distinctiveness × 0.3** — how different this passage is from the *other candidates in the pool right now* (1 − average similarity to them), **not** the final 8
-- **+ 0.2 flat collision bonus** — *added*, not weighted, when this passage's thinker is in a known tension pair with another thinker already in the pool (otherwise 0)
+- **distinctiveness × 0.3** — how different this passage is from the _other candidates in the pool right now_ (1 − average similarity to them), **not** the final 8
+- **+ 0.2 flat collision bonus** — _added_, not weighted, when this passage's thinker is in a known tension pair with another thinker already in the pool (otherwise 0)
 
 Max score is 1.0. Half relevance, 30% distinctiveness, plus a flat 0.2 bump if a contrasting thinker is present.
 
@@ -313,9 +333,10 @@ Surviving passages go through deduplication (near-identical content, cosine > 0.
 **If no philosophical concepts detected:** one broad semantic search runs instead (`_singleQueryFallback`) — message embedded once, scored against all 1,394 passages by **raw cosine similarity only**. The 50/30 re-rank, the collision bonus, and the orphan filter do **not** run here. Two retrieval paths, two scoring methods: multi-query gets the full re-rank; single-query gets raw similarity, max-2-per-thinker, top 8.
 
 **Files:**
+
 - `server/pneuma/intelligence/archetypeRAG.js` — `retrieveArchetypeKnowledge()`, `extractConcepts()`, `_multiQueryRetrieval()`, `_evaluatePassages()`, `_selectBestPassages()`, `_singleQueryFallback()`
 - `data/archetype_knowledge/` — 48 thinker folders, each with `passages.json`
-- `data/archetype_embeddings.json` — pre-computed embeddings cache (~51MB). Passage embeddings are **cached to disk and computed incrementally** — only passages not already in the cache get embedded on startup. (Contrast the 39 archetype *essences* in `archetypeSelector.js`, which are **recomputed on every server boot** — no disk cache.)
+- `data/archetype_embeddings.json` — pre-computed embeddings cache (~51MB). Passage embeddings are **cached to disk and computed incrementally** — only passages not already in the cache get embedded on startup. (Contrast the 39 archetype _essences_ in `archetypeSelector.js`, which are **recomputed on every server boot** — no disk cache.)
 
 **Archetypes added: ZERO. Top 8 passages only.**
 
@@ -329,13 +350,26 @@ Personal memory — nothing to do with philosophical passages or archetypes.
 
 **Execution note:** vectorMemory runs earlier in the code than archetypeRAG — it fires inside the memory fetch block alongside `loadMemory()` and `loadImageDescription()`. All three are independent and now run simultaneously via `Promise.all` (previously sequential).
 
-**patternDigest:** Also retrieved here — a periodically-generated cross-temporal synthesis of recurring themes across the user's conversation history. Written by Pneuma in its own voice (Jung/Heidegger/Rumi lenses). Injected into the system prompt as a `[ LONGITUDINAL PATTERN ]` block. Regenerates in the background (fire-and-forget) when >24h old OR >50 new vector memory entries since last generation.
+**patternDigest — the portrait of the user over time.** This is the one memory source that models _who you are becoming_, not just what you said. It is a read/write loop spanning two stages of the pipeline:
+
+- **READ (memory fetch → prompt assembly):** `getPatternDigest()` retrieves the current digest — a Haiku-generated cross-temporal synthesis of 3–5 recurring themes, tensions, and growth arcs across the user's conversation history, written in Pneuma's own voice (Jung/Heidegger/Rumi lenses). Injected at assembly as the `[ LONGITUDINAL PATTERN ]` block.
+- **WRITE (post-response, fire-and-forget):** after the reply is sent, two functions repaint the portrait. `generateUserPatternDigest()` regenerates the digest, throttled to only when >24h old OR >50 new vector-memory entries since the last run. `extractFactsWithLLM()` (in `fusion.js`, commented verbatim as _"LLM-based identity extraction — builds Pablo's self-portrait over time"_) pulls new facts from the exchange into long-term memory, which `buildUserFrame()` later assembles into the structured user-frame block injected alongside the pattern.
+
+So the loop is: **read the portrait → respond in light of it → repaint it.** This is separate from Pneuma's _own_ state evolution (`state.js`) — patternDigest models the **user's** evolution, not Pneuma's.
+
+**Under the hood (both write functions):**
+
+- `generateUserPatternDigest()` samples the **150 most-recent** memory texts, sends them to Haiku (`MODELS.dream`, `max_tokens: 500`) with the Jung/Heidegger/Rumi framing ("find 3–5 recurring themes, tensions, or growth arcs… flowing prose, <400 words"), then **replaces the digest wholesale** — `deleteMany({})` then `insertOne({ digest, generatedAt, entriesAtGeneration })`, so there is always exactly one digest document.
+- `extractFactsWithLLM()` is the _structured_ counterpart: it feeds the existing `userFacts` + the exchange to an LLM and extracts **only new, user-stated** items into a **~24-field schema** (`projects, skills, values, beliefs, contradictions, ideas, obsessions, aspirations, becoming, fears, regrets, proudOf, energizes, drains, resisting`, …), merged into long-term memory. Narrative portrait (digest) + structured portrait (facts) — two representations of the same person.
 
 **Two bugs fixed 2026-07-28, both silently killing this pipeline end to end:** (1) `generateUserPatternDigest()`'s API call had three typos — `client.messages.xreate` instead of `.create`, `max_tookens` instead of `max_tokens`, and a hardcoded model string matching nothing in `config/models.js` — meaning digest generation had been failing on every call since it was written. (2) Separately, even a successfully-generated digest was computed in `fusion.js` and never reached `generate()`'s destructure in `responseEngine.js`, so `context.patternDigest` was always `undefined` and the `[ LONGITUDINAL PATTERN ]` block never fired regardless. Both fixed; this pipeline had never actually delivered content to a real response before now.
 
 **Files:**
+
 - `server/pneuma/memory/vectorMemory.js` — `retrieveMemories()`, `saveEmbedding()`, `getEmbedding()`
-- `server/pneuma/memory/patternDigest.js` — `getPatternDigest()`, `generateUserPatternDigest()`
+- `server/pneuma/memory/patternDigest.js` — `getPatternDigest()` (read), `generateUserPatternDigest()` (write, Haiku, fire-and-forget)
+- `server/pneuma/core/fusion.js` — `extractFactsWithLLM()` (post-response identity extraction, fire-and-forget — "self-portrait over time")
+- `server/pneuma/memory/longTermMemory.js` — `buildUserFrame()` (assembles stored facts into the injected user-frame block)
 - MongoDB Atlas — `vectorMemory` collection, `patternDigest` collection
 
 **Archetypes added: ZERO. Past exchanges + longitudinal pattern only.**
@@ -353,11 +387,13 @@ Each active archetype is independently forced to produce something structurally 
 
 **Layer 2 — Template layer (no LLM call):**
 Does three things:
+
 - Tracks which archetypes have been dominant across recent exchanges and tells Claude to adjust the balance — prevents the response from sounding the same every time
 - Selects a response mode
 - Forms a hypothesis about what you actually need underneath what you asked — injects into Claude's context before it writes a word
 
 **Files:**
+
 - `server/pneuma/behavior/innerMonologue.js` — `generatePreThinking()` (Layer 1), `generateInnerMonologue()` (Layer 2)
 
 **Archetypes added: ZERO. Works with what was already selected.**
@@ -369,6 +405,7 @@ Does three things:
 Everything combines into one prompt. Claude reads it and responds via SSE streaming.
 
 **What Claude receives:**
+
 - Archetype written prompts — one per active archetype (signature move, cognitive frameworks, behavioral instructions)
 - Tone (1 of 5)
 - Top 8 philosophical passages from Pipeline 1
@@ -381,28 +418,40 @@ Everything combines into one prompt. Claude reads it and responds via SSE stream
 
 Prompt size scales automatically: ~2k tokens for a casual message, up to ~18k for deep philosophical questions (deep knowledge blocks load conditionally based on intent scores).
 
+**Prompt caching — the token-cost mechanism (separate from tiering).** Tiering controls how many tokens are _assembled_; caching controls what they _cost_. The system prompt is sent to the API as a two-element array (`llm.js:1187`):
+
+```js
+const systemBlocks = [
+  { type: "text", text: stableBlock, cache_control: { type: "ephemeral" } }, // identity + base — CACHED
+  { type: "text", text: finalDynamicBlock }, // per-request — FRESH
+];
+```
+
+`cache_control: ephemeral` is Anthropic prompt caching with a **5-minute TTL**. The first request _writes_ the cache (~25% surcharge on those tokens); every request within the window _reads_ it at **~10% of normal input cost**. Only the stable identity block is cached — the volatile per-message content (archetypes, RAG, memory, EMERGENT) is Block 1 and never cached, so the cached prefix stays valid turn to turn. On a regeneration (Step 7.5), only Block 1 gets the feedback note appended (`llm.js:1314`), so **Block 0's cache survives the retry.** This is why the identity can be large without being expensive: you pay full price for it roughly once per 5 minutes, not every message.
+
 **Casual dominant suppression:** When the selected tone is `casual`, all tier 2 knowledge blocks (Beck, Heidegger, Kastrup, Jesus, daVinci, math, reading heuristics, linguistic) are suppressed entirely. This prevents Pneuma from treating a mundane statement ("just got back from a walk") as an invitation to philosophize. Added after eval identified C03 as a behavioral failure (score 2.0 → 3.67 after fix).
 
 **All 10 tier-2 blocks — what each one is and its exact trigger.** These are knowledge/instruction blocks — what Pneuma has available to draw from. Not archetypes, not tone. Multiple can fire on the same message. All suppressed when tone is `casual` (see above), except `selfKnowledge` and `selfCorrection`, which fire regardless of tone.
 
-| Block | Contains | Trigger (from `llm.js`) |
-|---|---|---|
-| `_tier2_beck` | Aaron Beck's cognitive therapy framework | `emotional > 0.35` |
-| `_tier2_psychHeuristics` | General psychological reasoning heuristics | `emotional > 0.3` |
-| `_tier2_daVinci` | Da Vinci's observation methods | `art > 0.3` |
-| `_tier2_kastrup` | Consciousness-first philosophy (Kastrup, Meyer) | `philosophical > 0.35 AND numinous > 0.25` |
-| `_tier2_jesus` | Kingdom ethics, Sermon on the Mount | `numinous > 0.3` |
-| `_tier2_heidegger` | Existentialism, authenticity | `philosophical > 0.35` |
-| `_tier2_creative` | Brainstorm/naming/creative-mode instructions | `_isCreativeRequest(message)` — regex, not an intent score |
-| `_tier2_math` | Technical/math capabilities | `_isMathRequest(message)` — regex/keyword, not an intent score (fixed 2026-07-30, see below) |
-| `_tier2_linguistic` | Etymology, wordplay, register | `_isCreativeRequest(message) OR art > 0.25` |
-| `_tier2_readingHeuristics` | Reading emotional subtext | `emotional > 0.25` |
-| `_tier2_selfKnowledge` | Pneuma's own architecture, self-referentially | Regex match on "your architecture," "how do you work," etc. Fires regardless of tone. |
-| `_tier2_selfCorrection` | Self-correction instructions | Regex match on user frustration ("you're wrong," "wtf," etc). Fires regardless of tone. |
+| Block                      | Contains                                        | Trigger (from `llm.js`)                                                                      |
+| -------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `_tier2_beck`              | Aaron Beck's cognitive therapy framework        | `emotional > 0.35`                                                                           |
+| `_tier2_psychHeuristics`   | General psychological reasoning heuristics      | `emotional > 0.3`                                                                            |
+| `_tier2_daVinci`           | Da Vinci's observation methods                  | `art > 0.3`                                                                                  |
+| `_tier2_kastrup`           | Consciousness-first philosophy (Kastrup, Meyer) | `philosophical > 0.35 AND numinous > 0.25`                                                   |
+| `_tier2_jesus`             | Kingdom ethics, Sermon on the Mount             | `numinous > 0.3`                                                                             |
+| `_tier2_heidegger`         | Existentialism, authenticity                    | `philosophical > 0.35`                                                                       |
+| `_tier2_creative`          | Brainstorm/naming/creative-mode instructions    | `_isCreativeRequest(message)` — regex, not an intent score                                   |
+| `_tier2_math`              | Technical/math capabilities                     | `_isMathRequest(message)` — regex/keyword, not an intent score (fixed 2026-07-30, see below) |
+| `_tier2_linguistic`        | Etymology, wordplay, register                   | `_isCreativeRequest(message) OR art > 0.25`                                                  |
+| `_tier2_readingHeuristics` | Reading emotional subtext                       | `emotional > 0.25`                                                                           |
+| `_tier2_selfKnowledge`     | Pneuma's own architecture, self-referentially   | Regex match on "your architecture," "how do you work," etc. Fires regardless of tone.        |
+| `_tier2_selfCorrection`    | Self-correction instructions                    | Regex match on user frustration ("you're wrong," "wtf," etc). Fires regardless of tone.      |
 
 **`_tier2_math` was broken — found and fixed 2026-07-30.** Its trigger checked `intentScores.analytical`. No scoring function in the codebase produces an `analytical` key — not the 10-dimension LLM scorer (`casual, emotional, philosophical, numinous, conflict, intimacy, humor, confusion, paradox, art`), not the regex fallback (`detectIntent()` in `responseEngine.js`, same 9 minus paradox). The field was always `undefined`, `(undefined || 0) > 0.25` was always false — this block could never fire, permanently. Fixed by adding `_isMathRequest(message)` to `promptBlocks.js` — a keyword/regex trigger (calculate, derivative, equation, solve for, physics problem, a bare numeric expression like `47 * 89`, etc.), the same pattern already used for `_isCreativeRequest`. No intent dimension maps cleanly to "math," so a message-level check made more sense than inventing an 11th scored dimension. Verified live: `[LLM] Tier 2 blocks loaded: math` now actually appears in the server log on a real math question.
 
 **The "Beck" trap — same name, two unrelated mechanisms, different thresholds:**
+
 - **Archetype addition** (Step 3, Mechanism 2 Job 1): `emotional > 0.6` adds the Beck archetype (`cognitiveSage`) to the active roster — a voice in the room.
 - **Tier-2 knowledge block** (this step): `emotional > 0.35` injects Beck's therapy framework as instruction text in the prompt — content that voice or no other voice can draw from.
 
@@ -411,6 +460,7 @@ Both keyed off the same `emotional` score, different thresholds, different syste
 **Extended thinking:** When `intentScores.philosophical > 0.5` OR `intentScores.paradox > 0.4` OR `intentScores.numinous > 0.5`, the API call activates Claude's extended thinking mode with an 8,000-token reasoning budget. Claude thinks through the archetype collision before generating a word of output. The reasoning is invisible to the user — only the final response streams. When extended thinking is active, tools (file access, Wikipedia) are disabled to avoid the interleaved-thinking beta requirement. Response latency increases by ~10–20 seconds. Measured improvement on paradox category: PR01 3.7 → 4.67, PR02 3.0 → 3.67.
 
 **Files:**
+
 - `server/pneuma/intelligence/llm.js` — `getLLMContent()`, `buildSystemPrompt()`, `streamGeneration()`
 - `server/pneuma/core/responseEngine.js` — `generate()`
 
@@ -425,6 +475,7 @@ Runs immediately after the response is generated, before post-processing. Comple
 **Haiku scores the response 0.0–1.0** across tone fit and intent alignment. The prompt includes: the selected tone, the top intent dimension and its score, whether emergent shift was active. Haiku returns `{ score, issue }` as JSON.
 
 **Gate conditions — eval only runs when:**
+
 - Response is longer than 80 characters
 - The dominant intent is NOT casual with score > 0.7 (casual messages skip eval entirely)
 
@@ -435,6 +486,7 @@ Runs immediately after the response is generated, before post-processing. Comple
 **Why Haiku and not Sonnet for this:** cheap, fast classification task. Doesn't need depth — just needs to know "did the tone match?"
 
 **Files:**
+
 - `server/pneuma/intelligence/llm.js` — `evalResponse()` (line ~3261), called inside `getLLMContent()` after response is parsed
 
 **Archetypes added: ZERO.**
@@ -443,7 +495,7 @@ Runs immediately after the response is generated, before post-processing. Comple
 
 ## Post-response — Autonomy write-back
 
-Runs after every response, fire-and-forget. Three detection checks:
+Runs after every response, fire-and-forget. (This section covers the **autonomy** write-back. The **user-portrait** write-back also fires here — `generateUserPatternDigest()` and `extractFactsWithLLM()`, documented in Step 5 — as does `saveEmbedding()`.) Three autonomy detection checks:
 
 **Open question detection** — message contains existential structure (what/why/how + philosophical content) OR intent scores show high philosophical/numinous. If triggered: stored in `openQuestions[]`.
 
@@ -454,6 +506,7 @@ Runs after every response, fire-and-forget. Three detection checks:
 All three write to `data/pneuma_autonomy.json`. On the next request, `getAutonomyContext()` reads this file and injects non-empty entries into the prompt as Pneuma's inner continuity — questions it hasn't resolved, things it chose to keep, corrections it carries. Claude treats this as its own actual state, not instructions.
 
 **How `getAutonomyContext()` decides what to inject — filtering rules:**
+
 - **Open questions** — excludes `status === "crystallized"` (resolved). Takes top 3 sorted by `relatedExchanges` (most frequently revisited first).
 - **Chosen memories** — top 3 by salience score (0–1, set at write time based on emotional weight).
 - **Recent corrections** — last 2 only.
@@ -467,33 +520,67 @@ All three write to `data/pneuma_autonomy.json`. On the next request, `getAutonom
 **Why no semantic filtering (intentional):** the hard caps (3/3/2) keep the noise floor low enough that relevance filtering isn't necessary at current store size. If the store grows large, semantic ranking of stored items against the current message would be the right upgrade. Not today's problem.
 
 **Files:**
+
 - `server/pneuma/behavior/autonomy.js` — `analyzeForAutonomy()`, `poseQuestion()`, `chooseToRemember()`, `discoverError()`, `getAutonomyContext()`
 - `server/pneuma/intelligence/llm.js` — autonomy write-back runs in `getLLMContent()`; `getAutonomyContext()` called in `buildSystemPrompt()`
 - `data/pneuma_autonomy.json` — persisted autonomy state
 
 ---
 
+## Post-response — Baseline evolution (the slow clock)
+
+`triggerBaselineEvolution()` (`dreamMode.js`) — fire-and-forget, **throttled to once per week** (`lastBaselineEvolutionTime` persisted in state, so a server restart doesn't reset the clock).
+
+**Why it exists — the two clocks.** `evolve()` in `state.js` is the _fast clock_: every message it nudges Pneuma's 9 live vectors toward per-message targets, but also decays them back toward `driftCorrection.baselineTargets`. So the vectors move within a conversation, but the _resting state_ never does — without a second mechanism, Pneuma "wakes up the same" no matter how many philosophical conversations accumulate. Baseline evolution is the _slow clock_ that moves the resting targets themselves.
+
+**Mechanism:**
+
+1. `analyzeMemoryPatterns()` — retrieves ~25 broad memories, sends them to Haiku (`MODELS.dream`) asking for a distribution over the 10 intent categories (0.0–1.0, summing to ~1.0): which patterns actually dominate this user's history.
+2. `updateBaselineFromPatterns(state, patterns)` (`state.js`) — for each baseline dimension, builds a signal from the pattern scores (e.g. `casual + humor*0.5`, `emotional + intimacy*0.5`) and drifts `baselineTargets[key]` by `BASELINE_DRIFT_RATE`, **clamped within ±`BASELINE_MAX_DRIFT` of `BASELINE_ORIGIN[key]`** — bounded so it can never run away.
+3. `saveState()`.
+
+Net effect: over weeks, Pneuma's default personality slowly shifts toward how the user actually uses it, inside a hard-capped range. This models **Pneuma's own** evolution — distinct from `patternDigest` (Step 5), which models the **user's**.
+
+**Files:**
+
+- `server/pneuma/behavior/dreamMode.js` — `triggerBaselineEvolution()`, `analyzeMemoryPatterns()`
+- `server/pneuma/state/state.js` — `evolve()` (fast clock), `updateBaselineFromPatterns()` (slow clock), `BASELINE_ORIGIN` / `BASELINE_DRIFT_RATE` / `BASELINE_MAX_DRIFT`
+
+---
+
 ## Complete archetype addition summary
 
-| Step | What runs | Archetypes added |
-|---|---|---|
-| Step 1 | Message arrives | 0 |
-| Step 2 | Behavioral guards | 0 |
-| Step 3 — Base 5 | Always active | 5 |
-| Step 3 — Mechanism 2 Job 2 | Tone boost (30% chance) | pushes 0 or 1 onto `coreBase` — **0 reach final pool, always crowded out** |
-| Step 3 — Mechanism 2 Job 1 | Intent scoring (Jung/Beck/Rumi/Liminal/Trickster) | pushes 0–5 onto `coreBase` — **0 reach final pool, always crowded out** |
-| Step 3 — Mechanism 1 | Semantic match (cosine > 0.7) | qualifies 0 or 1 — **0 reach final pool, always crowded out** |
-| **POOL CAP** | `slice(0, 7)` — base 5 pinned first, additions stack on top (commit 9056ad1) | **base 5 + up to 2 additions (+ up to 2 shadows after)** |
-| Step 3 — Mechanism 3 | Shadow pairing (up to 2 total) — runs after the cap, unaffected by it | 0, 1, or 2 |
-| Step 3 — Mechanism 4 | Maximum distance mode (if fired) — bypasses the cap entirely by wiping `coreBase` first | **replaces all: exactly 3** |
-| Step 4 | archetypeRAG.js | 0 (passages only) |
-| Step 5 | vectorMemory.js + patternDigest | 0 (exchanges + digest only) |
-| Step 6 | Inner monologue | 0 |
-| Step 7 | Final assembly | 0 |
-| Step 7.5 | Self-evaluation + conditional regeneration | 0 |
-| Post-response | Autonomy write-back | 0 (state only) |
+| Step                       | What runs                                                                               | Archetypes added                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Step 1                     | Message arrives                                                                         | 0                                                                          |
+| Step 2                     | Behavioral guards                                                                       | 0                                                                          |
+| Step 3 — Base 5            | Always active                                                                           | 5                                                                          |
+| Step 3 — Mechanism 2 Job 2 | Tone boost (30% chance)                                                                 | pushes 0 or 1 onto `coreBase` — **0 reach final pool, always crowded out** |
+| Step 3 — Mechanism 2 Job 1 | Intent scoring (Jung/Beck/Rumi/Liminal/Trickster)                                       | pushes 0–5 onto `coreBase` — **0 reach final pool, always crowded out**    |
+| Step 3 — Mechanism 1       | Semantic match (cosine > 0.7)                                                           | qualifies 0 or 1 — **0 reach final pool, always crowded out**              |
+| **POOL CAP**               | `slice(0, 7)` — base 5 pinned first, additions stack on top (commit 9056ad1)            | **base 5 + up to 2 additions (+ up to 2 shadows after)**                   |
+| Step 3 — Mechanism 3       | Shadow pairing (up to 2 total) — runs after the cap, unaffected by it                   | 0, 1, or 2                                                                 |
+| Step 3 — Mechanism 4       | Maximum distance mode (if fired) — wipes `coreBase`, sets pair + Liminal Architect | **3 core; shadow loop still runs → up to 5** |
+| Step 4                     | archetypeRAG.js                                                                         | 0 (passages only)                                                          |
+| Step 5                     | vectorMemory.js + patternDigest                                                         | 0 (exchanges + digest only)                                                |
+| Step 6                     | Inner monologue                                                                         | 0                                                                          |
+| Step 7                     | Final assembly                                                                          | 0                                                                          |
+| Step 7.5                   | Self-evaluation + conditional regeneration                                              | 0                                                                          |
+| Post-response              | Autonomy write-back                                                                     | 0 (state only)                                                             |
 
-**Maximum pool size: 7 (base 5 + 2 shadows). Not 8, 10, or 12 — and, corrected 2026-08-03, not "5 competitively-won slots + 2 shadows" either. The 5 are always the same 5 base archetypes; only the 2 shadow slots vary.**
+**Maximum pool size: up to 9** — base 5 (always) + up to 2 stacked additions (tone boost / intent-driven / semantic match, capped at 7 pre-shadow) + up to 2 shadows added after the cap. Corrected 2026-08 (commit 9056ad1): the earlier `.slice(0, 5)` bug that discarded every addition is fixed — additions now reach the pool. See Step 3.
+
+---
+
+## Off-narrative subsystems (a walkthrough misses these)
+
+Real, wired, doing work — but not on the guards → intent → archetypes → RAG → assembly → generate → eval → post spine.
+
+- **`rhythmIntelligence.js`** — `analyzeRhythm()` + `getRhythmModifiers()` + `getRhythmAwarePhrases()` (`fusion.js:377`). Reads conversation **tempo + time context** (fast back-and-forth vs. slow reflective; time since last message) and produces modifiers/phrases passed into `generate()` — the reply is shaped by conversational pace, not just content.
+- **`archetypeMomentum.js`** — a time-decaying per-archetype usage tracker. `boostActiveArchetypes()` (+0.02–0.04, in `index.js` after each reply) and `decayInactiveArchetypes()` (rate 0.01 toward neutral 0.5 after 24h idle) keep it current. **But `getMomentumWeights()` has no callers** — momentum does NOT feed live archetype selection. Its only live consumer is `getTopArchetypes()` in `dreamMode.js`, which picks the top-momentum archetype for the dialectic-dream pair. **Momentum shapes dreams, not responses.**
+- **`synesthesia.js`** — emotion → sensory mapping (temperature/texture/weight/taste), consumed inside the `personality.js` voice engine.
+- **`thinkerDeep.js`** — `detectRelevantThinkers()` + `buildThinkerContext()` (imported by `llm.js`) inject deep per-thinker knowledge blocks at assembly.
+- **User-portrait loop** (`patternDigest` + `extractFactsWithLLM` + `buildUserFrame`) — documented in Step 5; models the user over time.
 
 ---
 
@@ -508,6 +595,7 @@ A standalone pipeline for measuring Pneuma's output quality. Lives in `server/pn
 **runner.js** — sends each message to `localhost:3001/chat`, reads the SSE stream, records the full response + detected tone + duration. Supports `--ids=P01,CN01`, `--category=philosophical`, `--delay=2000`. Output: `results/run_<timestamp>.json`.
 
 **scorer.js** — reads a results file, sends each response to Claude Haiku as a judge. Haiku scores three dimensions 0–5:
+
 - `dialectical_novelty` — did the archetype collision produce a third position neither thinker alone could reach?
 - `intent_alignment` — did the tone and depth match what the message actually needed?
 - `voice_consistency` — does this sound like Pneuma, not generic AI?
@@ -515,6 +603,7 @@ A standalone pipeline for measuring Pneuma's output quality. Lives in `server/pn
 Aggregate output: overall average, by-dimension averages, by-category breakdown, top 3, bottom 3. Output: `results/run_<timestamp>_scored.json`.
 
 **Usage:**
+
 ```bash
 cd server
 node pneuma/eval/runner.js                        # all 35 messages
@@ -523,12 +612,14 @@ node pneuma/eval/scorer.js --latest               # score most recent run
 ```
 
 **Baseline scores (2026-06-16, pre-fix):**
+
 - Overall avg: 4.28 / 5
 - Dialectical novelty: 3.69 (weakest dimension)
 - Intent alignment: 4.40
 - Voice consistency: 4.66
 
 **Files:**
+
 - `server/pneuma/eval/test_dataset.json`
 - `server/pneuma/eval/runner.js`
 - `server/pneuma/eval/scorer.js`
