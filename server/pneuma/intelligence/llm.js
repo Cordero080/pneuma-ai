@@ -2,8 +2,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { MODELS } from "../../config/models.js";
-import { getCurrentUser, getUserContextPrompt } from "../input/userContext.js";
-import { archetypes } from "../archetypes/archetypes.js";
+import { getUserContextPrompt } from "../input/userContext.js";
 import { detectRelevantThinkers, buildThinkerContext } from "./thinkerDeep.js";
 import { evalResponse } from "./evalResponse.js";
 import { parseLLMOutput } from "./outputParser.js";
@@ -12,29 +11,16 @@ import { buildArchetypeContext } from "./archetypeContext.js";
 import {
   recordUsage,
   formatWarningForPneuma,
-  getCurrentUsage,
 } from "../services/tokenTracker.js";
 import {
   getLanguageContext,
   processLanguage,
 } from "../personality/language.js";
 import {
-  archetypeDepth,
-  getTensionLevel,
-  getSynthesisPrompt,
-  getHighTensionPairs,
-} from "../archetypes/archetypeDepth.js";
-import { detectCollisions } from "./synthesisEngine.js";
-import {
-  getCollisionExemplar,
-  getResonanceExemplar,
-} from "./synthesisExemplars.js";
-import {
   saveEmbedding,
   retrieveMemories,
   getMemoryStats,
 } from "../memory/vectorMemory.js";
-import { findBestArchetype } from "./archetypeSelector.js";
 import { generateInnerMonologue } from "../behavior/innerMonologue.js";
 import { generatePreThinking } from "../behavior/innerMonologue.js";
 import {
@@ -67,20 +53,10 @@ import {
   detectDomains,
   getVocabularyForDomains,
 } from "../personality/domainVocabulary.js";
-import {
-  ARCHETYPE_DESCRIPTIONS,
-  ARCHETYPE_INTEGRATION,
-  ARCHETYPE_METHODS,
-  TONE_ARCHETYPE_MAP,
-  CONTEXTUAL_SYNTHESIS_PAIRS,
-} from "../archetypes/archetypePromptData.js";
+import { CONTEXTUAL_SYNTHESIS_PAIRS } from "../archetypes/archetypePromptData.js";
 import { PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL } from "./tools.js";
 import { PNEUMA_IDENTITY } from "./systemIdentity.js";
-import {
-  CORE_BASE_ARCHETYPES,
-  ON_DEMAND_LIBRARY,
-  MAXIMUM_DISTANCE_PAIRS,
-} from "../archetypes/archetypeSelectionConfig.js";
+import { CORE_BASE_ARCHETYPES } from "../archetypes/archetypeSelectionConfig.js";
 
 // ============================================================
 // DYNAMIC ARCHETYPE INJECTION
