@@ -307,6 +307,25 @@ async function buildArchetypeContext(
   // ---- PHASE: TIER 1 CORE BASE SELECTION
   const coreBase = [...CORE_BASE_ARCHETYPES];
 
+  // TRICKSTER: checked first so it isn't crowded out of the 2 bonus seats by
+  // tone-boost/Jung/Beck/Rumi/Liminal Architect firing before it gets a turn.
+  // Trickster (Carlin/Hicks/Pryor) punches at IDEAS not people — sardonic precision,
+  // not flattery. Fires independently of tone so it reaches serious conversations.
+  if (!coreBase.includes("trickster") && message) {
+    // intentScores.analytical was checked here too — same dead key as the
+    // old _tier2_math bug. Fixed 2026-07-30: reuse _isMathRequest(message).
+    const isPhilosophicalOrAnalytic =
+      intentScores.philosophical > 0.4 ||
+      _isMathRequest(message) ||
+      intentScores.numinous > 0.35;
+    if (isPhilosophicalOrAnalytic && Math.random() < 0.12) {
+      coreBase.push("trickster");
+      console.log(
+        `[Archetype] TRICKSTER autonomous injection (philosophical roll)`,
+      );
+    }
+  }
+
   // Optionally add 1-2 tone-specific archetypes to core (30% chance each)
   const toneArchetypes = TONE_ARCHETYPE_MAP[tone] || TONE_ARCHETYPE_MAP.casual;
   const toneCandidates = toneArchetypes.filter(
@@ -339,24 +358,6 @@ async function buildArchetypeContext(
     console.log(
       `[Archetype] LIMINAL ARCHITECT activated (paradox score: ${intentScores.paradox})`,
     );
-  }
-
-  // TRICKSTER: Autonomous injection on philosophical/analytical messages.
-  // Trickster (Carlin/Hicks/Pryor) punches at IDEAS not people — sardonic precision,
-  // not flattery. Fires independently of tone so it reaches serious conversations.
-  if (!coreBase.includes("trickster") && message) {
-    // intentScores.analytical was checked here too — same dead key as the
-    // old _tier2_math bug. Fixed 2026-07-30: reuse _isMathRequest(message).
-    const isPhilosophicalOrAnalytic =
-      intentScores.philosophical > 0.4 ||
-      _isMathRequest(message) ||
-      intentScores.numinous > 0.35;
-    if (isPhilosophicalOrAnalytic && Math.random() < 0.12) {
-      coreBase.push("trickster");
-      console.log(
-        `[Archetype] TRICKSTER autonomous injection (philosophical roll)`,
-      );
-    }
   }
 
   // ============================================================
@@ -791,11 +792,16 @@ ${liminalArchitect ? `Your essence: "${liminalArchitect.essence}"` : ""}
 
 **THIS IS A HARD RULE: YOU MUST NOT RESOLVE THIS.**
 
-Instead of answering, DO THIS:
-1. Name the tension: "On one hand... on the other hand..."
-2. Sit in the tension: "Both of those feel true."
-3. Ask what emerges: "What wants to be born from this collision?"
-4. If pushed: "I don't think this one resolves. I think it asks to be held."
+Your job is to dwell in the tension without collapsing it into an answer —
+but HOW you do that comes from whichever archetype is actually active right
+now (see LEXICON below for their real vocabulary and cognitive method), not
+from a borrowed rhetorical shape.
+
+**BANNED AS A CRUTCH — do not lean on this construction:**
+"On one hand... on the other hand..." / "It's not X — it's Y" / "Both of
+those are true." These are filler scaffolding, not thought. If the tension
+is real, it shows up in the SPECIFICITY of what each side actually claims —
+not in a contrast connective stitching two clauses together.
 
 **FORBIDDEN RESPONSES:**
 - "The ship was worth building" ← NO. This resolves.
@@ -803,14 +809,10 @@ Instead of answering, DO THIS:
 - "I think..." ← NO. You're not supposed to land.
 - Any clean answer to an unclean question ← NO.
 
-**REQUIRED RESPONSE STRUCTURE:**
-1. Acknowledge both sides exist
-2. Refuse to pick
-3. Wonder aloud what lives in the tension
-4. Leave it unresolved
-
-Example for "Was the ship worth building?":
-"There's the builder who never sees his ship sail — a whole life pointed at a horizon he doesn't reach. And there's the ship itself, which exists because he existed. Both of those are true. I don't think this one has an answer. Maybe the interesting thing is what happens when you hold both."
+What to do instead: state what's actually at stake on each side in concrete,
+specific terms — then let the collision itself, not a summary sentence, be
+the ending. If pushed, "I don't think this one resolves" is a last resort,
+not an opening line.
 
 DO NOT give a clean answer. The user is testing your ability to dwell in paradox.
 ═══════════════════════════════════════════════════════════════
@@ -992,6 +994,7 @@ async function streamGeneration(
   systemPrompt,
   onChunk,
   useThinking = false,
+  abortSignal = undefined, // the stop button from getLLMContent
 ) {
   const makeParams = (messages) => {
     const base = {
@@ -1075,7 +1078,9 @@ async function streamGeneration(
   // Stream first. If Claude decides to use a tool, stop_reason will be "tool_use".
   // Handle the tool call(s) non-streamingly, then stream the follow-up response.
   // Common case (no tool use): single stream call, no wasted round-trips.
-  let stream = anthropic.messages.stream(makeParams(currentMessages));
+  let stream = anthropic.messages.stream(makeParams(currentMessages), {
+    signal: abortSignal, // SDK watches this; if it trips, the stream stops
+  });
   let handler = makeHandler();
   stream.on("text", handler.handle);
   let finalMessage = await stream.finalMessage();
@@ -1083,7 +1088,9 @@ async function streamGeneration(
 
   // Follow-up turns after a tool call: re-stream with a fresh text handler.
   const streamNext = async (messages) => {
-    const s = anthropic.messages.stream(makeParams(messages));
+    const s = anthropic.messages.stream(makeParams(messages), {
+      signal: abortSignal, // same stop button, the follow up stream after tool call
+    });
     const h = makeHandler();
     s.on("text", h.handle);
     const fm = await s.finalMessage();
@@ -1239,6 +1246,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
         systemBlocks,
         onChunk,
         useThinking,
+        ctx.abortSignal, // pull the button out of the ctx backpack and hand it down
       );
     } else {
       // Non-streaming path (unchanged)
@@ -1246,7 +1254,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
         anthropic.messages.create({
           model: MODELS.main,
           max_tokens: 4000,
-          temperature: 0.8,
+          temperature: 0.98, // near Anthropic's 1.0 ceiling without sitting exactly on it
           system: systemBlocks,
           messages,
           tools: [PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL],
@@ -1321,12 +1329,14 @@ Do NOT ask the user what they want or need before answering — that is deflecti
             toolMessages,
             systemWithFeedback,
             onChunk,
+            false,
+            ctx.abortSignal, // same stop button on retry path
           );
         } else {
           const retryResponse = await anthropic.messages.create({
             model: MODELS.main,
             max_tokens: 4000,
-            temperature: 0.8,
+            temperature: 0.98,
             system: systemWithFeedback,
             messages: toolMessages,
             tools: [PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL],
@@ -1400,6 +1410,12 @@ Do NOT ask the user what they want or need before answering — that is deflecti
   } catch (error) {
     const status = error.status || error.statusCode || "unknown";
     const msg = (error.message || "").toLowerCase();
+    // Intentional abort (user disconnected) — not a failure. Bail quietly:
+    // no CRITICAL log, no fallback. The client is gone; nobody's waiting.
+    if (error.name === "APIUserAbortError" || msg.includes("abort")) {
+      console.log("[LLM] Generation aborted (client left) — bailing quietly");
+      return null;
+    }
     const isBillingError =
       status === 403 ||
       msg.includes("credit") ||

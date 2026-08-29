@@ -1287,15 +1287,23 @@ function FeaturesTab() {
             <code>findBestArchetype(message, evolutionVectors)</code>.
             <br />
             <br />
-            <strong>Traced end-to-end 2026-08-03:</strong> this candidate is
-            appended last into the pool-building array, after the 5 always-on
-            base archetypes and any intent-driven additions — and the pool gets
-            hard-capped to 5 right after, keeping only the first 5 entries. The
-            base 5 are always inserted first and never removed, so they always
-            occupy all 5 slots. This candidate — and every other conditional
-            addition below — is computed, logged, and then crowded out, on every
-            message, unconditionally. "What Pneuma has become shapes who it
-            reaches for" is the design intent; it isn't what currently happens.
+            <strong>
+              Traced end-to-end; corrected 2026-08-29 (bug fixed in commit
+              9056ad1):
+            </strong>{" "}
+            this candidate is appended last into the pool-building array, after
+            the 5 always-on base archetypes and any intent-driven additions —
+            and the pool is then capped to <strong>7</strong>, keeping the first
+            7 entries. The base 5 are pinned first and never removed; the next 2
+            slots stack on top for additions. So conditional additions{" "}
+            <em>do</em> reach the prompt now — up to 2 of them. This
+            semantic-match candidate is last in line among additions, so it's
+            the first squeezed out when two higher-priority additions
+            (Trickster's roll, tone boost, intent-driven) already fired — but it
+            is no longer discarded unconditionally. (Before the fix, an older{" "}
+            <code>.slice(0, 5)</code> cap did crowd out every addition on every
+            message; that is no longer true. "What Pneuma has become shapes who
+            it reaches for" is now partially realized, not aspirational.)
           </div>
         </div>
       </div>

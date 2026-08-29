@@ -184,7 +184,7 @@ These scores do two completely separate jobs:
 - `emotional > 0.6` → adds Beck (`cognitiveSage`)
 - `numinous > 0.3` → adds Rumi (`sufiPoet`, if not already present)
 - `paradox > 0.4` → adds Liminal Architect (`liminalArchitect`)
-- `(philosophical > 0.4 OR _isMathRequest(message) OR numinous > 0.35) AND 12% random roll` → adds Trickster (`trickster`) — Carlin/Hicks/Pryor, sardonic precision. (This used to check `intentScores.analytical`, a key nothing ever set — fixed 2026-07-30, replaced with a message-regex check, same pattern as the math tier-2 block below.)
+- `(philosophical > 0.4 OR _isMathRequest(message) OR numinous > 0.35) AND 12% random roll` → adds Trickster (`trickster`) — Carlin/Hicks/Pryor, sardonic precision. (This used to check `intentScores.analytical`, a key nothing ever set — fixed 2026-07-30, replaced with a message-regex check, same pattern as the math tier-2 block below.) **Reordered 2026-08-29: this check now runs FIRST among additions (`llm.js:314`, push at `:322`) instead of last, so when the roll hits, Trickster claims a bonus seat before tone-boost/Jung/Beck/Rumi/Liminal can fill both — same 12% roll, same triggers, only the position changed.**
 
 Could add several. All additions get `.push()`ed onto the same `coreBase` array the base 5 already occupy.
 
@@ -206,7 +206,7 @@ Tone selection also has a **30% chance** to add one bonus archetype from `TONE_A
 
 Plain version: tone pool says "these archetypes fit this mood." `ON_DEMAND_LIBRARY` says "these are available to add." You can only add something that's in both — and only 30% of the time.
 
-**⚠ Corrected 2026-08 (commit 9056ad1): this now survives.** The tone-boost archetype is the very first thing pushed after the base 5 — at index 5 — so with the cap raised to 7 it is kept (first claim on the open slots).
+**⚠ Corrected 2026-08 (commit 9056ad1): this now survives.** The tone-boost archetype is pushed right after the base 5 — at index 5, or index 6 when Trickster's 12% roll fired first (reordered 2026-08-29) — so with the cap at 7 it is still kept: Trickster + tone boost is at most 2 additions, exactly the two open slots.
 
 **Archetypes added to the final pool: 0 or 1.** (Pushes 0 or 1 candidates, 30% chance; survives the cap as the first addition in line.)
 
@@ -266,7 +266,7 @@ The 5 base archetypes are stable and somewhat harmonious by design. If you kept 
 
 **⚠ CORRECTED 2026-08 (commit 9056ad1: "archetype pool cap was crowding out every addition, always"). The prior revision here (2026-08-03) described the cap as `.slice(0, 5)`, which pinned the base 5 and discarded every addition unconditionally. That was a real bug, now fixed: the cap is `.slice(0, 7)` with the base 5 pinned first and additions stacking on top. Additions now DO reach the prompt — up to 2 of them.**
 
-Here's how it works now. `coreBase` starts as the base 5 (`const coreBase = [...CORE_BASE_ARCHETYPES]`) and every later addition — tone boost, Jung, Beck, Rumi-redundant, Liminal Architect, Trickster — gets `.push()`ed onto that same array at index 5+. The semantic match is appended last. The final pool then pins the base 5 first and stacks additions after, capped at 7:
+Here's how it works now. `coreBase` starts as the base 5 (`const coreBase = [...CORE_BASE_ARCHETYPES]`) and every later addition — Trickster (checked first, reordered 2026-08-29), tone boost, Jung, Beck, Rumi-redundant, Liminal Architect — gets `.push()`ed onto that same array at index 5+. The semantic match is appended last. The final pool then pins the base 5 first and stacks additions after, capped at 7:
 
 ```js
 const additions = coreBase.slice(CORE_BASE_ARCHETYPES.length);
@@ -276,7 +276,7 @@ const finalCoreBase = [
 ].slice(0, 7);
 ```
 
-`.slice(0, 7)` keeps the first 7 of that order-preserving list. The base 5 are pinned first (a stable floor — they can never be crowded out, by design), and the next 2 slots go to whichever additions were pushed first (tone boost, then intent-driven, then the semantic match last). So up to 2 additions survive; if more than 2 fire, the later ones are squeezed out. Shadows are added after this cap, so they are unaffected.
+`.slice(0, 7)` keeps the first 7 of that order-preserving list. The base 5 are pinned first (a stable floor — they can never be crowded out, by design), and the next 2 slots go to whichever additions were pushed first (Trickster's roll first when it fires — reordered 2026-08-29, then tone boost, then intent-driven Jung/Beck/Rumi/Liminal, then the semantic match last). So up to 2 additions survive; if more than 2 fire, the later ones are squeezed out. Shadows are added after this cap, so they are unaffected.
 
 **What this means for Mechanisms 1 and 2 Job 1: they now reach the prompt — up to 2 of them.** They stack on top of the base 5 in push order; the two open slots go to the earliest additions, the rest are squeezed out. Before commit 9056ad1 they were discarded unconditionally (the `.slice(0, 5)` bug); that is fixed.
 

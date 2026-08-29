@@ -1777,9 +1777,14 @@ const STUDY_SECTIONS = [
             . (The middle condition used to check{" "}
             <code>intentScores.analytical</code> — a key nothing ever set, so
             that branch was dead. Fixed 2026-07-30, same regex trigger built for
-            the tier-2 math block.) The trickster punches at ideas, not people.
-            If the synthesis pair is already making a point, the trickster is
-            the voice that asks whether the point needed to be made at all.
+            the tier-2 math block.) <strong>Reordered 2026-08-29:</strong> this
+            check now runs first among the pool additions, so when the 12% roll
+            hits, the trickster claims a bonus seat before
+            tone-boost/Jung/Beck/Rumi/Liminal can fill both — same roll, same
+            triggers, only the position changed, so it is no longer crowded out
+            of the pool. The trickster punches at ideas, not people. If the
+            synthesis pair is already making a point, the trickster is the voice
+            that asks whether the point needed to be made at all.
           </div>
         </div>
         <div className="sg-qa">

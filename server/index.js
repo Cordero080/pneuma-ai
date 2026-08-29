@@ -98,6 +98,25 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     // module-level bridge that is safe in Node.js (no concurrent hazard). See personality.js.
   };
 
+  // AbortController = cancel switch. ac.signal is the wire handed to SDK; calling ac.abort()
+  // trips that wire and the model call stops.
+  const ac = new AbortController();
+  // Our own "done" switch. We flip it to true the moment we finish sending.
+  // If the connection closes while it's still false, the user really left mid-stream.
+  let responseComplete = false;
+  // res.on("close") fires when the ANSWER's connection drops (browser gone).
+  // (req.on("close") was wrong — it fires early, when we finish READING the
+  // question, before the answer is written.) If we weren't done yet,
+  // ac.abort() cancels generation so we stop paying for tokens no one reads.
+  res.on("close", () => {
+    if (!responseComplete) {
+      console.log("[Abort] user left — stopping generation");
+      ac.abort();
+    }
+  });
+  // Hang up signal on requestContext so it rids the ctz chain that already flows (fusion -> responseEngine ->llm) all the way to stream(). No new plumbing - wer reuse the object that's already passed down
+  requestContext.abortSignal = ac.signal;
+
   // Open the SSE stream via the helper; sendEvent writes one `data: ...` event.
   const { send: sendEvent } = sse(res);
 
@@ -149,6 +168,7 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
       sessionId,
     });
 
+    responseComplete = true; // we finished — a later "close" is normal, not a leave
     res.end();
 
     // Fire-and-forget: run dialectic dream in background (throttled to 30min).
@@ -178,6 +198,7 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
       engine: null,
       mode: "error",
     });
+    responseComplete = true; // errored, but we did respond — don't treat close as a leave
     res.end();
   }
 });

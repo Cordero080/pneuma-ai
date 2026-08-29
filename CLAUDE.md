@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Before Working on Architecture, Stretch Goals, or "What to Build Next"
 
 Read `PNEUMA_VISION.md` first. It contains:
+
 - The north star for what Pneuma is trying to become
 - Why each category of stretch goal exists
 - The prioritization logic (different-in-kind vs. better-in-degree)
@@ -12,9 +13,10 @@ Read `PNEUMA_VISION.md` first. It contains:
 - Key decisions made in prior sessions that must not be lost
 
 Completed stretch goals live in `docs/milestones/MILESTONES.md`.
-Active stretch goals live in `STRETCH_GOALS.md`.
+Active stretch goals live in `docs/stretch-goals/README.md`.
 
 ## Commit Message Rules
+
 - Never add Co-authored-by lines to commit messages
 - Never add any attribution trailers
 - Keep commit messages clean and concise
@@ -35,12 +37,14 @@ Before editing any of them, read the file's existing structure — its sections,
 ## Development Commands
 
 **Server (Node.js/Express, runs on port 3001):**
+
 ```bash
 cd server && npm run dev    # auto-restart with --watch
 cd server && npm start      # production
 ```
 
 **Client (React/Vite, runs on port 5173):**
+
 ```bash
 cd client && npm run dev    # dev server
 cd client && npm run build  # production build
@@ -48,6 +52,7 @@ cd client && npm run lint   # ESLint
 ```
 
 **Both together:**
+
 ```bash
 make dev       # starts both in background
 make install   # installs deps for both
@@ -59,7 +64,7 @@ make c         # client only
 
 ## Architecture Overview
 
-Pneuma is a **cognitive orchestration layer** that shapes how Claude thinks before responding. It is not a chatbot wrapper — it uses 43 philosophical archetypes (Schopenhauer, Rumi, Heidegger, Jung, etc.) as **thinking methods** that collide and synthesize, producing insights neither archetype alone would generate.
+Pneuma is a **cognitive orchestration layer** that shapes how Claude thinks before responding. It is not a chatbot wrapper — it uses 44 philosophical archetypes (Schopenhauer, Rumi, Heidegger, Jung, etc.) as **thinking methods** that collide and synthesize, producing insights neither archetype alone would generate.
 
 ### Message Flow
 
@@ -79,10 +84,12 @@ POST /chat (index.js)
 ### Key Subsystems
 
 **`server/pneuma/core/`** — The spine:
+
 - `fusion.js` — Orchestrates every subsystem; entry point for all responses
 - `responseEngine.js` — Assembles conversation turns, runs intent scoring via getLLMIntent(), and calls the Anthropic SDK
 
 **`server/pneuma/intelligence/`** — Cognitive engines:
+
 - `llm.js` — System prompt builder with tiered loading (base ~2k tokens; deep blocks up to 18k tokens load conditionally)
 - `archetypeSelector.js` — Archetype selection via OpenAI embeddings (text-embedding-3-small)
 - `synthesisEngine.js` — Detects when incompatible archetypes should collide
@@ -90,16 +97,19 @@ POST /chat (index.js)
 - `thinkerDeep.js` — Loads conditional deep knowledge blocks
 
 **`server/pneuma/archetypes/`** — The 44 archetypes:
+
 - `archetypes.js` — Full archetype definitions
 - `archetypeDepth.js` — Conceptual frameworks & cognitive methods per archetype
 - `archetypeMomentum.js` — Time-decaying activation weights; recent usage boosts an archetype
 
 **`server/pneuma/memory/`** — Persistence:
+
 - `conversationHistory.js` — Last 6 exchanges stored as native API turns (Claude continues threads)
 - `longTermMemory.js` — Cross-session user patterns & semantic memory
 - `vectorMemory.js` — Embedding storage & semantic search
 
 **`server/pneuma/behavior/`** — Personality dynamics:
+
 - `innerMonologue.js` — Dialectical thinking before responding
 - `dreamMode.js` — Autonomous inter-archetype dialogue that fires between sessions (fire-and-forget)
 - `autonomy.js`, `disagreement.js`, `uncertainty.js` — Self-direction, pushback, and epistemic humility
@@ -109,6 +119,7 @@ POST /chat (index.js)
 ### Data Layer
 
 All persistent state lives in `data/` (git-ignored, local-first):
+
 - `conversations.json` — Full exchange history
 - `vector_memory.json` — Semantic embeddings
 - `long_term_memory.json` — User patterns
@@ -131,6 +142,7 @@ React 19 + Vite 7 SPA. Key components: `ChatBox` (message I/O), `Sidebar` (conve
 **`<TermRef name="term" />`** — wrap every technical term a non-developer might not know. Renders as an amber chip + `?` that opens a plain-language explanation. Data lives in `TERM_REGISTRY` at the top of the file.
 
 **What warrants a `TermRef`:**
+
 - Database/search jargon: "vector memory", "semantic search", "vector index", "deduplication", "recency"
 - Math concepts: "cosine similarity", "embedding", "vector", "threshold"
 - Architecture patterns: "RAG", "fire-and-forget", "brute-force fallback"
