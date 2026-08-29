@@ -38,7 +38,7 @@ Thumbs.db
 # Private documentation (Pablo's internal docs)
 docs/
 # Exception: public evaluation dialogue linked from README
-!docs/evaluation-dialogue.md
+!docs/growth/evaluation-dialogue.md
 
 # Personal context folder (private user data)
 server/orpheus/config/

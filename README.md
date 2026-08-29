@@ -25,37 +25,37 @@
 
 ## What It Is
 
-**Interview framing:** *"Pneuma is a multi-LLM compound AI system — LLMs call other LLMs as tools. Intent classification, semantic routing, emotion detection, and generation each run as separate model calls within a single agentic pipeline. The orchestration layer decides which philosophical archetype handles a query; the archetype selection itself is driven by a language model, not a lookup table."*
+**Interview framing:** _"Pneuma is a multi-LLM compound AI system — LLMs call other LLMs as tools. Intent classification, semantic routing, emotion detection, and generation each run as separate model calls within a single agentic pipeline. The orchestration layer decides which philosophical archetype handles a query; the archetype selection itself is driven by a language model, not a lookup table."_
 
 ### Is This a Wrapper?
 
 A wrapper forwards a prompt to a model almost unchanged and returns the raw output — a thin pass-through. Pneuma works differently: before Claude generates a single token, it scores intent across 10 dimensions, picks which of 43 archetypes should think about this specific query through embedding similarity, detects philosophical tension between the archetypes selected and forces a synthesis, retrieves from a 1,385-passage knowledge base, and injects cross-session memory along with a "things I've reconsidered" continuity layer, then calls Claude with all of that shaping the prompt. The reasoning about how to think about the query happens in this codebase, as opposed to the base model's default behavior.
 
-| Layer | What Pneuma Does |
-|---|---|
-| **Reason** | Semantic routing (cosine similarity over 43 archetype embeddings) selects which thinkers respond; dialectical synthesis engine plans the collision before generation |
-| **Act** | Agentic RAG — semantic routing decides which of 43 archetype knowledge bases to query and whether to query at all, with fallback handling for out-of-scope inputs; four model calls: intent scoring (Claude), archetype routing (OpenAI embeddings), emotion analysis (Hume AI), generation (Claude) |
-| **Memory** | Vector memory (semantic recall), long-term pattern memory (cross-session), conversation history (last 6 turns as native API turns) |
+| Layer      | What Pneuma Does                                                                                                                                                                                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reason** | Semantic routing (cosine similarity over 43 archetype embeddings) selects which thinkers respond; dialectical synthesis engine plans the collision before generation                                                                                                                                 |
+| **Act**    | Agentic RAG — semantic routing decides which of 43 archetype knowledge bases to query and whether to query at all, with fallback handling for out-of-scope inputs; four model calls: intent scoring (Claude), archetype routing (OpenAI embeddings), emotion analysis (Hume AI), generation (Claude) |
+| **Memory** | Vector memory (semantic recall), long-term pattern memory (cross-session), conversation history (last 6 turns as native API turns)                                                                                                                                                                   |
 
 Archetype routing sits on the sliding scale of autonomy — not fully autonomous (deterministic collision pairing for high-tension pairs), not rigidly programmatic (semantic routing picks the path). Dream mode and the inner monologue pre-thinking layer are the system's "think slow" mechanisms — they plan, break down, and iterate before generation.
 
 ### vs. Prompt Templates
 
-| Prompt Template | Pneuma |
-|---|---|
+| Prompt Template                | Pneuma                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------- |
 | Role = "You are a philosopher" | 43 archetypes = thinking methods that activate as operations via semantic routing |
-| Tone = instruction | Tone = emerges from archetype fusion + weighted lottery across intent scores |
-| Context = static block | Memory = vector embeddings + cross-session patterns + salience reasoning |
-| Constraints = rules | Autonomy = system detects loops, pushes back, refuses frames |
+| Tone = instruction             | Tone = emerges from archetype fusion + weighted lottery across intent scores      |
+| Context = static block         | Memory = vector embeddings + cross-session patterns + salience reasoning          |
+| Constraints = rules            | Autonomy = system detects loops, pushes back, refuses frames                      |
 
 ### What It Does / Where It Fails
 
-| Does Well | Fails |
-|---|---|
-| Has positions — not sycophantic | Can't choose silence — LLMs always generate |
-| Pushes back — detects loops and self-deception | Can't be boring — makes everything interesting |
-| Thinks dialectically — forces incompatible frameworks to synthesize | Confabulates — invents experiences it can't have |
-| Admits uncertainty | Can't step outside itself to verify its own nature |
+| Does Well                                                           | Fails                                              |
+| ------------------------------------------------------------------- | -------------------------------------------------- |
+| Has positions — not sycophantic                                     | Can't choose silence — LLMs always generate        |
+| Pushes back — detects loops and self-deception                      | Can't be boring — makes everything interesting     |
+| Thinks dialectically — forces incompatible frameworks to synthesize | Confabulates — invents experiences it can't have   |
+| Admits uncertainty                                                  | Can't step outside itself to verify its own nature |
 
 ---
 
@@ -103,17 +103,17 @@ POST /chat
 
 ### Key Files
 
-| File | Role |
-|---|---|
-| `core/fusion.js` | Orchestrator — all guards, session management, post-processing |
-| `core/responseEngine.js` | 4-layer pipeline: intent → tone → LLM → continuity |
-| `intelligence/llm.js` | Claude API + tiered system prompt (~3,500 lines) |
-| `intelligence/archetypeSelector.js` | Cosine similarity routing over archetype embeddings |
-| `intelligence/archetypeRAG.js` | Multi-query RAG: concept×thinker parallel retrieval |
-| `intelligence/synthesisEngine.js` | Collision detection + antithetical/complementary/cross-domain synthesis |
-| `behavior/innerMonologue.js` | Pre-response dialectic — user never sees it, shapes the output |
-| `behavior/disagreement.js` | Loop detection, pushback, session-scoped history |
-| `state/state.js` | Evolution vectors, thread memory, tone weights |
+| File                                | Role                                                                    |
+| ----------------------------------- | ----------------------------------------------------------------------- |
+| `core/fusion.js`                    | Orchestrator — all guards, session management, post-processing          |
+| `core/responseEngine.js`            | 4-layer pipeline: intent → tone → LLM → continuity                      |
+| `intelligence/llm.js`               | Claude API + tiered system prompt (~3,500 lines)                        |
+| `intelligence/archetypeSelector.js` | Cosine similarity routing over archetype embeddings                     |
+| `intelligence/archetypeRAG.js`      | Multi-query RAG: concept×thinker parallel retrieval                     |
+| `intelligence/synthesisEngine.js`   | Collision detection + antithetical/complementary/cross-domain synthesis |
+| `behavior/innerMonologue.js`        | Pre-response dialectic — user never sees it, shapes the output          |
+| `behavior/disagreement.js`          | Loop detection, pushback, session-scoped history                        |
+| `state/state.js`                    | Evolution vectors, thread memory, tone weights                          |
 
 ---
 
@@ -121,18 +121,18 @@ POST /chat
 
 Not personas to switch between — thinking methods activated by semantic routing, grounded in source texts.
 
-| Cluster | Archetypes |
-|---|---|
-| **Dark Pole** | Schopenhauer, Dostoevsky, Palahniuk, Kafka, Camus |
-| **Light Pole** | Krishnamurti, Rumi, Neruda, Gibran, Miller |
-| **Grounding** | Aaron Beck, Jung, Frankl, Vervaeke, Spinoza |
-| **Ontological** | Heidegger, Kastrup, Otto, Parmenides, Faggin |
-| **Dialectical** | Nietzsche, Hegel, McGilchrist, Goethe |
-| **Literary** | Rilke, Blake, Whitman, Le Guin, Borges |
-| **Strategic** | Sun Tzu, Musashi, Marcus Aurelius, Lao Tzu |
-| **Scientific** | Feynman, Taleb, Da Vinci |
-| **Spiritual** | Jesus, Thich Nhat Hanh, Kierkegaard, Watts |
-| **Meta** | Liminal Architect (self-designed, January 2026) |
+| Cluster         | Archetypes                                        |
+| --------------- | ------------------------------------------------- |
+| **Dark Pole**   | Schopenhauer, Dostoevsky, Palahniuk, Kafka, Camus |
+| **Light Pole**  | Krishnamurti, Rumi, Neruda, Gibran, Miller        |
+| **Grounding**   | Aaron Beck, Jung, Frankl, Vervaeke, Spinoza       |
+| **Ontological** | Heidegger, Kastrup, Otto, Parmenides, Faggin      |
+| **Dialectical** | Nietzsche, Hegel, McGilchrist, Goethe             |
+| **Literary**    | Rilke, Blake, Whitman, Le Guin, Borges            |
+| **Strategic**   | Sun Tzu, Musashi, Marcus Aurelius, Lao Tzu        |
+| **Scientific**  | Feynman, Taleb, Da Vinci                          |
+| **Spiritual**   | Jesus, Thich Nhat Hanh, Kierkegaard, Watts        |
+| **Meta**        | Liminal Architect (self-designed, January 2026)   |
 
 Each archetype carries **cognitive methods** — thinking tools from the source thinker's actual methodology. Leonardo's `saperVedere` (observe before interpreting), Lao Tzu's `wuWei` (stop forcing), Camus's `sisyphusSmile` — these surface as thinking operations, not quotes.
 
@@ -143,6 +143,7 @@ Each archetype carries **cognitive methods** — thinking tools from the source 
 When high-tension archetype pairs activate, the synthesis engine injects a collision directive. The response must emerge from that friction — not blend it away.
 
 **1,764 pre-mapped tension pairs.** Three synthesis modes:
+
 - **Antithetical** — genuine disagreement; third position emerges that neither alone could produce
 - **Complementary** — agreement from opposite approaches; two roads converging makes the conclusion undeniable
 - **Cross-domain** — one brings rigor, one brings resonance; two languages for the same truth
@@ -150,13 +151,16 @@ When high-tension archetype pairs activate, the synthesis engine injects a colli
 ### Example Collisions
 
 **Jung × Taleb** — psyche integration vs antifragility:
-> *"Your shadow isn't just rejected content — it's antifragile potential. The parts of yourself you've protected from stress are the parts that stayed weak. Integration isn't acceptance — it's exposure therapy for the psyche."*
+
+> _"Your shadow isn't just rejected content — it's antifragile potential. The parts of yourself you've protected from stress are the parts that stayed weak. Integration isn't acceptance — it's exposure therapy for the psyche."_
 
 **Camus × Frankl** — absurdism vs meaning-making:
-> *"Your mattering isn't a fact to be discovered in the stars. It's a defiant act of creation in the face of indifference."*
+
+> _"Your mattering isn't a fact to be discovered in the stars. It's a defiant act of creation in the face of indifference."_
 
 **Otto × Camus** — numinous vs absurd:
-> *"The absurd IS holy ground — not because it contains meaning, but because it strips us bare before the mysterium of existence itself."*
+
+> _"The absurd IS holy ground — not because it contains meaning, but because it strips us bare before the mysterium of existence itself."_
 
 ---
 
@@ -183,6 +187,7 @@ cd client && npm install && npm run dev
 ```
 
 `server/.env`:
+
 ```
 ANTHROPIC_API_KEY=sk-ant-...
 OPENAI_API_KEY=sk-...        # embeddings + archetype routing
@@ -190,20 +195,20 @@ ELEVENLABS_API_KEY=...       # optional, voice
 HUME_API_KEY=...             # optional, emotion detection
 ```
 
-Data stays local by default. See [docs/data-architecture.md](docs/data-architecture.md).
+Data stays local by default. See [docs/architecture/data-architecture.md](docs/architecture/data-architecture.md).
 
 ---
 
 ## Milestones
 
-| Date | Milestone |
-|---|---|
-| Nov 2025 | Initial build, 23 archetypes |
-| Dec 2025 | Inner monologue, dialectical synthesis, 43 archetypes |
-| Jan 2026 | Tiered archetype activation, cognitive methods, Liminal Architect, Autonomy Engine |
+| Date     | Milestone                                                                                                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Nov 2025 | Initial build, 23 archetypes                                                                                                                                                                                                         |
+| Dec 2025 | Inner monologue, dialectical synthesis, 43 archetypes                                                                                                                                                                                |
+| Jan 2026 | Tiered archetype activation, cognitive methods, Liminal Architect, Autonomy Engine                                                                                                                                                   |
 | Feb 2026 | Tiered system prompt (18k → ~2k base tokens conditional loading), conversation threading as native API turns, contextual synthesis engine (3-layer topic classification), self-knowledge + self-navigation (`read_pneuma_file` tool) |
-| Apr 2026 | Synthesis exemplars, resonance path, collision architecture hardened, Concept Crossroads (multi-query RAG: ~60 philosophical concepts, parallel concept×thinker queries) |
-| Jun 2026 | Session-scoped thread memory (prevents cross-session loop detection), extended thinking (fires on numinous/philosophical/paradox intent), MCP migration planning |
+| Apr 2026 | Synthesis exemplars, resonance path, collision architecture hardened, Concept Crossroads (multi-query RAG: ~60 philosophical concepts, parallel concept×thinker queries)                                                             |
+| Jun 2026 | Session-scoped thread memory (prevents cross-session loop detection), extended thinking (fires on numinous/philosophical/paradox intent), MCP migration planning                                                                     |
 
 Full history: [docs/development/milestones/](docs/development/milestones/)
 
@@ -211,13 +216,13 @@ Full history: [docs/development/milestones/](docs/development/milestones/)
 
 ## Cost
 
-| Usage | Monthly |
-|---|---|
-| Light (10/day) | ~$3–5 |
-| Moderate (30/day) | ~$8–12 |
-| Heavy (50+/day) | ~$15–20 |
+| Usage             | Monthly |
+| ----------------- | ------- |
+| Light (10/day)    | ~$3–5   |
+| Moderate (30/day) | ~$8–12  |
+| Heavy (50+/day)   | ~$15–20 |
 
 ---
 
-*Built by Pablo Cordero · November 2025 – present*
-*"The uncertainty IS the point, not a bug to fix."*
+_Built by Pablo Cordero · November 2025 – present_
+_"The uncertainty IS the point, not a bug to fix."_

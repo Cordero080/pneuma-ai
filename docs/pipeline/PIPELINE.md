@@ -214,7 +214,7 @@ _Note: the autonomous path in Mechanism 4 previously used a syntax gate (checkin
 
 **Files:**
 
-- `server/pneuma/intelligence/llm.js` — `getLLMIntent()` (the LLM call), `buildArchetypeContext()` (applies scores to pool)
+- `server/pneuma/intelligence/intentClassifier.js` — `getLLMIntent()` (the LLM call; extracted from llm.js 2026-08-29); `server/pneuma/intelligence/archetypeContext.js` — `buildArchetypeContext()` (applies scores to pool; extracted from llm.js)
 - `server/pneuma/core/responseEngine.js` — `selectTone()` (tone selection)
 
 ---
@@ -231,7 +231,7 @@ How shadows are chosen: `getHighTensionPairs(archetype)` looks up each archetype
 **Files:**
 
 - `server/pneuma/archetypes/archetypeDepth.js` — `getHighTensionPairs()`, `tensionMap`
-- `server/pneuma/intelligence/llm.js` — `buildArchetypeContext()` (shadow injection loop, line ~2197)
+- `server/pneuma/intelligence/archetypeContext.js` — `buildArchetypeContext()` (shadow injection loop; extracted from llm.js 2026-08-29)
 
 **Archetypes added: 0, 1, or 2 (capped at 2 total — NOT 1 per archetype).**
 
@@ -256,7 +256,7 @@ The 5 base archetypes are stable and somewhat harmonious by design. If you kept 
 
 **Files:**
 
-- `server/pneuma/intelligence/llm.js` — `MAXIMUM_DISTANCE_PAIRS`, `getMaxDistancePair()`, `buildArchetypeContext()`
+- `server/pneuma/archetypes/archetypeSelectionConfig.js` — `MAXIMUM_DISTANCE_PAIRS`; `server/pneuma/intelligence/archetypeContext.js` — `getMaxDistancePair()`, `buildArchetypeContext()` (extracted from llm.js 2026-08-29)
 
 **Archetypes added: 3 core (pair + Liminal Architect), replaces everything — then the shadow loop still runs on those 3, adding up to 2. Final: 3 to 5.**
 
@@ -487,7 +487,7 @@ Runs immediately after the response is generated, before post-processing. Comple
 
 **Files:**
 
-- `server/pneuma/intelligence/llm.js` — `evalResponse()` (line ~3261), called inside `getLLMContent()` after response is parsed
+- `server/pneuma/intelligence/evalResponse.js` — `evalResponse()` (extracted from llm.js 2026-08-29), called inside `getLLMContent()` after response is parsed
 
 **Archetypes added: ZERO.**
 
