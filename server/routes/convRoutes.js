@@ -11,8 +11,9 @@ router.get("/conversations", async (req, res) => {
       const start = new Date(conv.startedAt);
       const end = conv.endedAt ? new Date(conv.endedAt) : new Date();
       const sM = start.toLocaleDateString("en-US", { month: "short" });
-      const eM = end.toLocaleDateString("en-US", {  month:"short" });
-      const sD = start.getDate(), eD = end.getDate();
+      const eM = end.toLocaleDateString("en-US", { month: "short" });
+      const sD = start.getDate(),
+        eD = end.getDate();
       let date;
       if (start.toDateString() === end.toDateString()) date = `${sM} ${sD}`;
       else if (sM === eM) date = `${sM} ${sD}-${eD}`;
@@ -31,13 +32,17 @@ router.get("/conversations", async (req, res) => {
   }
 });
 
-router.get("/conversations/:id", async (req, res) =>{
+router.get("/conversations/:id", async (req, res) => {
   try {
     const conv = await getById(req.params.id);
     if (!conv) return res.status(404).json({ error: "Conversation not found" });
     const messages = conv.exchanges.flatMap((ex) => [
-      { sender: "user", text: ex.user.replace(/^"|"$'/g, ""), timestamp: ex.timestamp },
-      { sender: "ai", text: ex.pnuema || ex.orpheus, timestamp: ex.timestamp },
+      {
+        sender: "user",
+        text: ex.user.replace(/^"|"$/g, ""),
+        timestamp: ex.timestamp,
+      },
+      { sender: "ai", text: ex.pneuma || ex.orpheus, timestamp: ex.timestamp },
     ]);
     res.json({ messages, id: conv.id });
   } catch (e) {
@@ -48,7 +53,7 @@ router.get("/conversations/:id", async (req, res) =>{
 router.delete("/conversations/:id", async (req, res) => {
   try {
     const ok = await remove(req.params.id);
-    if (!ok) return res.status(404).json({  error: "Conversation not found" });
+    if (!ok) return res.status(404).json({ error: "Conversation not found" });
     res.json({ success: true, deleted: req.params.id });
   } catch (e) {
     console.error("[Conversations] Delete error:", e.message);

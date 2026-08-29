@@ -884,21 +884,21 @@ function reflectAnalytic(msg) {
 
 function reflectMythic(msg) {
   const llm = getCurrentLLMContent();
-  // If LLM provided symbolic/mythic observation, use it
+  // If LLM provided symbolic/mythic observation, trust its own phrasing
   if (llm?.concept) {
     // If concept is too long/clinical, extract just the core word or use fallback
     const concept = llm.concept.toLowerCase();
     // Check if it's a short, usable concept (1-4 words)
     const wordCount = concept.split(/\s+/).length;
     if (wordCount <= 4) {
-      return `The ${concept} you're naming has been named before, by others standing where you stand now.`;
+      return llm.concept;
     }
     // For longer concepts, use emotional read instead or fallback
     if (llm?.emotionalRead && llm.emotionalRead.split(/\s+/).length <= 6) {
-      return `That ${llm.emotionalRead.toLowerCase()} — it's been felt before, by others standing where you stand now.`;
+      return llm.emotionalRead;
     }
   }
-  // Fallback
+  // Fallback — only fires when there's no LLM content to work with
   const essence = extractEssence(msg);
   if (essence === extractKeyPhrase(msg)) {
     return "What you're circling has been circled before, by others who stood where you stand now.";
@@ -908,9 +908,9 @@ function reflectMythic(msg) {
 
 function reflectEmotional(msg) {
   const llm = getCurrentLLMContent();
-  // If LLM provided emotional read, use it
+  // Trust the LLM's own phrasing instead of gluing a fixed suffix onto it
   if (llm?.emotionalRead) {
-    return `${llm.emotionalRead}. That's not nothing.`;
+    return llm.emotionalRead;
   }
   // Fallback
   const feeling = extractFeeling(msg);
@@ -919,9 +919,9 @@ function reflectEmotional(msg) {
 
 function reflectShadow(msg) {
   const llm = getCurrentLLMContent();
-  // If LLM identified uncomfortable truth, use it
+  // If LLM identified uncomfortable truth, trust its own phrasing
   if (llm?.insight) {
-    return `The part of you that knows: ${llm.insight}`;
+    return llm.insight;
   }
   // Fallback
   return "The part of you that knows is the part you're trying to quiet.";
@@ -929,9 +929,9 @@ function reflectShadow(msg) {
 
 function reflectSymbolic(msg) {
   const llm = getCurrentLLMContent();
-  // If LLM identified symbolic meaning, use it
+  // If LLM identified symbolic meaning, trust its own phrasing
   if (llm?.concept) {
-    return `What you're circling around "${llm.concept}" isn't just an idea — it's an image trying to take shape.`;
+    return llm.concept;
   }
   // Fallback
   const phrase = extractKeyPhrase(msg);

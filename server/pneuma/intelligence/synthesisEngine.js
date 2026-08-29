@@ -211,8 +211,8 @@ ${synthesisPrompt}
 
 Generate insight that emerges from the COLLISION of these frameworks —
 something that is IN neither archetype alone but emerges from their interaction.
-The synthesis should feel like a genuine "aha" — not just "both are true" but
-a new lens that holds the tension productively.
+The synthesis should feel like a genuine "aha" — a new lens that holds the
+tension productively, not a restatement that both sides have a point.
 
 ═══════════════════════════════════════════════════════════════
 `;
@@ -287,7 +287,7 @@ export function buildCompactSynthesisContext(minimalData) {
       pair[1]
     }]\n`;
     context += `${minimalData.synthesisPrompt}\n`;
-    context += `Generate emergent insight from this collision — not just "both true" but a new synthesis.\n`;
+    context += `Generate emergent insight from this collision — a new synthesis, not a restatement that both sides are true.\n`;
   }
 
   return context;
