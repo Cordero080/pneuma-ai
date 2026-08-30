@@ -50,3 +50,4 @@ private/
 server/pneuma/mismatch_log.json
 .vercel
 .env*.local
+data/*.webm
