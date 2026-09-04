@@ -80,13 +80,19 @@ function App() {
   };
   // CHANGED: After deletion, select MOST RECENT conversation
   const handleDeleteChat = async (convId) => {
-    // Try to delete from backend
+    // Try to delete from backend — only touch local state if this actually succeeded,
+    // otherwise the sidebar shows it as gone while it's still sitting in the file.
     try {
-      await fetch(`${API_BASE_URL}/conversations/${convId}`, {
+      const res = await fetch(`${API_BASE_URL}/conversations/${convId}`, {
         method: "DELETE",
       });
+      if (!res.ok) {
+        console.error(`Failed to delete from backend: HTTP ${res.status}`);
+        return;
+      }
     } catch (error) {
       console.error("Failed to delete from backend:", error);
+      return;
     }
 
     // Update local state

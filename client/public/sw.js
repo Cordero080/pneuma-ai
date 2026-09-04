@@ -71,6 +71,8 @@ self.addEventListener("fetch", (event) => {
           if (event.request.mode === "navigate") {
             return caches.match(OFFLINE_URL);
           }
+          // Nothing cached, no  navigation — respondWith still needs a Response
+          return new Response("", { status: 504, statusText: "Offline" });
         });
       }),
   );

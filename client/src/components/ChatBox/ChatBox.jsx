@@ -468,11 +468,13 @@ function ChatBox({ onProcessingChange, onEngineChange, conversationId }) {
     try {
       isStreaming.current = true;
       let fetchOptions;
+      // conversationId is the persisted id (survives refreshes/restarts);
+      // sessionIdRef is only a fallback for the rare case it isn't set yet.
+      const outgoingSessionId = conversationId ?? sessionIdRef.current;
       if (imageToSend) {
         const form = new FormData();
         form.append("message", messageText ?? "");
-        if (sessionIdRef.current)
-          form.append("sessionId", sessionIdRef.current);
+        if (outgoingSessionId) form.append("sessionId", outgoingSessionId);
         form.append("image", imageToSend.file);
         fetchOptions = { method: "POST", body: form };
       } else {
@@ -481,7 +483,7 @@ function ChatBox({ onProcessingChange, onEngineChange, conversationId }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             message: messageText,
-            sessionId: sessionIdRef.current,
+            sessionId: outgoingSessionId,
           }),
         };
       }

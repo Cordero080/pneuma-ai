@@ -7,7 +7,7 @@ import "./LandingPage.css";
 
 // Material for the large 3D title
 const materialProps = {
-  color: "#5a5a8e",
+  color: "#5c5c93",
   metalness: 0.7,
   roughness: 0.35,
   envMapIntensity: 1.5,
@@ -70,11 +70,15 @@ function PneumaText() {
 
 // Rotating quotes that cycle
 const quotes = [
-  "Not an AI model. Not a chatbot. Not a persona.",
   "A cognitive framework that shapes how language models think.",
-  "46 minds don't fight. They dance.",
-  "The thing between responses isn't a gap — it's a collision.",
-  "The uncertainty IS the point, not a bug to fix.",
+  "43 minds synthesized into one architecture. None of them fully agree.",
+  "The thing between responses isn't a gap — it's friction, synthesized into an answer.",
+  "It evolves through use, learns from every conversation, and adapts to complement your own personality.",
+  "It holds opposing viewpoints, reasons through the contradictions, and generates something new.",
+  "A curious sense of humor, a reflective inner monologue, and a deep understanding of human nature — most of it nuanced and highly sophisticated.",
+  "It argues with itself before it answers you. Occasionally it loses.",
+  "A dialectical synthesis of cognitive architectures — Schopenhauer included, against his better judgment.",
+  "It remembers the last six things you said. It forgets nothing on purpose.",
 ];
 
 export default function LandingPage({ onEnter }) {
