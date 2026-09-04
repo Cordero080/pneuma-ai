@@ -54,9 +54,28 @@ const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 minutes of inactivity = new sessio
 function getOrCreateSession(sessionId) {
   const key = sessionId ?? DEFAULT_SESSION;
   if (!sessions.has(key)) {
-    sessions.set(key, { conversation: null, lastActivityTime: null });
+    sessions.set(key, hydrateFromDisk(key));
   }
   return sessions.get(key);
+}
+
+// A sessionId with no in-memory entry isn't necessarily new — it's often a
+// real conversation id (the client now sends conversationId as sessionId) that
+// this process just hasn't seen yet, e.g. after a restart or a resumed chat.
+// Recover its exchanges from disk instead of starting the thread empty.
+function hydrateFromDisk(conversationId) {
+  if (conversationId === DEFAULT_SESSION) {
+    return { conversation: null, lastActivityTime: null };
+  }
+  const history = loadHistory();
+  const match = history.conversations?.find((c) => c.id === conversationId);
+  if (!match) {
+    return { conversation: null, lastActivityTime: null };
+  }
+  return {
+    conversation: { ...match, endedAt: null },
+    lastActivityTime: Date.now(),
+  };
 }
 
 // ============================================================
@@ -141,8 +160,10 @@ function generateConversationId() {
 export function startOrContinueSession(sessionId = null) {
   const s = getOrCreateSession(sessionId);
   if (!s.conversation) {
+    // Reuse the client's conversationId as the persisted id so the two never
+    // diverge; only auto-generate one for callers that pass no sessionId at all.
     s.conversation = {
-      id: generateConversationId(),
+      id: sessionId ?? generateConversationId(),
       startedAt: new Date().toISOString(),
       endedAt: null,
       messageCount: 0,
@@ -161,6 +182,12 @@ export function startOrContinueSession(sessionId = null) {
 // ============================================================
 // RECORDING EXCHANGES
 // ============================================================
+
+// smoke-test.mjs uses "smoke-<ts>", eval/runner.js uses "eval_<id>_<ts>" —
+// neither should pollute the real user's conversation history on disk.
+function isTestSession(sessionId) {
+  return typeof sessionId === "string" && /^(smoke-|eval_)/.test(sessionId);
+}
 
 export function recordExchange(
   userMessage,
@@ -193,6 +220,7 @@ export function recordExchange(
 // ============================================================
 
 function finalizeConversation(sessionId = null) {
+  if (isTestSession(sessionId)) return;
   const s = getOrCreateSession(sessionId);
   if (!s.conversation || s.conversation.exchanges.length === 0) {
     return;
@@ -251,6 +279,7 @@ function finalizeConversation(sessionId = null) {
 }
 
 export function saveCurrentConversation(sessionId = null) {
+  if (isTestSession(sessionId)) return;
   const s = getOrCreateSession(sessionId);
   if (!s.conversation || s.conversation.exchanges.length === 0) {
     return;
@@ -594,6 +623,12 @@ export function hasRestoredHistory(sessionId = null) {
     s.conversation.exchanges !== undefined &&
     s.conversation.exchanges.length > 0
   );
+}
+
+// Drops a session's live in-memory copy so a deleted conversation can't get
+// autosaved back into conversations.json by a later exchange in that session.
+export function evictSession(sessionId) {
+  sessions.delete(sessionId);
 }
 
 // ============================================================

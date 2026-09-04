@@ -1,5 +1,6 @@
 import express from "express";
 import { readAll, getById, remove } from "../stores/conversations.js";
+import { evictSession } from "../pneuma/memory/conversationHistory.js";
 
 const router = express.Router();
 
@@ -54,6 +55,9 @@ router.delete("/conversations/:id", async (req, res) => {
   try {
     const ok = await remove(req.params.id);
     if (!ok) return res.status(404).json({ error: "Conversation not found" });
+    // Also drop the live in-memory copy, or the next save re-writes the deleted
+    // conversation back to disk (it "comes back on restart"). id === sessionId.
+    evictSession(req.params.id);
     res.json({ success: true, deleted: req.params.id });
   } catch (e) {
     console.error("[Conversations] Delete error:", e.message);
