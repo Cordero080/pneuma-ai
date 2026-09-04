@@ -1,8 +1,13 @@
 /* Documentation button styles — matches architecture-btn */
-.documentation-btn {
-  background: transparent;
-  border: 1px solid rgba(0, 212, 255, 0.25);
-  color: rgba(0, 229, 255, 0.551);
+.documentation-btn,
+.study-btn {
+  /* Two backgrounds stacked: the sheen sits ON TOP of a near-black base.
+       Comma order = top layer first. var() pulls in the token from index.css. */
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  backdrop-filter: blur(8px); /* frosted-glass blur behind the button */
+  -webkit-backdrop-filter: blur(8px); /* Safari needs the -webkit- prefix */
+  border: 1px solid rgba(255, 255, 255, 0.12); /* faint light edge, not a bright color */
+  color: rgba(255, 255, 255, 0.72); /* legible off-white text */
   padding: 10px 8px;
   border-radius: 4px;
   font-family: "JetBrains Mono", monospace;
@@ -12,32 +17,15 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-.documentation-btn:hover {
-  background: rgba(0, 212, 255, 0.1);
-  border-color: rgba(0, 212, 255, 0.5);
-  color: rgba(0, 213, 255, 0.683);
-  box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
-}
 
-.study-btn {
-  background: transparent;
-  border: 1px solid rgba(255, 170, 0, 0.25);
-  color: rgba(255, 170, 0, 0.6);
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.65rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
+.documentation-btn:hover,
 .study-btn:hover {
-  background: rgba(255, 170, 0, 0.1);
-  border-color: rgba(255, 170, 0, 0.5);
-  color: rgba(255, 170, 0, 0.716);
-  box-shadow: 0 0 10px rgba(0, 42, 255, 0.67);
+  color: #00fff7; /* cyan text on hover */
+  text-shadow: 0 0 10px rgba(0, 255, 247, 0.5); /* glow on the text */
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.7),
+    /* drop shadow = lift */ inset 0 1px 2px rgba(255, 255, 255, 0.15),
+    /* inner top highlight = glossy */ 0 0 20px rgba(0, 255, 247, 0.3); /* outer cyan halo */
 }
 /* ============================================
    SIDEBAR — Spaceship Control Panel
@@ -615,24 +603,21 @@
 
 /* Architecture Button */
 .architecture-btn {
-  background: transparent;
-  border: 1px solid rgba(0, 212, 255, 0.25);
-  color: rgba(0, 212, 255, 0.6);
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.55rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.72);
+  /* keep whatever padding/font/size lines were already here below this */
 }
 
 .architecture-btn:hover {
-  background: rgba(0, 212, 255, 0.1);
-  border-color: rgba(0, 212, 255, 0.5);
-  color: rgba(0, 212, 255, 0.9);
-  box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+  color: #00fff7;
+  text-shadow: 0 0 10px rgba(0, 255, 247, 0.5);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.7),
+    inset 0 1px 2px rgba(255, 255, 255, 0.15),
+    0 0 20px rgba(0, 255, 247, 0.3);
 }
 
 .system-version {
