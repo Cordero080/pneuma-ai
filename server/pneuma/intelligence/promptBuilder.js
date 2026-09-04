@@ -1,10 +1,10 @@
 // FILE ROLE: System-prompt builder — assembles the full prompt sent to Claude:
 // Block 1 (cached identity) + Block 2 (per-message: archetype context, tone, RAG
-// passages, memories, EMERGENT pre-thinking, frames, last turns). Pulls archetype
+// passages, memories, EMERGENT pre-thinking(what it does: generates an inner monologue to guide reasoning), frames, last turns). Pulls archetype
 // context from archetypeContext.js and conditional tier-2 pieces from
 // promptBlocks.js; this file stitches them together.
 //
-// Extracted from llm.js on 2026-08-29 (pure move, no behavior change). Uses no
+// Extracted from llm.js on 2026-08-29 (pure move, no behavior change). Uses noso pneuma
 // Anthropic client. Unused imports pruned by ESLint after the move.
 
 import { getUserContextPrompt } from "../input/userContext.js";
@@ -55,6 +55,14 @@ import { CORE_BASE_ARCHETYPES } from "../archetypes/archetypeSelectionConfig.js"
 // ROLE: Assembles the complete system prompt from all context sources
 // INPUT FROM: getLLMContent()
 // OUTPUT TO: Claude API messages.create() call in getLLMContent()
+// ═══════════════════════════════════════════════════════════════
+// 🐉 NAV STOP 5 — promptBuilder.js — ASSEMBLES THE PROMPT
+//    DOES: puts together identity, archetypes, RAG, and memory
+//          into one system prompt.
+//    ⚡ "promptBuilder assembles the full system prompt. For
+//       the archetypes, it calls buildArchetypeContext."
+//    FROM: llm.js (STOP 4)   NEXT: buildArchetypeContext() → archetypeContext.js (STOP 6)
+// ═══════════════════════════════════════════════════════════════
 export async function buildSystemPrompt(
   message,
   tone,

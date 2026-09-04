@@ -1,9 +1,7 @@
-// FILE ROLE: HTTP gateway — maps every inbound request to the correct Pneuma subsystem and shapes the raw reply into a JSON response for the frontend.
-
-//index.js is the front door that receives every request, routes it to the right subsystem, and shapes the response for the frontend. It doesn't think — it dispatches.
-
-// NOTE: index.js imports one thing that matters: pneumaRespond. It sends a message in, gets a reply back. It doesn't know or care how that reply was made.
-// NOTE: env vars loaded via --env-file=.env flag in start command (Node 20.6+)
+// FILE ROLE: HTTP front door. Receives every request, routes it to the right
+// subsystem, and shapes the reply for the frontend. It dispatches; it doesn't think.
+// The import that matters is pneumaRespond: send a message in, get a reply back.
+// env vars load via the --env-file=.env flag in the start command (Node 20.6+).
 
 // ------------------------- IMPORTS ---------------------------------
 import { randomUUID } from "crypto";
@@ -50,7 +48,10 @@ app.use(convRouter); // mount the router — its handlers already carry the /con
 app.use(mediaRouter);
 app.use(dreamRouter);
 
-// Throttle for regular dream generation — once per 2 hours of conversation activity
+// Throttle for regular dream generation — once per 2 hours of conversation activity.
+// KNOWN LIMITATION: this is one global timer shared by everyone. Fine now (single user),
+// but with multiple users it bleeds — one user's chat resets the dream clock for all.
+// Fix when auth lands: make it per-user (a Map keyed by sessionId), not one global.
 let lastRegularDreamTime = 0;
 const REGULAR_DREAM_INTERVAL = 2 * 60 * 60 * 1000;
 
@@ -60,6 +61,14 @@ app.get("/", (req, res) => {
   res.send("🐲 Pneuma AI backend is running. 🐲");
 });
 
+// ═══════════════════════════════════════════════════════════════
+// 🐉 NAV STOP 1 — index.js — THE FRONT DOOR
+//    DOES: catches every message, opens the stream, hands it off.
+//    ⚡ "Every message hits POST /chat here. It opens an SSE (server-sent events)
+//       stream so the reply can flow back to the browser as it's written, then
+//       passes the message into pneumaRespond."
+//    NEXT: pneumaRespond()  →  fusion.js  (STOP 2)
+// ═══════════════════════════════════════════════════════════════
 // -------------------------- CHAT ROUTE (SSE STREAMING) -------------
 // ROLE: Primary text conversation handler — streams response word-by-word via SSE
 // INPUT FROM: POST /chat request from frontend with { message } body
@@ -73,12 +82,9 @@ const imageUpload = multer({
 app.post("/chat", imageUpload.single("image"), async (req, res) => {
   const message = req.body?.message ?? "";
   const clientSessionId = req.body?.sessionId ?? undefined;
-  // Client owns the sessionId — fall back to a server-generated UUID if missing.
-  // The sessionId is what lets us scope per-session state (language, mode flags,
-  // conversation) without module-level singletons bleeding across users.
+  // If the browser didn't send a sessionId, make one. The sessionId labels which
+  // user and conversation this request belongs to, so requests stay separate.
   const sessionId = clientSessionId ?? randomUUID();
-  // requestContext = the "backpack" — created fresh each request, carries all
-  // per-request state so nothing has to live in module-level variables.
   const imageData = req.file
     ? {
         base64: req.file.buffer.toString("base64"),
@@ -86,6 +92,8 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
       }
     : null;
 
+  // requestContext = the backpack — one object per request that carries all its
+  // state down the pipeline. Each request gets its own, so two users' data never mix.
   const requestContext = {
     sessionId,
     currentLanguage: "en", // default; processLanguage() updates this per message
@@ -94,30 +102,29 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     directMode: false, // toggled by "drop the quotes" / "be yourself" commands
     lastUsedArchetypes: [], // prevents archetype repetition within one response
     imageData, // set when user attaches an image; consumed by llm.js for vision
-    // currentLLMContent intentionally omitted — personality.js uses a synchronous
-    // module-level bridge that is safe in Node.js (no concurrent hazard). See personality.js.
+    // currentLLMContent intentionally left out here — personality.js passes it a
+    // different way. See personality.js.
   };
 
-  // AbortController = cancel switch. ac.signal is the wire handed to SDK; calling ac.abort()
-  // trips that wire and the model call stops.
+  // AbortController = a cancel switch. Passing ac.signal into the model call lets
+  // ac.abort() stop that call partway through.
   const ac = new AbortController();
-  // Our own "done" switch. We flip it to true the moment we finish sending.
-  // If the connection closes while it's still false, the user really left mid-stream.
+  // Flips to true once we finish sending. If the connection closes while it's still
+  // false, the user actually left mid-answer.
   let responseComplete = false;
-  // res.on("close") fires when the ANSWER's connection drops (browser gone).
-  // (req.on("close") was wrong — it fires early, when we finish READING the
-  // question, before the answer is written.) If we weren't done yet,
-  // ac.abort() cancels generation so we stop paying for tokens no one reads.
+  // Fires when the connection drops (browser closed). If we weren't done yet,
+  // ac.abort() stops generation so we don't pay for tokens no one will read.
   res.on("close", () => {
     if (!responseComplete) {
       console.log("[Abort] user left — stopping generation");
       ac.abort();
     }
   });
-  // Hang up signal on requestContext so it rids the ctz chain that already flows (fusion -> responseEngine ->llm) all the way to stream(). No new plumbing - wer reuse the object that's already passed down
+  // Put the abort signal on requestContext so it rides the chain that already
+  // flows (fusion → responseEngine → llm) down to the model call.
   requestContext.abortSignal = ac.signal;
 
-  // Open the SSE stream via the helper; sendEvent writes one `data: ...` event.
+  // Open the SSE stream. sendEvent pushes one event to the browser.
   const { send: sendEvent } = sse(res);
 
   const modeToEngine = {

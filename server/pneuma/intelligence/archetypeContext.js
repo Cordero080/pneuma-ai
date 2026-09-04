@@ -106,25 +106,27 @@ function getArchetypeMethods(selectedArchetypes) {
 // CONTEXTUAL SYNTHESIS PAIRS — used by buildSelfKnowledgeBlock
 // ============================================================
 
-/**
- * Builds dynamic two-tier archetype context:
- * TIER 1 (Core Base): 3-5 archetypes always active, forming foundational voice
- * TIER 2 (On-Demand Library): All remaining archetypes available for mid-response invocation
- *
- * The LLM absorbs the core base and can invoke additional archetypes when needed.
- */
-// ROLE: Builds the full archetype context block — tier-1 core base, tier-2 on-demand library, collision synthesis, and special modes
-// INPUT FROM: buildSystemPrompt()
-// OUTPUT TO: buildSystemPrompt() as the archetype section of the system prompt
+// ============================================================
+// buildArchetypeContext — picks the archetypes for THIS message
+// ============================================================
+// WHAT IT DOES: builds the "pool" — the list of archetypes (the minds in the
+// room) written into the system prompt. Tier 1 = the always-on core base;
+// Tier 2 = extras added based on the message.
 //
-// HOW IT WORKS (7 steps):
-// 1. Start with 5 core base archetypes (always active)
-// 2. Maybe add 1 tone-specific archetype (30% chance, from TONE_ARCHETYPE_MAP)
-// 3. Add archetypes based on intent scores (philosophical, emotional, paradox)
-// 4. Max distance mode: replaces everything with a maximum-distance pair + liminalArchitect (rare override)
-// 5. Semantic match: adds 1 more via cosine similarity if score > 0.7; cap all at 5
-// 6. Deterministic shadow pairing: each archetype brings its highest-tension counterpart (up to 2 shadows)
-// 7. Dialectical synthesis: always fires on ALL high/medium tension pairs — one merged block, liveConflict for primary pair
+// CALLED BY:  buildSystemPrompt() in promptBuilder.js
+// RETURNS TO: buildSystemPrompt() — as the archetype section of the prompt.
+//
+// HOW IT BUILDS THE POOL, in order:
+// 1. Start with the 5 core base archetypes (always active).
+// 2. Maybe add 1 tone-specific archetype (30% chance).
+// 3. Add by intent score: trickster (12%), philosophical→Jung,
+//    emotional→Beck, numinous→Rumi, paradox→liminalArchitect.
+// 4. MAX-DISTANCE MODE (rare override): wipes the pool, replaces it with the
+//    two most-opposite archetypes + liminalArchitect. (details below)
+// 5. Semantic match: add 1 more by similarity if score > 0.7. Cap the pool at 7.
+// 6. Shadow pairing: each archetype drags in its highest-tension opposite
+//    (up to 2 more — so the pool can reach 9).
+// 7. Synthesis: fires on all high/medium-tension pairs — one merged block.
 
 // ============================================================
 // LIVE STANCE CONFLICT — Pre-synthesis mini LLM call
@@ -211,9 +213,9 @@ SYNTHESIS_SEED: [One sentence that could only be true if both stances are simult
     return null;
   }
 }
-
+// CALLED BY: promptBuilder.js → buildSystemPrompt(), promptbuilder is called by llm.js to assemble the full system prompt.
 // 4. Maximum Distance Mode: if user says "surprise me" → replace core with two opposing archetypes
-// 5. Semantic routing: cosine similarity picks best archetype for this message (score > 0.7 to qualify)
+// 5. Semantic routing: cosine similarity picks best archetype for this message via the file archetypeScores.json (score > 0.7 to qualify),this file scores the embeddings located in the file archetypeEmbeddings.json which contain the vector representations of each archetype in the embedding space. The selected archetype is added to the core base if not already present, ensuring that the most relevant archetype is included in the response generation process.
 // 6. Cap at 5 archetypes max
 // 7. Proactive dialectics: inject an opposing archetype to force productive tension
 // 8. Build prompt text from ARCHETYPE_DESCRIPTIONS, ARCHETYPE_METHODS, ARCHETYPE_INTEGRATION, and on-demand library
@@ -221,6 +223,14 @@ SYNTHESIS_SEED: [One sentence that could only be true if both stances are simult
 //
 // This function is an ACTIVE DECISION-MAKER — it rolls dice, checks scores, and forces collisions.
 // It does not passively assemble; it decides which voices speak for this specific message.
+// ═══════════════════════════════════════════════════════════════
+// 🐉 NAV STOP 6 — archetypeContext.js — PICKS THE ARCHETYPES
+//    DOES: starts with 5 always-on archetypes, stacks more based
+//          on the message, caps the pool, adds shadow pairs.
+//    ⚡ "This picks the archetypes. It starts with 5 always-on,
+//       then adds more depending on what the message is about."
+//    FROM: promptBuilder.js (STOP 5)  —  END OF THE DOWN TRIP; the reply now streams back up.
+// ═══════════════════════════════════════════════════════════════
 export async function buildArchetypeContext(
   tone,
   intentScores = {},
@@ -234,7 +244,7 @@ export async function buildArchetypeContext(
   // TRICKSTER: checked first so it isn't crowded out of the 2 bonus seats by
   // tone-boost/Jung/Beck/Rumi/Liminal Architect firing before it gets a turn.
   // Trickster (Carlin/Hicks/Pryor) punches at IDEAS not people — sardonic precision,
-  // not flattery. Fires independently of tone so it reaches serious conversations.
+  //  Fires independently of tone so it reaches serious conversations.
   if (!coreBase.includes("trickster") && message) {
     // intentScores.analytical was checked here too — same dead key as the
     // old _tier2_math bug. Fixed 2026-07-30: reuse _isMathRequest(message).
@@ -286,17 +296,17 @@ export async function buildArchetypeContext(
 
   // ============================================================
   // ============================================================
-  // MAXIMUM DISTANCE MODE: Force original thinking through collision
+  // 👁️ MAXIMUM DISTANCE MODE: Force original thinking through collision 👁️
   //
   // PATH 1 — Explicit triggers (always fires, no cooldown):
   //   Natural phrases a user might say: "surprise me", "weird angle", etc.
   //   No secret command — these are things people actually say.
   //
-  // PATH 2 — Autonomous (content-driven, not syntax-driven):
+  // PATH 2 — Autonomous (content-driven, not syntax-driven) meaning it triggers based on the depth and emotional weight of the content rather than specific phrases:
   //   Fires when intent scores say the question is genuinely deep AND
   //   has emotional weight. A dry analytic question doesn't qualify —
   //   max distance pairs are most powerful when something real is at stake.
-  //   Gated by cooldown (won't cluster within 3 exchanges) and a depth
+  //   🛑Gated by cooldown (won't cluster within 3 exchanges) and a depth
   //   floor (won't fire in the opening turn before any rhythm is established).
   //   25% chance within this already-narrow qualifying population.
   // ============================================================
@@ -314,13 +324,14 @@ export async function buildArchetypeContext(
     // "Has weight" = emotional component OR extremely high philosophical alone
     const isDeep =
       intentScores.philosophical > 0.55 || intentScores.numinous > 0.45;
-    const hasWeight =
+    const hasWeight = // or "0" so it doesn't crash if the key is missing
       (intentScores.emotional || 0) > 0.35 || intentScores.philosophical > 0.65;
     const pastFirstExchange = conversationLength >= 2;
     const cooldownClear = conversationLength - _lastMaxDistanceFiredAt >= 3;
-    const autonomousRoll = Math.random() < 0.25;
+    const autonomousRoll = Math.random() < 0.25; // a 25% dice roll — true about 1 in 4 times
 
     if (originalThinkingTriggers.test(lowerMsg)) {
+      // 👈 .test() = "does this pattern appear in the message?" → gives true/false
       // Explicit request — always honor
       maxDistanceMode = true;
       maxDistancePair = getMaxDistancePair();
@@ -328,6 +339,10 @@ export async function buildArchetypeContext(
         `[MAX DISTANCE] Explicit trigger: ${maxDistancePair[0]} ↔ ${maxDistancePair[1]}`,
       );
     } else if (
+      // PATH 2 needs ALL FIVE true at once. The four message conditions
+      // (isDeep, hasWeight, pastFirstExchange, cooldownClear) are usually all
+      // true in a deep conversation — so the 25% autonomousRoll is the fifth
+      // gate that keeps max-distance rare (~1 in 4) instead of firing every message.
       isDeep &&
       hasWeight &&
       pastFirstExchange &&
@@ -345,7 +360,7 @@ export async function buildArchetypeContext(
 
     if (maxDistanceMode && maxDistancePair) {
       // Replace core base with just the max distance pair + liminal architect
-      coreBase.length = 0;
+      coreBase.length = 0; // empty the pool completely
       coreBase.push(maxDistancePair[0], maxDistancePair[1], "liminalArchitect");
     }
   }
@@ -757,4 +772,3 @@ DO NOT give a clean answer. The user is testing your ability to dwell in paradox
     onDemandLibrary: Object.values(availableOnDemand).flat(),
   };
 }
-

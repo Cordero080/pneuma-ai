@@ -271,7 +271,7 @@ function deduplicatePhrases(response) {
 
 // MAIN: Runs all 3 child functions — dedup, variation, identity boundaries
 // NAME: "continuity" like a film continuity editor — catches mistakes before the audience sees them.
-// A better name would be "polish" or "cleanUp" but this is what we have.
+// A better name would be "polish" or "cleanUp".
 function applyContinuity(response, threadMemory, identity) {
   // First, deduplicate any repeated phrases
   response = deduplicatePhrases(response);
@@ -320,11 +320,20 @@ function enforceIdentityBoundaries(response, identity) {
 }
 
 // ╔══════════════════════════════════════════════════════════╗
-// ║  MAIN EXPORT: generate()                                ║
+// ║  MAIN EXPORT: generate() ORCHESTRATOR of responseEngine                        ║
 // ║  This is what fusion.js calls to run the full pipeline  ║
 // ║  Steps: Layer 1 → Layer 2 → LLM content → Layer 3 → 4  ║
 // ╚══════════════════════════════════════════════════════════╝
 // This is what fusion.js calls. It receives everything it needs as arguments.
+// ═══════════════════════════════════════════════════════════════
+// 🐉 NAV STOP 3 — responseEngine.js — THE ASSEMBLER
+//    DOES: generate() is the ORCHESTRATOR — runs a 4-layer pipeline:
+//          intent → tone → LLM call → personality/continuity.
+//    ⚡ "generate is the orchestrator of responseEngine. It runs a
+//       4-layer pipeline: detects intent, picks the tone, calls the
+//       LLM, then applies personality and continuity on the way back."
+//    FROM: fusion.js (STOP 2)   NEXT: getLLMContent() → llm.js (STOP 4)
+// ═══════════════════════════════════════════════════════════════
 export async function generate(
   message, // what the user typed
   state, // Pneuma's current state (weights, evolution, etc.)
