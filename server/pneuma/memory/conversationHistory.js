@@ -255,19 +255,48 @@ function finalizeConversation(sessionId = null) {
   // Save to persistent storage
   const history = loadHistory();
 
-  // Upsert: update existing entry if same ID already saved, otherwise push
+  // Upsert: update existing entry if same ID already saved, otherwise push.
   const existingIdx = history.conversations.findIndex(
     (c) => c.id === s.conversation.id,
   );
   if (existingIdx >= 0) {
-    history.conversations[existingIdx] = s.conversation;
+    // FAIL-SAFE: a save can only ADD exchanges, never lose them. We union the
+    // on-disk exchanges with the in-memory ones (deduped by timestamp+text) so a
+    // stale/short in-memory copy can never overwrite a fuller saved conversation.
+    // This is what stops a server restart from wiping conversation history.
+    const onDisk = history.conversations[existingIdx];
+    const seen = new Set();
+    const mergedExchanges = [
+      ...(onDisk.exchanges || []),
+      ...(s.conversation.exchanges || []),
+    ]
+      .filter((e) => {
+        const key = `${e.timestamp || ""}|${(e.user || "").slice(0, 60)}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
+    // Keep the EARLIEST start and the LATEST end so the date span stays true.
+    const startedAt =
+      new Date(onDisk.startedAt || 0) < new Date(s.conversation.startedAt || 0)
+        ? onDisk.startedAt
+        : s.conversation.startedAt || onDisk.startedAt;
+    history.conversations[existingIdx] = {
+      ...onDisk,
+      ...s.conversation,
+      startedAt,
+      endedAt: s.conversation.endedAt || onDisk.endedAt,
+      exchanges: mergedExchanges,
+      messageCount: mergedExchanges.length,
+    };
   } else {
     history.conversations.push(s.conversation);
   }
 
   // Keep last 100 conversations (prevent unbounded growth)
-  if (history.conversations.length > 100) {
-    history.conversations = history.conversations.slice(-100);
+  if (history.conversations.length > 1000) {
+    history.conversations = history.conversations.slice(-1000);
   }
 
   saveHistory(history);
@@ -307,8 +336,8 @@ export function saveCurrentConversation(sessionId = null) {
   }
 
   // Keep last 100 conversations
-  if (history.conversations.length > 100) {
-    history.conversations = history.conversations.slice(-100);
+  if (history.conversations.length > 1000) {
+    history.conversations = history.conversations.slice(-1000);
   }
 
   saveHistory(history);

@@ -9,16 +9,31 @@ router.get("/conversations", async (req, res) => {
     const conversations = await readAll();
     const summaries = conversations.map((conv) => {
       const title = conv.exchanges?.[0]?.user?.slice(0, 50) || "Untitled";
-      const start = new Date(conv.startedAt);
-      const end = conv.endedAt ? new Date(conv.endedAt) : new Date();
+      // Date span = the REAL first and last message timestamps. startedAt/endedAt
+      // drift (endedAt gets bumped with no new message), so we use the exchanges
+      // themselves — the true "started → ended" span, always accurate.
+      const exs = conv.exchanges || [];
+      const start = new Date(exs[0]?.timestamp || conv.startedAt);
+      const end = new Date(
+        exs[exs.length - 1]?.timestamp || conv.endedAt || conv.startedAt,
+      );
       const sM = start.toLocaleDateString("en-US", { month: "short" });
       const eM = end.toLocaleDateString("en-US", { month: "short" });
       const sD = start.getDate(),
         eD = end.getDate();
+      const sY = start.getFullYear(),
+        eY = end.getFullYear();
+      // Always include the year. Two-digit ('25) to stay compact in the sidebar.
+      const yy = (y) => `'${String(y).slice(-2)}`;
       let date;
-      if (start.toDateString() === end.toDateString()) date = `${sM} ${sD}`;
-      else if (sM === eM) date = `${sM} ${sD}-${eD}`;
-      else date = `${sM} ${sD} - ${eM}  ${eD}`;
+      if (start.toDateString() === end.toDateString()) {
+        date = `${sM} ${sD} ${yy(sY)}`; // truly one day
+      } else if (sY !== eY) {
+        date = `${sM} ${sD} ${yy(sY)} - ${eM} ${eD} ${yy(eY)}`; // spans years
+      } else {
+        // any multi-day span within the same year: month on BOTH ends
+        date = `${sM} ${sD} - ${eM} ${eD} ${yy(sY)}`;
+      }
       return {
         id: conv.id,
         title: title.replace(/^["']|["']$/g, "").trim(),

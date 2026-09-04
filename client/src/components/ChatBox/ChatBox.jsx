@@ -111,7 +111,12 @@ const MessageRow = memo(function MessageRow({
   );
 });
 
-function ChatBox({ onProcessingChange, onEngineChange, conversationId }) {
+function ChatBox({
+  onProcessingChange,
+  onEngineChange,
+  conversationId,
+  onNewConversation,
+}) {
   // Fullscreen toggle state
   const [isFullscreen, setIsFullscreen] = useState(false);
   /*
@@ -535,7 +540,17 @@ function ChatBox({ onProcessingChange, onEngineChange, conversationId }) {
             isStreaming.current = false;
             clearInterval(engineCycle);
             onEngineChange?.(event.engine || null);
-            if (event.sessionId) sessionIdRef.current = event.sessionId;
+            if (event.sessionId) {
+              sessionIdRef.current = event.sessionId;
+              // Adopt the server's REAL conversation id. Without this, the next
+              // message keeps sending the stale frontend id (no suffix) and the
+              // server forks a brand-new record — that's the history fragmenting.
+              // Mark it loaded so this adoption doesn't trigger a refetch.
+              if (event.sessionId !== conversationId) {
+                setLoadedConversationId(event.sessionId);
+                onNewConversation?.(event.sessionId);
+              }
+            }
             // Mark streaming complete
             setMessages((prev) => {
               const next = [...prev];
