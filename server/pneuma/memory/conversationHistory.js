@@ -628,15 +628,18 @@ function detectTopicsInText(text) {
  * @param {number} count - Number of exchanges to return
  * @returns {Array<{user: string, pneuma: string, timestamp: number}>}
  */
-export function getCurrentExchanges(count = 5, sessionId = null) {
+// maxLen caps each turn's characters. Default 200 keeps the lightweight
+// dedup/summary callers cheap; the prompt's actual conversation turns pass a
+// large value so history isn't gutted mid-sentence (which read as "truncated").
+export function getCurrentExchanges(count = 5, sessionId = null, maxLen = 200) {
   const s = getOrCreateSession(sessionId);
   if (!s.conversation || !s.conversation.exchanges) {
     return [];
   }
 
   return s.conversation.exchanges.slice(-count).map((ex) => ({
-    user: ex.user.slice(0, 200),
-    pneuma: (ex.pneuma || ex.orpheus || "").slice(0, 200),
+    user: (ex.user || "").slice(0, maxLen),
+    pneuma: (ex.pneuma || ex.orpheus || "").slice(0, maxLen),
     timestamp: new Date(ex.timestamp).getTime(),
   }));
 }

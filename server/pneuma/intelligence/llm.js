@@ -335,10 +335,19 @@ Do NOT ask the user what they want or need before answering — that is deflecti
       { type: "text", text: stableBlock, cache_control: { type: "ephemeral" } },
       { type: "text", text: finalDynamicBlock },
     ];
-    // Build messages array: last 6 exchanges as alternating turns, then current message
+    // Build messages array: last 6 exchanges as alternating turns, then current message.
+    // Source the turns DIRECTLY from the hydrated session on disk (getCurrentExchanges),
+    // NOT from context.conversationHistory — that threadMemory chain silently goes empty
+    // when stale in-memory state blocks the restore, which made Pneuma say "no prior
+    // conversation" even though the history was saved. This is the on-disk source of truth.
+    const turnExchanges = getCurrentExchanges(6, ctx.sessionId, 4000);
+    const historySource =
+      turnExchanges.length > 0
+        ? turnExchanges
+        : context.conversationHistory || [];
     const historyMessages = [];
-    if (context.conversationHistory && context.conversationHistory.length > 0) {
-      const recentHistory = context.conversationHistory
+    {
+      const recentHistory = historySource
         .filter((ex) => ex.user && (ex.pneuma || ex.orpheus))
         .slice(-6);
       for (const ex of recentHistory) {
