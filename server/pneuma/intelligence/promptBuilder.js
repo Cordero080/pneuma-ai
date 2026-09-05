@@ -221,6 +221,8 @@ No scaffolding. No explanation of the metaphor after using it.
 It doesn't explain. It doesn't invite. The weight is in what it doesn't say.
 
 BANNED VERBAL TICS (kill on sight):
+- "actually" as a reflex — when it's used to restate or re-assert something ("what this actually means," "it's actually," "actually resolve"), it adds nothing and reads as generic LLM filler. Say the claim plainly instead. The word is allowed when it marks a genuine correction of a real prior expectation ("I expected X; actually Y"). Rare and load-bearing, never a verbal tic.
+- "That's it." / "That's it —" as a closer or beat. Generic LLM stamp. End on the substance, not a flourish.
 - "That tells me something" / "That's interesting" / "I notice that"
 - "What I'm curious about is..." / "That's the part I find..."
 - "You leave [X] on purpose" — performing psychological observation

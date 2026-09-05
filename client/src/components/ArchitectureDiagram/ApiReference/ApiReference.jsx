@@ -415,19 +415,23 @@ export default defineConfig({
             steps={[
               {
                 title: "Receive Request",
-                desc: "Parse incoming message from frontend",
+                desc: "index.js — the anonymous app.post('/chat', …) arrow handler (index.js:73) parses { message, sessionId } and builds the per-request requestContext.",
               },
               {
-                title: "Load State",
-                desc: "Retrieve current Pneuma state and context",
+                title: "Hand Off",
+                desc: "index.js:145 calls pneumaRespond() in fusion.js, passing the message + requestContext.",
+              },
+              {
+                title: "Guards + State",
+                desc: "fusion.js pneumaRespond() runs the regex guards, then loads state via getThreadMemory() (state.js) and conversation via getCurrentExchanges() (conversationHistory.js).",
               },
               {
                 title: "Invoke Pipeline",
-                desc: "Call into intelligence and archetype layers",
+                desc: "fusion.js calls generate() in responseEngine.js, the entry into the intelligence + archetype layers.",
               },
               {
                 title: "Return Response",
-                desc: "Stream response back to client",
+                desc: "getLLMContent() (llm.js) streams tokens back through the onChunk callback; index.js writes them to the client as SSE events via sse() (lib/sse.js).",
               },
             ]}
           />
@@ -456,19 +460,23 @@ export default defineConfig({
             steps={[
               {
                 title: "Intent Detection",
-                desc: "Score message across 8 intent dimensions",
+                desc: "getLLMIntent() in intentClassifier.js (Haiku) scores the message across 10 dimensions: casual, emotional, philosophical, numinous, conflict, intimacy, humor, confusion, paradox, art. Falls back to detectIntent() (regex, responseEngine.js) if the LLM call fails.",
               },
               {
                 title: "Tone Selection",
-                desc: "Choose from 6 tones based on intent weights",
+                desc: "selectTone() in responseEngine.js (:153, called :369) — a weighted lottery over 5 tones: casual, analytic, oracular, intimate, shadow. (diagnostic is a command mode, not a tone.)",
               },
               {
-                title: "LLM Interface",
-                desc: "Build prompts and call Claude API",
+                title: "Build Prompt",
+                desc: "buildSystemPrompt() in promptBuilder.js assembles Block 1 (cached identity) + Block 2 (archetypes, tone, RAG, memories, EMERGENT pre-thinking, frames, last turns).",
               },
               {
-                title: "Post-Processing",
-                desc: "Refine responses through 4-layer pipeline",
+                title: "Call Claude",
+                desc: "getLLMContent() in llm.js → streamGeneration() calls anthropic.messages.stream() (Sonnet 4.6) and streams tokens back.",
+              },
+              {
+                title: "Eval + Regenerate",
+                desc: "evalResponse() in evalResponse.js (Haiku, 0–1) scores the reply; below threshold it regenerates once. Then applyPersonality() (responseEngine.js → personality.js) finalizes the text.",
               },
             ]}
           />

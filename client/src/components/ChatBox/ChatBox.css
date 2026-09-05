@@ -2,10 +2,10 @@
 .chat-wrapper.fullscreen {
   position: fixed !important;
   top: 0;
-  left: 220px; /* Offset for sidebar width */
-  width: calc(100vw - 220px) !important;
+  left: var(--sidebar-width, 220px); /* follows the sidebar width */
+  width: calc(100vw - var(--sidebar-width, 220px)) !important;
   height: 100vh !important;
-  max-width: calc(100vw - 220px) !important;
+  max-width: calc(100vw - var(--sidebar-width, 220px)) !important;
   max-height: 100vh !important;
   min-height: 100vh !important;
   margin: 0 !important;
@@ -153,20 +153,6 @@
   }
 }
 
-@keyframes messageGlow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 15px rgba(138, 43, 226, 0.3),
-      inset 0 0 20px rgba(0, 0, 0, 0.3);
-  }
-  50% {
-    box-shadow:
-      0 0 25px rgba(0, 212, 255, 0.4),
-      inset 0 0 20px rgba(0, 0, 0, 0.3);
-  }
-}
-
 @keyframes beamScanInput {
   0% {
     left: -20%;
@@ -239,7 +225,7 @@
    ============================================ */
 .chat-wrapper {
   width: 100%;
-  max-width: 850px; /* Wider - more emptiness */
+  max-width: 1040px; /* comfortable reading measure, centered — not full-bleed */
   margin: 0 auto;
   flex: 1;
   min-height: 0;
@@ -456,6 +442,14 @@
 
 .message-row.ai {
   flex-direction: row-reverse;
+  position: relative; /* anchor the out-of-flow timestamp dot */
+  justify-content: center;
+}
+/* Take the timestamp dot out of the flow so the AI text block centers cleanly. */
+.message-row.ai .timestamp-node {
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 
 /* ============================================
@@ -585,7 +579,7 @@
    NEGATIVE SPACE: Smaller max-width = more void around them
    ============================================ */
 .message-bubble {
-  max-width: 72%; /* Narrower - more empty space on sides */
+  max-width: 88%; /* user chips stay compact; AI fills the column (override below) */
   padding: 16px 20px;
   font-size: 0.92rem;
   line-height: 1.7; /* More breathing room in text */
@@ -613,7 +607,7 @@
     0 calc(100% - 10px)
   );
 
-  text-shadow: 0 0 10px var(--user-glow-color, rgba(255, 68, 221, 0.4));
+  /* user text glow removed — clean text */
 }
 
 /* User message - glowing border layer */
@@ -661,28 +655,21 @@
 
 /* AI/Pneuma message: aligned left, green glow with clip-path */
 .message-bubble.ai {
-  margin-right: auto;
+  margin: 0 auto; /* center the AI block in the column */
+  max-width: 100%; /* fills the reading column — document-style */
+  width: 100%;
   color: #7aff9a;
-
-  /* Clip-path: cut top-left and bottom-right corners */
-  clip-path: polygon(
-    10px 0,
-    100% 0,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    0 100%,
-    0 10px
-  );
-
-  text-shadow:
-    0 0 8px rgba(122, 255, 154, 0.3),
-    0 0 16px rgba(122, 255, 154, 0.15);
-
-  animation: messageGlow 6s ease-in-out infinite;
-
-  /* Enable stacking context for aurora */
-  isolation: isolate;
-  overflow: hidden;
+  /* No box for Pneuma's response — free text on the page. The border/bg
+     layers (::before/::after) and the clip-path are removed below. */
+  clip-path: none;
+  padding: 0;
+  overflow: visible;
+}
+/* kill the AI box layers (green border + cosmic bg + aurora) */
+.message-bubble.ai::before,
+.message-bubble.ai::after,
+.message-bubble.ai .aurora-shader {
+  display: none !important;
 }
 
 /* AI message - glowing border layer */
@@ -1287,6 +1274,47 @@
 
 .message-text {
   display: block;
+  /* Override the global #root text-align:center — body text and bullet lists
+     must be left-aligned, or bullets sit far from their text. */
+  text-align: left;
+}
+
+/* Processing indicator — trailing dots while Pneuma composes (matches the
+   title dots). Replaces the empty response box during the wait. */
+.thinking-dots {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+}
+.thinking-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7aff9a;
+  box-shadow: 0 0 6px rgba(122, 255, 154, 0.6);
+  opacity: 0.3;
+  animation: thinkingDot 1.2s ease-in-out infinite;
+}
+.thinking-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.thinking-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.thinking-dots span:nth-child(4) {
+  animation-delay: 0.45s;
+}
+@keyframes thinkingDot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
 }
 
 /* Markdown element styles inside AI bubbles */
@@ -1312,27 +1340,71 @@
   font-style: italic;
   color: rgba(255, 255, 255, 0.85);
 }
+/* Inline code / math snippets — a real code chip: dark surface, ice-blue,
+   readable size. One clean color (not green, not per-token). */
 .message-text code {
-  font-family: "Fira Mono", "Courier New", monospace;
-  font-size: 0.85em;
-  background: rgba(0, 255, 179, 0.08);
-  border: 1px solid rgba(0, 255, 179, 0.2);
-  border-radius: 3px;
-  padding: 0.1em 0.35em;
+  font-family: "JetBrains Mono", "Fira Mono", monospace;
+  font-size: 0.95em;
+  background: rgba(12, 16, 26, 0.92);
+  color: #9ecbff;
+  border: 1px solid rgba(158, 203, 255, 0.18);
+  border-radius: 4px;
+  padding: 0.15em 0.45em;
 }
+/* Fenced code block — Claude-style container: a surface lighter than the
+   message background, bordered, rounded, left-aligned, horizontally scrollable. */
 .message-text pre {
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(0, 255, 179, 0.2);
-  border-radius: 6px;
-  padding: 0.75em 1em;
+  background: rgba(24, 28, 40, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 1em 1.2em;
   overflow-x: auto;
-  margin: 0.5em 0;
+  margin: 0.8em 0;
+  text-align: left;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 .message-text pre code {
   background: none;
   border: none;
   padding: 0;
-  font-size: 0.83em;
+  font-size: 0.9em;
+  line-height: 1.6;
+  color: #d4d7de; /* base code text */
+}
+
+/* Syntax token colors (rehype-highlight / highlight.js classes) */
+.message-text .hljs-comment,
+.message-text .hljs-quote {
+  color: #7d8590;
+  font-style: italic;
+}
+.message-text .hljs-keyword,
+.message-text .hljs-built_in,
+.message-text .hljs-literal {
+  color: #c792ea; /* keywords: purple */
+}
+.message-text .hljs-title,
+.message-text .hljs-title.function_,
+.message-text .hljs-section {
+  color: #82aaff; /* function/section names: blue */
+}
+.message-text .hljs-string,
+.message-text .hljs-regexp {
+  color: #c3e88d; /* strings: green */
+}
+.message-text .hljs-number {
+  color: #f78c6c; /* numbers: orange */
+}
+.message-text .hljs-attr,
+.message-text .hljs-variable,
+.message-text .hljs-params {
+  color: #ffcb6b; /* attributes/params: amber */
+}
+/* Kill the markdown --- bars; keep only the vertical breathing room. */
+.message-text hr {
+  border: none;
+  height: 0;
+  margin: 1.1em 0;
 }
 .message-text h1,
 .message-text h2,

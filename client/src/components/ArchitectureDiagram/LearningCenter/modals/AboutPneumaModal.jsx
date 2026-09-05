@@ -4,7 +4,7 @@ import { ModalSection, ModalFlow, ModalDesc } from "../../../Modal/Modal";
 export default function AboutPneumaModal() {
   return (
     <>
-      <ModalSection title="What Pneuma Actually Is">
+      <ModalSection title="What Pneuma Is">
         <ModalDesc>
           Pneuma is not a chatbot with a personality layer glued on top. It's a
           <strong> cognitive architecture</strong> — a system that shapes{" "}
@@ -45,7 +45,7 @@ export default function AboutPneumaModal() {
             },
             {
               title: "Conversation history threads",
-              desc: "The last 6 exchanges are sent as real alternating turns — Claude sees what it already said and can actually continue a thought.",
+              desc: "The last 6 exchanges are sent as real alternating turns — Claude sees what it already said and can continue a thought.",
             },
             {
               title: "Response is evaluated",
@@ -67,7 +67,7 @@ export default function AboutPneumaModal() {
         <ModalDesc>
           Standard AI treats every message in isolation — it doesn't remember
           what it just said, so it restarts. Pneuma threads real conversation
-          history, which means it can actually continue, build on prior
+          history, which means it can continue, build on prior
           exchanges, and notice when it's repeating itself.
         </ModalDesc>
         <ModalDesc style={{ marginTop: "12px" }}>

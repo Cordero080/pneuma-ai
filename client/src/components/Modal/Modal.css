@@ -958,3 +958,21 @@
     opacity: 0.7;
   }
 }
+
+/* Code-editor coloring for inline code refs in flow/desc prose */
+.hl-fn {
+  color: #f5b642; /* gold — function calls */
+  background: rgba(245, 182, 66, 0.08);
+  padding: 0 3px;
+  border-radius: 3px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.92em;
+}
+.hl-file {
+  color: #4aa3ff; /* blue — files */
+  background: rgba(74, 163, 255, 0.08);
+  padding: 0 3px;
+  border-radius: 3px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.92em;
+}

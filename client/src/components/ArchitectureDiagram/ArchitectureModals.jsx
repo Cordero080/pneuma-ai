@@ -455,6 +455,18 @@ export const IntentDetectionModal = ({ isOpen, onClose, anchorEl }) => {
       example: '"I don\'t understand what you mean"',
       weight: "0.0-1.0",
     },
+    {
+      name: "PARADOX",
+      desc: "Dilemmas, unresolvable tensions, both-sides questions",
+      example: '"Was it worth it, even knowing how it ended?"',
+      weight: "0.0-1.0",
+    },
+    {
+      name: "ART",
+      desc: "Creative practice, aesthetics, the making itself",
+      example: '"I\'ve been staring at this piece for an hour"',
+      weight: "0.0-1.0",
+    },
   ];
 
   return (
@@ -470,15 +482,16 @@ export const IntentDetectionModal = ({ isOpen, onClose, anchorEl }) => {
         <ModalSection title="Multi-Intent Classification">
           <ModalDesc>
             Rather than picking a single intent, Pneuma scores the user's
-            message across 8 intent dimensions simultaneously. Each gets a
+            message across 10 intent dimensions simultaneously. Each gets a
             weight from 0.0 to 1.0, allowing for nuanced understanding of
-            complex messages.
+            complex messages. The live path is getLLMIntent() (a Haiku call);
+            detectIntent() (regex) is the fallback if the LLM call fails.
           </ModalDesc>
 
-          <ModalFilePath path="server/pneuma/core/responseEngine.js → detectIntent()" />
+          <ModalFilePath path="server/pneuma/intelligence/intentClassifier.js → getLLMIntent()  (fallback: responseEngine.js → detectIntent())" />
         </ModalSection>
 
-        <ModalSection title="The 8 Intent Categories">
+        <ModalSection title="The 10 Intent Categories">
           <ModalDesc>Click any intent to see detection examples:</ModalDesc>
           <ModalTagGrid>
             {intents.map((intent) => (
@@ -504,7 +517,7 @@ export const IntentDetectionModal = ({ isOpen, onClose, anchorEl }) => {
     emotional: [/feel|sad|happy|angry|hurt|love/i, 0.4],
     philosophical: [/meaning|purpose|why|exist|conscious/i, 0.5],
     numinous: [/god|spirit|soul|transcend|sacred|divine/i, 0.6],
-    // ... more patterns
+    //... more patterns
   };
   
   // Semantic similarity to intent exemplars
@@ -808,7 +821,7 @@ export const ArchetypeSelectionModal = ({ isOpen, onClose, anchorEl }) => {
   for (const archetype of [...final]) {
     if (shadowsAdded >= 2) break;
     const shadow = getHighTensionPairs(archetype)
-      .find(a => !final.includes(a));
+.find(a =>!final.includes(a));
     if (shadow) { final.push(shadow); shadowsAdded++; }
   }
 
@@ -826,8 +839,8 @@ export const ArchetypeSelectionModal = ({ isOpen, onClose, anchorEl }) => {
             tone boost, every intent-driven addition, and the semantic match —
             compute a real candidate and then lose to the cap, unconditionally,
             on every message. Only step 6 (shadow pairing) runs after the cap
-            and actually reaches the final pool. This isn't a rare edge case;
-            it's the only outcome this code can produce, verified by running it
+            and reaches the final pool. This isn't a rare edge case; it's the
+            only outcome this code can produce, verified by running it
             standalone with every optional addition firing at once.
           </ModalDesc>
         </ModalSection>
@@ -858,7 +871,7 @@ export const ArchetypeSelectionModal = ({ isOpen, onClose, anchorEl }) => {
       name_the_beloved: "Identify what they're yearning toward"
     }
   }
-  // ... 5 archetypes have cognitive methods so far
+  //... 5 archetypes have cognitive methods so far
 }`}</ModalCodeBlock>
           <ModalExample label="How it's used">
             System prompt includes: "You can use [anatomize] to dissect the
@@ -945,9 +958,9 @@ export const ArchetypeSelectionModal = ({ isOpen, onClose, anchorEl }) => {
   
   // Return top matches above threshold
   return scores
-    .filter(s => s.score > 0.65)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, topK);
+.filter(s => s.score > 0.65)
+.sort((a, b) => b.score - a.score)
+.slice(0, topK);
 }`}</ModalCodeBlock>
 
         <ModalExample label="Example">
@@ -1047,7 +1060,7 @@ let shadowsAdded = 0;
 for (const archetype of [...basePool]) {
   if (shadowsAdded >= 2) break;          // 2 total cap
   const shadow = tensionMap.high[archetype]
-    ?.find(a => !pool.includes(a));
+?.find(a =>!pool.includes(a));
   if (shadow) { pool.push(shadow); shadowsAdded++; }
 }
 // Pool now structurally contains opposition — before collision

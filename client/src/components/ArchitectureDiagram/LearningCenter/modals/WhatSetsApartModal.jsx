@@ -74,9 +74,9 @@ export default function WhatSetsApartModal() {
           Each of these decisions is an architectural choice, not a code trick.
           You can't copy the mechanism and get the same result — the value is in
           the design decisions encoded into the mechanism: which 44 thinkers,
-          what their thinking methods actually are, how 1,764 pairs were mapped
+          what their thinking methods are, how 1,764 pairs were mapped
           for tension, what to do when memory has a "why" attached, and what
-          counts as a response that actually served the moment.
+          counts as a response that served the moment.
         </ModalDesc>
         <ModalDesc style={{ marginTop: "12px" }}>
           These decisions transfer to any serious AI product work. They
@@ -107,8 +107,7 @@ export default function WhatSetsApartModal() {
           </ModalDesc>
           <ModalDesc style={{ marginTop: "12px" }}>
             The fix: Pneuma now reads your message first, scores it across
-            multiple dimensions, and only loads the chapters that are actually
-            relevant. A philosophical question about consciousness loads
+            multiple dimensions, and only loads the chapters that are relevant. A philosophical question about consciousness loads
             Heidegger + Kastrup + theology. A casual greeting loads almost
             nothing.
           </ModalDesc>
@@ -152,7 +151,7 @@ export default function WhatSetsApartModal() {
 
         <ModalSection title="Where It Lives in the Code">
           <ModalCodeBlock>{`// server/pneuma/intelligence/llm.js
-// Function: buildSystemPrompt(intentScores, tone, archetypes, ...)
+// Function: buildSystemPrompt(intentScores, tone, archetypes,...)
 
 // TIER 1 — Always loaded (~2,000 tokens)
 // Core identity, archetype essences, response rules
@@ -192,7 +191,7 @@ if (message contains creative keywords) → load creative rules block
           <ModalDesc>
             Most AI wrappers treat the system prompt as a static file — same
             content every call. Dynamic context loading requires runtime scoring
-            (what did the user actually say?), a threshold system for each block
+            (what did the user say?), a threshold system for each block
             (when is it relevant?), and careful token budgeting so the total
             stays within limits. It's an engineering solution to a real
             tradeoff: depth vs. relevance vs. cost.
@@ -436,7 +435,7 @@ Apply them. Run the user's message through these operations.
 
 INVENTOR: SAPER VEDERE — knowing how to see
   • saperVedere: Observe first, theorize second.
-    What do you actually see, not what do you expect?
+    What do you see, not what do you expect?
   • sfumato: Blur the edges. Hard edges create false
     certainty. What's in the gradient between meanings?
   • anatomyBeneath: What's underneath this? Surface
@@ -666,7 +665,7 @@ INVENTOR: SAPER VEDERE — knowing how to see
             Most AI systems generate a response and ship it — no check, no
             second look. The eval loop closes that gap: after Claude generates,
             a second fast AI call reads the response and scores it against what
-            the moment actually needed. If it missed, it regenerates once with
+            the moment needed. If it missed, it regenerates once with
             the score and issue description injected as feedback.
           </ModalDesc>
           <ModalDesc style={{ marginTop: "12px" }}>
@@ -679,7 +678,7 @@ INVENTOR: SAPER VEDERE — knowing how to see
         <ModalSection title="The Analogy">
           <ModalDesc>
             A writer who reads their paragraph back before sending it. Not for
-            grammar — for whether it actually said the thing. Did this land as
+            grammar — for whether it said the thing. Did this land as
             intended? If not, one more draft. The reader never sees the scratch
             copy.
           </ModalDesc>
@@ -749,7 +748,7 @@ INVENTOR: SAPER VEDERE — knowing how to see
         <ModalSection title="Why This Is Technically Interesting">
           <ModalDesc>
             The collision and synthesis system tells Claude how to think. The
-            eval loop checks whether it actually did. Without it, a synthesis
+            eval loop checks whether it did. Without it, a synthesis
             directive that says "hold the tension" gets overridden by Claude's
             training pull toward coherent, helpful resolution — and ships
             unchecked. The eval loop closes that gap: the system can enforce its

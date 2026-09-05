@@ -7,6 +7,7 @@
   --quantum-cyan: #06b6d4;
   --quantum-pink: #ec4899;
   --void-black: #0a0a0f;
+  --sidebar-width: 220px; /* live width; resize handle updates this */
   --holographic-white: rgba(255, 255, 255, 0.95);
   /* Frozen black-holographic stack (from pablopistola hero-cta), dimmed.
      USE:  background: var(--holographic-gradient); */
@@ -91,44 +92,93 @@ h1 {
 }
 
 /* Quantum Button Base */
+/* ============================================================
+   SHARED BUTTON SKIN — one source of truth for every text button:
+   dark holographic surface + spectral hover sweep. Micro-controls
+   (color dots, sidebar toggle, mic, speaker) and the magenta send
+   button opt out via :not(). Add a new exclusion here, nowhere else.
+   ============================================================ */
 button {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "JetBrains Mono", "Space Grotesk", monospace;
   border-radius: 4px;
-  border: 1px solid var(--quantum-purple);
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
-  background: linear-gradient(
-    135deg,
-    rgba(168, 85, 247, 0.1) 0%,
-    rgba(6, 182, 212, 0.1) 100%
-  );
-  color: var(--holographic-white);
   cursor: pointer;
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
-button:hover {
-  border-color: var(--quantum-cyan);
+/* --- the holographic skin, applied to every button except the excluded ones --- */
+button:not(.send-button):not(.color-btn):not(.sidebar-toggle):not(.mic-btn):not(
+    .speaker-btn
+  ) {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  color: rgba(255, 255, 255, 0.82);
+}
+button:not(.send-button):not(.color-btn):not(.sidebar-toggle):not(.mic-btn):not(
+    .speaker-btn
+  )::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 20%;
+  height: 100%;
   background: linear-gradient(
-    135deg,
-    rgba(168, 85, 247, 0.2) 0%,
-    rgba(6, 182, 212, 0.2) 100%
+    90deg,
+    transparent,
+    rgba(0, 255, 255, 0.15) 30%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 0, 204, 0.15) 70%,
+    transparent
   );
+  opacity: 0;
+  pointer-events: none;
+}
+button:not(.send-button):not(.color-btn):not(.sidebar-toggle):not(.mic-btn):not(
+    .speaker-btn
+  ):hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.95);
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
   box-shadow:
-    0 0 20px rgba(168, 85, 247, 0.3),
-    0 0 40px rgba(6, 182, 212, 0.2);
+    0 4px 16px rgba(0, 0, 0, 0.7),
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
   transform: translateY(-2px);
+}
+button:not(.send-button):not(.color-btn):not(.sidebar-toggle):not(.mic-btn):not(
+    .speaker-btn
+  ):hover::before {
+  animation: beamScanInput 1.8s linear infinite;
+}
+
+/* spectral sweep keyframe — global so every button can use it */
+@keyframes beamScanInput {
+  0% {
+    left: -30%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
 }
 
 button:focus,
 button:focus-visible {
   outline: none;
-  box-shadow:
-    0 0 0 2px var(--void-black),
-    0 0 0 4px var(--quantum-purple);
+  box-shadow: none;
 }
 
 button:active {

@@ -138,7 +138,7 @@ export default function EvolutionVectorsModal() {
                 <span style={{ fontSize: "0.65rem", opacity: 0.5 }}>
                   ↑ {dial.risesOn}
                 </span>
-                {dial.fallsOn !== "—" && (
+                {dial.fallsOn!== "—" && (
                   <span style={{ fontSize: "0.65rem", opacity: 0.5 }}>
                     ↓ {dial.fallsOn}
                   </span>
@@ -208,7 +208,7 @@ export default function EvolutionVectorsModal() {
         </ModalDesc>
         <ModalDesc style={{ marginTop: "12px" }}>
           <strong>
-            Traced end-to-end 2026-08-03 — this loop doesn't actually close
+            Traced end-to-end 2026-08-03 — this loop doesn't close
             right now.
           </strong>{" "}
           "Who it reaches for" is the semantic-match result from Mechanism 1,

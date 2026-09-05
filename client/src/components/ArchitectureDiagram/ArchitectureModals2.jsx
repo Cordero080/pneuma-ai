@@ -88,7 +88,7 @@ export const ContextualSynthesisModal = ({ isOpen, onClose, anchorEl }) => {
   ['ontologicalThinker',  'curiousPhysicist'],   // Heidegger × Feynman
   ['strategist',          'taoist'],             // Sun Tzu × Lao Tzu
   ['lifeAffirmer',        'pessimistSage'],      // Nietzsche × Schopenhauer
-  // ... 40+ more pairs
+  //... 40+ more pairs
 ]`}</ModalCodeBlock>
         </ModalSection>
 
@@ -403,7 +403,7 @@ export const DepthExtractionModal = ({ isOpen, onClose, anchorEl }) => {
             that exists in NEITHER archetype alone:
           </ModalDesc>
           <ModalExample label="Collision Product">
-            "Moths don't actually fly toward light. They navigate by keeping
+            "Moths don't fly toward light. They navigate by keeping
             celestial objects at a constant angle. But we built these bright,
             close suns that break their ancient GPS. They spiral in, confused,
             thinking they're flying straight. What if consciousness works the
@@ -605,7 +605,7 @@ export const InnerMonologueModal = ({ isOpen, onClose, anchorEl }) => (
           },
           {
             title: "Hypothesis",
-            desc: "What Pneuma thinks you're actually asking — often different from the surface question. This frames how the response is shaped.",
+            desc: "What Pneuma thinks you're asking — often different from the surface question. This frames how the response is shaped.",
           },
           {
             title: "Self-Interruption",
@@ -768,7 +768,7 @@ export const ArchetypeRAGModal = ({ isOpen, onClose, anchorEl }) => (
     layer="intelligence"
     anchorEl={anchorEl}
   >
-    <ModalSection title="What RAG Actually Does">
+    <ModalSection title="What RAG Does">
       <ModalDesc>
         <strong>RAG = Retrieval-Augmented Generation.</strong> It searches 46
         knowledge bases, finds relevant quotes + context, and LITERALLY pastes
@@ -880,8 +880,7 @@ export const SystemPromptModal = ({ isOpen, onClose, anchorEl }) => (
     <ModalSection title="Tiered Prompt Architecture">
       <ModalDesc>
         Instead of sending one massive prompt every call (~18,000 tokens), the
-        system loads blocks conditionally based on what the conversation
-        actually needs.
+        system loads blocks conditionally based on what the conversation needs.
       </ModalDesc>
       <ModalFlow
         steps={[
@@ -975,7 +974,7 @@ export const ClaudeApiModal = ({ isOpen, onClose, anchorEl }) => (
     layer="llm"
     anchorEl={anchorEl}
   >
-    <ModalSection title="What Claude Actually Does">
+    <ModalSection title="What Claude Does">
       <ModalDesc>
         Claude is a <strong>pattern-completion machine</strong>. It reads all
         the text we assembled (system prompt + RAG quotes + your message), then
@@ -1314,7 +1313,7 @@ export const PostResponseModal = ({ isOpen, onClose, anchorEl }) => (
           },
           {
             title: "Dialectic Dream (dreamMode.js)",
-            desc: "Fires as a no-await background async process, throttled to once every 30 minutes. Two high-tension archetypes reckon with the actual exchange that just happened — the real user message and Pneuma's real reply — arguing over what the answer missed or what one of them would've said differently. The outcome writes to autonomy state fully disclosed, since it's a genuine reconsideration of something Pneuma actually said, not a hazy dream. (A generic, memory-drawn-topic fallback with isDreamSourced: true still exists for the rare case no exchange is available.) Pneuma may surface this in a future conversation, or not.",
+            desc: "Fires as a no-await background async process, throttled to once every 30 minutes. Two high-tension archetypes reckon with the actual exchange that just happened — the real user message and Pneuma's real reply — arguing over what the answer missed or what one of them would've said differently. The outcome writes to autonomy state fully disclosed, since it's a genuine reconsideration of something Pneuma said, not a hazy dream. (A generic, memory-drawn-topic fallback with isDreamSourced: true still exists for the rare case no exchange is available.) Pneuma may surface this in a future conversation, or not.",
           },
         ]}
       />

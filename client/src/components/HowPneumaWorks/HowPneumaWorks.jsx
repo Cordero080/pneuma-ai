@@ -32,7 +32,7 @@ function FileModal({ data, name, onClose }) {
           <div className="fm-label">
             Flow chain
             <span
-              className={`fm-direction ${data.direction.includes("REQUEST + RESPONSE") ? "both" : data.direction.includes("RESPONSE") ? "response" : "request"}`}
+              className={`fm-direction ${data.direction.includes("REQUEST + RESPONSE")? "both": data.direction.includes("RESPONSE")? "response": "request"}`}
             >
               {data.direction}
             </span>
@@ -77,7 +77,7 @@ function TermModal({ term, data, onClose }) {
 }
 
 // ─── TERM REF ─────────────────────────────────────────────────────────────────
-// Renders: term name [?]  — the ? opens the term explanation modal
+// Renders: term name [?]  — the? opens the term explanation modal
 
 function TermRef({ name }) {
   const [open, setOpen] = useState(false);
@@ -93,7 +93,7 @@ function TermRef({ name }) {
           onClick={() => setOpen(true)}
           title={`What is ${name}?`}
         >
-          ?
+?
         </button>
       </span>
       {open && (
@@ -104,7 +104,7 @@ function TermRef({ name }) {
 }
 
 // ─── FILE REF ────────────────────────────────────────────────────────────────
-// Renders: filename.js [?]  — the ? opens the modal
+// Renders: filename.js [?]  — the? opens the modal
 
 function FileRef({ name }) {
   const [open, setOpen] = useState(false);
@@ -120,7 +120,7 @@ function FileRef({ name }) {
             onClick={() => setOpen(true)}
             title={`Learn about ${name}`}
           >
-            ?
+?
           </button>
         )}
       </span>
@@ -561,15 +561,15 @@ function ThreeSystemsTab() {
       {SYSTEM_SECTIONS.map((s) => (
         <div
           key={s.id}
-          className={`accordion-item${s.critical ? " critical" : ""}${openId === s.id ? " open" : ""}`}
+          className={`accordion-item${s.critical? " critical": ""}${openId === s.id? " open": ""}`}
         >
           <button
             className="accordion-header"
-            onClick={() => setOpenId(openId === s.id ? null : s.id)}
+            onClick={() => setOpenId(openId === s.id? null: s.id)}
           >
             <span>{s.label}</span>
             <span className="accordion-icon">
-              {openId === s.id ? "▲" : "▼"}
+              {openId === s.id? "▲": "▼"}
             </span>
           </button>
           {openId === s.id && (
@@ -667,7 +667,7 @@ function KnowledgeBaseTab() {
 
       <div className="sg-qa">
         <div className="sg-q">
-          Where do the philosophical passages in the RAG actually come from?
+          Where do the philosophical passages in the RAG come from?
         </div>
         <div className="sg-a">
           They come from primary texts — actual works by each thinker, not
@@ -680,7 +680,7 @@ function KnowledgeBaseTab() {
               <code>docs/interview/text-prompt-ref/</code> — the working folder
               for source material. This is where Borges's <em>Ficciones</em>,
               Jung's <em>Liber Primus</em>, Otto's <em>The Idea of the Holy</em>
-              , and others live as plain text.
+, and others live as plain text.
             </li>
             <li>
               Passages are machine-chunked from those texts by size
@@ -698,8 +698,7 @@ function KnowledgeBaseTab() {
           </ol>
           The raw texts in <code>text-prompt-ref/</code> are not used directly
           by the system — they are the source material you read to extract
-          passages from. The passages.json files are what the system actually
-          searches.
+          passages from. The passages.json files are what the system searches.
         </div>
       </div>
 
@@ -863,7 +862,7 @@ function FlowTab() {
 
       <div className="sg-qa">
         <div className="sg-q">
-          What does the stacked prompt actually look like inside{" "}
+          What does the stacked prompt look like inside{" "}
           <FileRef name="llm.js" />?
         </div>
         <div className="sg-a">
@@ -910,8 +909,7 @@ const CONCEPT_SECTIONS = [
     content: () => (
       <div className="sg-qa">
         <div className="sg-q">
-          When the code "converts a passage into a vector" — what does that
-          actually mean?
+          When the code "converts a passage into a vector" — what does that mean?
         </div>
         <div className="sg-a">
           A vector is not one number. It's a <em>list</em> of numbers —
@@ -924,7 +922,7 @@ const CONCEPT_SECTIONS = [
           piece of text sits in <em>meaning space</em>.<br />
           <br />
           So the passage <em>"God is dead"</em> from Nietzsche becomes something
-          like <code>[0.23, -0.87, 0.41, ...]</code> — 1536 numbers representing
+          like <code>[0.23, -0.87, 0.41,...]</code> — 1536 numbers representing
           where that idea lives. Every passage gets its own unique list. Similar
           ideas end up near each other in that 1536-dimensional space. That's
           how meaning becomes searchable.
@@ -943,7 +941,7 @@ const CONCEPT_SECTIONS = [
     label: "What is cosine similarity?",
     content: () => (
       <div className="sg-qa">
-        <div className="sg-q">What does "cosine similarity" actually mean?</div>
+        <div className="sg-q">What does "cosine similarity" mean?</div>
         <div className="sg-a">
           It's a math formula that measures how close two vectors are to each
           other in meaning space. The result is a number between 0 and 1:
@@ -1068,15 +1066,15 @@ function ConceptsTab() {
       {CONCEPT_SECTIONS.map((s) => (
         <div
           key={s.id}
-          className={`accordion-item${openId === s.id ? " open" : ""}`}
+          className={`accordion-item${openId === s.id? " open": ""}`}
         >
           <button
             className="accordion-header"
-            onClick={() => setOpenId(openId === s.id ? null : s.id)}
+            onClick={() => setOpenId(openId === s.id? null: s.id)}
           >
             <span>{s.label}</span>
             <span className="accordion-icon">
-              {openId === s.id ? "▲" : "▼"}
+              {openId === s.id? "▲": "▼"}
             </span>
           </button>
           {openId === s.id && (
@@ -1404,7 +1402,7 @@ function FeaturesTab() {
           <div className="cs-body">
             Pneuma can read its own source files mid-conversation via a custom
             Anthropic tool. Sandboxed to <code>server/pneuma/</code>. Allows
-            genuine self-inspection — not pretending to know, actually looking.
+            genuine self-inspection — not pretending to know, looking.
             Key function: <code>executePneumaFileTool(filepath)</code>.
           </div>
         </div>
@@ -1433,7 +1431,7 @@ function FeaturesTab() {
           <div className="cs-body">
             Before every response, a hidden dialectical process runs: selects
             which archetypes are rising vs. receding, forms a hypothesis about
-            what you actually need (vs. what you asked for), sometimes
+            what you need (vs. what you asked for), sometimes
             interrupts itself with doubt. Never shown — but shapes everything
             that comes after. Key function:{" "}
             <code>generateInnerMonologue()</code>.
@@ -1516,7 +1514,7 @@ function FeaturesTab() {
           <div className="cs-body">
             Time-decaying activation weights. Recent successful activations
             boost an archetype's weight. Over sessions, a default voice emerges
-            from what actually worked — not hardcoded, earned through use. Key
+            from what worked — not hardcoded, earned through use. Key
             function: <code>updateMomentum(archetypeName, score)</code>.
           </div>
         </div>
@@ -1784,7 +1782,7 @@ export default function HowPneumaWorks({ onBack }) {
         <button className="back-button" onClick={onBack}>
           ← Back
         </button>
-        <h1>How Pneuma Actually Works</h1>
+        <h1>How Pneuma Works</h1>
         <p className="subtitle">
           From "I don't understand this at all" to a clear mental model — in
           order. Click any <span className="fr-chip-demo">filename.js</span>{" "}
@@ -1797,7 +1795,7 @@ export default function HowPneumaWorks({ onBack }) {
         {TABS.map((t) => (
           <button
             key={t.key}
-            className={`tab-button${activeTab === t.key ? " active" : ""}`}
+            className={`tab-button${activeTab === t.key? " active": ""}`}
             onClick={() => setActiveTab(t.key)}
           >
             {t.label}

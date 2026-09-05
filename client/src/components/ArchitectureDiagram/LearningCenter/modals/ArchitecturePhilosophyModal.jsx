@@ -27,7 +27,7 @@ export default function ArchitecturePhilosophyModal() {
             },
             {
               title: "What their cognitive moves are",
-              desc: "Documenting saperVedere or wuWei as named thinking operations — not summaries — required reading primary sources and deciding what each thinker's methodology actually was.",
+              desc: "Documenting saperVedere or wuWei as named thinking operations — not summaries — required reading primary sources and deciding what each thinker's methodology was.",
             },
             {
               title: "The 1,764 tension pairs",
@@ -67,7 +67,7 @@ export default function ArchitecturePhilosophyModal() {
           When Pneuma feels different from a well-prompted Claude — the
           difference isn't coming from a clever trick. It's coming from the
           accumulated weight of specific choices about what each thinker's
-          methods actually are, how they conflict, and what to do with that
+          methods are, how they conflict, and what to do with that
           conflict. The mechanism is transparent. The design is the thing.
         </ModalDesc>
       </ModalSection>

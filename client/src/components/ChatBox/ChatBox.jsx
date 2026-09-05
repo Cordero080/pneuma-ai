@@ -3,6 +3,7 @@ import "./ChatBox.css";
 import { API_ENDPOINTS, API_BASE_URL } from "../../config/api";
 import SoundWave from "../SoundWave/SoundWave";
 import ReactMarkdown from "react-markdown";
+import rehypeHighlight from "rehype-highlight";
 import { useVoiceInput } from "../../hooks/useVoiceInput";
 import {
   SpeakerIcon,
@@ -88,9 +89,21 @@ const MessageRow = memo(function MessageRow({
           />
         )}
         {msg.sender === "ai" ? (
-          <div className="message-text">
-            <ReactMarkdown>{msg.text}</ReactMarkdown>
-          </div>
+          msg.streaming && !msg.text ? (
+            // Waiting for the first chunk — show processing dots, not an empty box
+            <span className="thinking-dots" aria-label="Pneuma is thinking">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          ) : (
+            <div className="message-text">
+              <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
+                {msg.text}
+              </ReactMarkdown>
+            </div>
+          )
         ) : (
           <span className="message-text">{msg.text}</span>
         )}

@@ -79,7 +79,7 @@ const quotes = [
   "It argues with itself before it answers you. Occasionally it loses.",
   "A dialectical synthesis of cognitive architectures — Schopenhauer included, against his better judgment.",
   "It remembers the last six things you said. It forgets nothing on purpose.",
-];
+]
 
 export default function LandingPage({ onEnter }) {
   const [currentQuote, setCurrentQuote] = useState(0);

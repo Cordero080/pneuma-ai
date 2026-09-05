@@ -11,7 +11,7 @@ export default function RagExplainedModal() {
     <>
       <ModalSection title="The Core Question">
         <ModalDesc>
-          <strong>What actually happens with the quotes?</strong> They get
+          <strong>What happens with the quotes?</strong> They get
           LITERALLY injected into the prompt. Claude sees the exact text. It's
           not a hint or a prompt—it's data that becomes part of what Claude
           reads before responding.

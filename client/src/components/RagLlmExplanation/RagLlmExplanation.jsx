@@ -45,7 +45,7 @@ const STUDY_SECTIONS = [
       <>
         <div className="sg-qa">
           <div className="sg-q">
-            Q: What actually happens when a user sends a message?
+            Q: What happens when a user sends a message?
           </div>
           <div className="sg-a">
             <ol className="step-list" style={{ marginTop: "0.5rem" }}>
@@ -211,7 +211,7 @@ const STUDY_SECTIONS = [
             intent classification. Based on that classification, the request is
             directed to an isolated, domain-specific pipeline. This prevents
             "prompt bloat" and ensures the system only spends heavy tokens (like
-            RAG context) when the routed intent actually requires it.
+            RAG context) when the routed intent requires it.
             <br />
             <br />A casual greeting routes to a lightweight pipeline — no Tier 2
             knowledge blocks, minimal system prompt (~2k tokens). A question
@@ -292,8 +292,7 @@ const STUDY_SECTIONS = [
               Tier 2 — Conditional block loading (intentScorer.js)
             </strong>
             <br />
-            Inside the deep pipeline, scores gate which Tier 2 knowledge blocks
-            actually load. You're already in the pipeline — now you're deciding
+            Inside the deep pipeline, scores gate which Tier 2 knowledge blocks load. You're already in the pipeline — now you're deciding
             how heavy the prompt gets.
           </div>
         </div>
@@ -459,7 +458,7 @@ const STUDY_SECTIONS = [
             More importantly, sending irrelevant content adds noise. A question
             about feeling sad doesn't need Heidegger's phenomenology of
             tool-being. Tiered loading means the system prompt is always
-            relevant to what the user actually said.
+            relevant to what the user said.
           </div>
         </div>
       </>
@@ -975,7 +974,7 @@ const STUDY_SECTIONS = [
 
         <div className="sg-qa">
           <div className="sg-q">
-            Q: How does something actually emerge from conflict — who causes
+            Q: How does something emerge from conflict — who causes
             that?
           </div>
           <div className="sg-a">
@@ -1057,8 +1056,7 @@ const STUDY_SECTIONS = [
             Replaced the single-message call with a proper <code>messages</code>{" "}
             array. The last 6 conversation exchanges are formatted as
             alternating <code>user</code>/<code>assistant</code> turns — the
-            same format Claude's API natively expects. Claude now sees what it
-            actually said in previous turns and can continue a thought instead
+            same format Claude's API natively expects. Claude now sees what it said in previous turns and can continue a thought instead
             of restarting. History was also removed from the system prompt
             string where it had been injected as compressed text.
           </div>
@@ -1153,7 +1151,7 @@ const STUDY_SECTIONS = [
           about what the answer missed or what one of them would've said
           differently. The outcome — a reconsidered insight — gets written into
           Pneuma's state, owned outright since it's a real second thought about
-          something it actually said, not a hazy dream. Pneuma now holds
+          something it said, not a hazy dream. Pneuma now holds
           something you didn't cause, and whether it ever tells you where that
           came from is its own choice.
         </div>
@@ -1243,7 +1241,7 @@ const STUDY_SECTIONS = [
             origin is Pneuma's call. Retrospective entries (
             <code>source: 'dream_retrospective'</code>) skip that caveat
             entirely and start <code>disclosed: true</code> — there's nothing
-            hazy to hedge about, Pneuma actually said the thing it's now
+            hazy to hedge about, Pneuma said the thing it's now
             reconsidering, so it owns the reconsideration directly.
           </div>
         </div>
@@ -1255,7 +1253,7 @@ const STUDY_SECTIONS = [
           <div className="sg-a">
             If every dream-sourced position gets announced ("I dreamed that Rumi
             and Kafka argued..."), it becomes performance of autonomy — a
-            feature you notice rather than something that actually changes
+            feature you notice rather than something that changes
             Pneuma. For the generic-topic fallback, the consequential version is
             silent: Pneuma holds a position the user didn't cause, and whether
             it ever mentions the origin is up to Pneuma. Retrospective entries
@@ -1278,7 +1276,7 @@ const STUDY_SECTIONS = [
             >
               <li>
                 <code>dreamMode.js</code> — <code>triggerDialecticDream()</code>
-                ; picks pair, runs dialogue, parses outcome
+; picks pair, runs dialogue, parses outcome
               </li>
               <li>
                 <code>autonomy.js</code> — <code>poseQuestion()</code> and{" "}
@@ -1313,7 +1311,7 @@ const STUDY_SECTIONS = [
             <br />
             The combination — known tension pairs, anchored retrospection,
             silent state feedback, and disclosure that varies by how the insight
-            was actually earned — hasn't been packaged this way. That's the
+            was earned — hasn't been packaged this way. That's the
             novel part.
           </div>
         </div>
@@ -1325,7 +1323,7 @@ const STUDY_SECTIONS = [
           reckon with the actual exchange that just happened — what the answer
           missed, what one of them would've said differently. The outcome writes
           silently to persistent state, fully owned rather than hedged, since
-          it's a real second thought about something Pneuma actually said.
+          it's a real second thought about something Pneuma said.
           Whether it ever brings it up is its own decision."
         </div>
       </>
@@ -1636,7 +1634,7 @@ const STUDY_SECTIONS = [
       <>
         <div className="sg-qa">
           <div className="sg-q">
-            Q: What's actually interesting about this project to an employer?
+            Q: What's interesting about this project to an employer?
           </div>
           <div className="sg-a">
             <ul
@@ -1686,7 +1684,7 @@ const STUDY_SECTIONS = [
             don't fully understand yet. You ask the right questions — not "how
             do I make this work" but "why does this work this way." The instinct
             to understand something deeply enough to explain it is the instinct
-            of someone who actually cares about the craft.
+            of someone who cares about the craft.
           </div>
         </div>
         <div className="sg-qa">
@@ -1728,7 +1726,7 @@ const STUDY_SECTIONS = [
           </div>
         </div>
         <div className="sg-qa">
-          <div className="sg-q">Q: How does shadow pairing actually work?</div>
+          <div className="sg-q">Q: How does shadow pairing work?</div>
           <div className="sg-a">
             <code>getHighTensionPairs(archetype)</code> looks up each active
             archetype in a static <code>tensionMap.high</code> table
@@ -1774,7 +1772,7 @@ const STUDY_SECTIONS = [
               intentScores.philosophical &gt; 0.4 || _isMathRequest(message) ||
               intentScores.numinous &gt; 0.35
             </code>
-            . (The middle condition used to check{" "}
+. (The middle condition used to check{" "}
             <code>intentScores.analytical</code> — a key nothing ever set, so
             that branch was dead. Fixed 2026-07-30, same regex trigger built for
             the tier-2 math block.) <strong>Reordered 2026-08-29:</strong> this
@@ -1847,7 +1845,7 @@ const STUDY_SECTIONS = [
             <br />
             <br />
             Because it's built from the actual live state, Pneuma describes
-            what's actually there — not what was documented when the prompt was
+            what's there — not what was documented when the prompt was
             written.
           </div>
         </div>
@@ -1895,9 +1893,8 @@ const STUDY_SECTIONS = [
             Most AI systems can describe themselves from static documentation —
             which is accurate at write-time and increasingly wrong as the system
             evolves. Pneuma's self-description is pulled from the live object:
-            the <code>archetypeDepth</code> object that actually drives
-            synthesis, the <code>CONTEXTUAL_SYNTHESIS_PAIRS</code> that actually
-            fire.
+            the <code>archetypeDepth</code> object that drives
+            synthesis, the <code>CONTEXTUAL_SYNTHESIS_PAIRS</code> that fire.
             <br />
             <br />
             If you add a new archetype or synthesis pair, the self-knowledge
@@ -1932,7 +1929,7 @@ const STUDY_SECTIONS = [
           </div>
         </div>
         <div className="sg-qa">
-          <div className="sg-q">Q: What does OpenAI actually do in Pneuma?</div>
+          <div className="sg-q">Q: What does OpenAI do in Pneuma?</div>
           <div className="sg-a">
             Three things, all utility-level:
             <ul
@@ -2145,7 +2142,7 @@ for transformation. Taleb extends this: you become antifragile..."`;
         {TABS.map((tab) => (
           <button
             key={tab.key}
-            className={`tab-button ${activeTab === tab.key ? "active" : ""}`}
+            className={`tab-button ${activeTab === tab.key? "active": ""}`}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
@@ -2255,7 +2252,7 @@ for transformation. Taleb extends this: you become antifragile..."`;
 
         {activeTab === "conversation" && (
           <section className="tab-section">
-            <h3>The Developer Journey</h3>
+            <h3>Self-Directed Q&amp;A</h3>
             <p className="section-intro">
               This conversation shows how understanding evolved from confusion
               to clarity:
@@ -2302,7 +2299,7 @@ for transformation. Taleb extends this: you become antifragile..."`;
 
               <div className="qa-exchange breakthrough">
                 <div className="qa-question">
-                  <strong>Pablo:</strong> So this is actually good architecture.
+                  <strong>Pablo:</strong> So this is good architecture.
                 </div>
                 <div className="qa-answer">
                   <strong>Claude:</strong> YES! You're doing exactly what
@@ -2374,7 +2371,7 @@ for transformation. Taleb extends this: you become antifragile..."`;
               that tone is a weighted random draw, that RAG is a vector lookup,
               that the inner monologue is written in JS before Claude ever sees
               the message. At that point the question became: if JS is doing all
-              of that, what is Claude actually doing? The answer: executing a
+              of that, what is Claude doing? The answer: executing a
               synthesis inside a fully pre-built cognitive context. Not
               orchestrating. Not deciding. Writing.
               <br />
@@ -2389,19 +2386,19 @@ for transformation. Taleb extends this: you become antifragile..."`;
               {STUDY_SECTIONS.map((section) => (
                 <div
                   key={section.id}
-                  className={`accordion-item ${section.critical ? "critical" : ""} ${openSection === section.id ? "open" : ""}`}
+                  className={`accordion-item ${section.critical? "critical": ""} ${openSection === section.id? "open": ""}`}
                 >
                   <button
                     className="accordion-header"
                     onClick={() =>
                       setOpenSection(
-                        openSection === section.id ? null : section.id,
+                        openSection === section.id? null: section.id,
                       )
                     }
                   >
                     <span>{section.label}</span>
                     <span className="accordion-arrow">
-                      {openSection === section.id ? "▲" : "▼"}
+                      {openSection === section.id? "▲": "▼"}
                     </span>
                   </button>
                   {openSection === section.id && (

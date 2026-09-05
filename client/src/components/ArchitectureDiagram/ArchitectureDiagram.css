@@ -15,17 +15,17 @@
 .architecture-container {
   background: #0a0a0f22;
   color: #e0e0e0;
-  font-family: 'Space Grotesk', sans-serif;
-  
+  font-family: "Space Grotesk", sans-serif;
+
   /* Fill remaining space after sidebar */
   flex: 1;
   margin-left: 220px; /* Sidebar width */
-  
+
   /* Enable scrolling */
   height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
-  
+
   /* Padding for content breathing room */
   padding: 40px 40px;
 }
@@ -40,18 +40,15 @@
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 10px;
-  background: linear-gradient(135deg, #00d4ff, #b800ff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #fff; /* plain white, no gradient */
 }
 
 .architecture-subtitle {
   text-align: center;
-  color: #666;
+  color: rgba(255, 255, 255, 0.7); /* white, dimmed */
   font-size: 1rem;
   margin-bottom: 30px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
 }
 
 /* ============================================
@@ -62,19 +59,20 @@
   max-width: 800px;
   margin: 0 auto 50px;
   padding: 30px;
-  background: linear-gradient(145deg, rgba(0, 200, 150, 0.08), rgba(0, 100, 200, 0.04));
-  border: 1px solid rgba(0, 200, 150, 0.25);
+  /* black holographic, faint green edge as the hint */
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.9);
+  border: 1px solid rgba(0, 200, 150, 0.2);
   border-radius: 16px;
-  box-shadow: 
+  box-shadow:
     0 4px 20px rgba(0, 0, 0, 0.3),
-    inset 0 1px 2px rgba(0, 200, 150, 0.1);
+    inset 0 1px 2px rgba(0, 200, 150, 0.08);
 }
 
 .arch-executive-summary h2 {
   font-size: 1.3rem;
-  color: #00c896;
+  color: #fff;
   margin-bottom: 15px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -101,17 +99,18 @@
 
 .highlight-item {
   padding: 15px;
-  background: rgba(0, 0, 0, 0.3);
+  /* black holographic; green left-accent kept as the hint */
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.9);
   border-radius: 10px;
-  border-left: 3px solid #00c896;
+  border-left: 3px solid rgba(0, 200, 150, 0.55);
 }
 
 .highlight-label {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.85rem;
   font-weight: 700;
-  color: #00c896;
+  color: #fff;
   margin-bottom: 8px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -147,9 +146,34 @@
   padding: 20px 25px;
   border-radius: 12px;
   position: relative;
-  border: 1px solid;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.4s ease, border-color 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.4s ease,
+    border-color 0.3s ease;
+  /* Black holographic base — per-type color is layered on top as a faint hint
+     (the .arch-node.TYPE rules); titles are forced white below. */
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.9);
+}
+
+/* All card titles white; the card's color survives only as a subtle
+   border / step-number / tag accent (the "hint of green/blue/etc"). */
+.arch-node .arch-node-title {
+  color: #fff !important;
+}
+
+/* Force the black-holographic fill on every card type — the per-type colored
+   border + box-shadow glow (defined in each .arch-node.TYPE block) stays as the
+   subtle color hint; only the colored FILL is replaced. */
+.arch-node.input,
+.arch-node.routing,
+.arch-node.intelligence,
+.arch-node.archetype,
+.arch-node.synthesis,
+.arch-node.llm,
+.arch-node.output {
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.9) !important;
 }
 
 .arch-node:hover {
@@ -169,7 +193,7 @@
   padding: 6px 12px;
   border-radius: 6px;
   font-size: 0.75rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   opacity: 0;
@@ -184,7 +208,7 @@
 
 /* Legend badge color dot - using ::before on the node */
 .arch-node::before {
-  content: '';
+  content: "";
   position: absolute;
   right: -160px;
   top: 50%;
@@ -212,7 +236,7 @@
 }
 
 .arch-node-file {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.75rem;
   opacity: 0.7;
   margin-bottom: 8px;
@@ -232,11 +256,11 @@
 }
 
 .arch-tag {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.65rem;
   padding: 3px 8px;
   border-radius: 4px;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .arch-step-number {
@@ -266,9 +290,22 @@
 .arch-node.input {
   background:
     linear-gradient(145deg, rgba(45, 45, 55, 0.92), rgba(25, 25, 35, 0.95)),
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15), transparent 60%),
-    radial-gradient(circle at 70% 70%, rgba(200, 200, 220, 0.08), transparent 50%),
-    linear-gradient(45deg, rgba(255, 255, 255, 0.08), rgba(200, 200, 255, 0.05), rgba(255, 255, 255, 0.08));
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(255, 255, 255, 0.15),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 70% 70%,
+      rgba(200, 200, 220, 0.08),
+      transparent 50%
+    ),
+    linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.08),
+      rgba(200, 200, 255, 0.05),
+      rgba(255, 255, 255, 0.08)
+    );
   border-color: rgba(255, 255, 255, 0.35);
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.4),
@@ -284,16 +321,36 @@
     inset 0 1px 3px rgba(255, 255, 255, 0.12),
     inset 0 -1px 3px rgba(0, 0, 0, 0.4);
 }
-.arch-node.input .arch-step-number { background: #fff; color: #0a0a0f; }
-.arch-node.input .arch-node-title { color: #fff; }.arch-node.input::after { color: #fff; background: rgba(255,255,255,0.1); }
-.arch-node.input::before { background: #fff; }
+.arch-node.input .arch-step-number {
+  background: #fff;
+  color: #0a0a0f;
+}
+.arch-node.input .arch-node-title {
+  color: #fff;
+}
+.arch-node.input::after {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.arch-node.input::before {
+  background: #fff;
+}
 /* Routing - Blue holographic */
 .arch-node.routing {
   background:
     linear-gradient(145deg, rgba(25, 35, 55, 0.92), rgba(15, 25, 45, 0.95)),
-    radial-gradient(circle at 30% 30%, rgba(0, 150, 255, 0.18), transparent 60%),
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(0, 150, 255, 0.18),
+      transparent 60%
+    ),
     radial-gradient(circle at 70% 70%, rgba(0, 100, 200, 0.1), transparent 50%),
-    linear-gradient(45deg, rgba(0, 150, 255, 0.1), rgba(0, 100, 200, 0.06), rgba(0, 150, 255, 0.1));
+    linear-gradient(
+      45deg,
+      rgba(0, 150, 255, 0.1),
+      rgba(0, 100, 200, 0.06),
+      rgba(0, 150, 255, 0.1)
+    );
   border-color: rgba(0, 150, 255, 0.45);
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.4),
@@ -309,19 +366,41 @@
     inset 0 1px 3px rgba(0, 150, 255, 0.15),
     inset 0 -1px 3px rgba(0, 0, 0, 0.4);
 }
-.arch-node.routing .arch-step-number { background: #0096ff; color: #fff; }
-.arch-node.routing .arch-node-title { color: #0096ff; }
-.arch-node.routing .arch-tag { background: rgba(0,150,255,0.2); color: #0096ff; }
-.arch-node.routing::after { color: #0096ff; background: rgba(0,150,255,0.15); }
-.arch-node.routing::before { background: #0096ff; }
+.arch-node.routing .arch-step-number {
+  background: #0096ff;
+  color: #fff;
+}
+.arch-node.routing .arch-node-title {
+  color: #0096ff;
+}
+.arch-node.routing .arch-tag {
+  background: rgba(0, 150, 255, 0.2);
+  color: #0096ff;
+}
+.arch-node.routing::after {
+  color: #0096ff;
+  background: rgba(0, 150, 255, 0.15);
+}
+.arch-node.routing::before {
+  background: #0096ff;
+}
 
 /* Intelligence - Green holographic */
 .arch-node.intelligence {
   background:
     linear-gradient(145deg, rgba(20, 40, 35, 0.92), rgba(12, 30, 25, 0.95)),
-    radial-gradient(circle at 30% 30%, rgba(0, 255, 150, 0.18), transparent 60%),
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(0, 255, 150, 0.18),
+      transparent 60%
+    ),
     radial-gradient(circle at 70% 70%, rgba(0, 200, 100, 0.1), transparent 50%),
-    linear-gradient(45deg, rgba(0, 255, 150, 0.1), rgba(0, 200, 100, 0.06), rgba(0, 255, 150, 0.1));
+    linear-gradient(
+      45deg,
+      rgba(0, 255, 150, 0.1),
+      rgba(0, 200, 100, 0.06),
+      rgba(0, 255, 150, 0.1)
+    );
   border-color: rgba(0, 255, 150, 0.45);
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.4),
@@ -337,19 +416,41 @@
     inset 0 1px 3px rgba(0, 255, 150, 0.15),
     inset 0 -1px 3px rgba(0, 0, 0, 0.4);
 }
-.arch-node.intelligence .arch-step-number { background: #00ff96; color: #0a0a0f; }
-.arch-node.intelligence .arch-node-title { color: #00ff96; }
-.arch-node.intelligence .arch-tag { background: rgba(0,255,150,0.2); color: #00ff96; }
-.arch-node.intelligence::after { color: #00ff96; background: rgba(0,255,150,0.15); }
-.arch-node.intelligence::before { background: #00ff96; }
+.arch-node.intelligence .arch-step-number {
+  background: #00ff96;
+  color: #0a0a0f;
+}
+.arch-node.intelligence .arch-node-title {
+  color: #00ff96;
+}
+.arch-node.intelligence .arch-tag {
+  background: rgba(0, 255, 150, 0.2);
+  color: #00ff96;
+}
+.arch-node.intelligence::after {
+  color: #00ff96;
+  background: rgba(0, 255, 150, 0.15);
+}
+.arch-node.intelligence::before {
+  background: #00ff96;
+}
 
 /* Archetype - Purple holographic */
 .arch-node.archetype {
   background:
     linear-gradient(145deg, rgba(40, 25, 50, 0.92), rgba(28, 15, 40, 0.95)),
-    radial-gradient(circle at 30% 30%, rgba(180, 0, 255, 0.18), transparent 60%),
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(180, 0, 255, 0.18),
+      transparent 60%
+    ),
     radial-gradient(circle at 70% 70%, rgba(130, 0, 200, 0.1), transparent 50%),
-    linear-gradient(45deg, rgba(180, 0, 255, 0.1), rgba(130, 0, 200, 0.06), rgba(180, 0, 255, 0.1));
+    linear-gradient(
+      45deg,
+      rgba(180, 0, 255, 0.1),
+      rgba(130, 0, 200, 0.06),
+      rgba(180, 0, 255, 0.1)
+    );
   border-color: rgba(180, 0, 255, 0.45);
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.4),
@@ -365,19 +466,41 @@
     inset 0 1px 3px rgba(180, 0, 255, 0.15),
     inset 0 -1px 3px rgba(0, 0, 0, 0.4);
 }
-.arch-node.archetype .arch-step-number { background: #b400ff; color: #fff; }
-.arch-node.archetype .arch-node-title { color: #b400ff; }
-.arch-node.archetype .arch-tag { background: rgba(180,0,255,0.2); color: #d580ff; }
-.arch-node.archetype::after { color: #b400ff; background: rgba(180,0,255,0.15); }
-.arch-node.archetype::before { background: #b400ff; }
+.arch-node.archetype .arch-step-number {
+  background: #b400ff;
+  color: #fff;
+}
+.arch-node.archetype .arch-node-title {
+  color: #b400ff;
+}
+.arch-node.archetype .arch-tag {
+  background: rgba(180, 0, 255, 0.2);
+  color: #d580ff;
+}
+.arch-node.archetype::after {
+  color: #b400ff;
+  background: rgba(180, 0, 255, 0.15);
+}
+.arch-node.archetype::before {
+  background: #b400ff;
+}
 
 /* Synthesis - Orange holographic */
 .arch-node.synthesis {
   background:
     linear-gradient(145deg, rgba(50, 35, 25, 0.92), rgba(38, 25, 15, 0.95)),
-    radial-gradient(circle at 30% 30%, rgba(255, 100, 0, 0.18), transparent 60%),
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(255, 100, 0, 0.18),
+      transparent 60%
+    ),
     radial-gradient(circle at 70% 70%, rgba(255, 50, 0, 0.1), transparent 50%),
-    linear-gradient(45deg, rgba(255, 100, 0, 0.1), rgba(255, 50, 0, 0.06), rgba(255, 100, 0, 0.1));
+    linear-gradient(
+      45deg,
+      rgba(255, 100, 0, 0.1),
+      rgba(255, 50, 0, 0.06),
+      rgba(255, 100, 0, 0.1)
+    );
   border-color: rgba(255, 100, 0, 0.45);
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.4),
@@ -393,19 +516,45 @@
     inset 0 1px 3px rgba(255, 100, 0, 0.15),
     inset 0 -1px 3px rgba(0, 0, 0, 0.4);
 }
-.arch-node.synthesis .arch-step-number { background: #ff6400; color: #fff; }
-.arch-node.synthesis .arch-node-title { color: #ff6400; }
-.arch-node.synthesis .arch-tag { background: rgba(255,100,0,0.2); color: #ff6400; }
-.arch-node.synthesis::after { color: #ff6400; background: rgba(255,100,0,0.15); }
-.arch-node.synthesis::before { background: #ff6400; }
+.arch-node.synthesis .arch-step-number {
+  background: #ff6400;
+  color: #fff;
+}
+.arch-node.synthesis .arch-node-title {
+  color: #ff6400;
+}
+.arch-node.synthesis .arch-tag {
+  background: rgba(255, 100, 0, 0.2);
+  color: #ff6400;
+}
+.arch-node.synthesis::after {
+  color: #ff6400;
+  background: rgba(255, 100, 0, 0.15);
+}
+.arch-node.synthesis::before {
+  background: #ff6400;
+}
 
 /* LLM - White holographic with enhanced glow */
 .arch-node.llm {
   background:
     linear-gradient(145deg, rgba(55, 55, 65, 0.92), rgba(35, 35, 45, 0.95)),
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2), transparent 60%),
-    radial-gradient(circle at 70% 70%, rgba(200, 200, 220, 0.12), transparent 50%),
-    linear-gradient(45deg, rgba(255, 255, 255, 0.12), rgba(200, 200, 255, 0.08), rgba(255, 255, 255, 0.12));
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(255, 255, 255, 0.2),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 70% 70%,
+      rgba(200, 200, 220, 0.12),
+      transparent 50%
+    ),
+    linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.12),
+      rgba(200, 200, 255, 0.08),
+      rgba(255, 255, 255, 0.12)
+    );
   border-color: rgba(255, 255, 255, 0.55);
   box-shadow:
     0 6px 20px rgba(0, 0, 0, 0.5),
@@ -421,18 +570,38 @@
     inset 0 2px 4px rgba(255, 255, 255, 0.2),
     inset 0 -2px 4px rgba(0, 0, 0, 0.5);
 }
-.arch-node.llm .arch-step-number { background: #fff; color: #0a0a0f; }
-.arch-node.llm .arch-node-title { color: #fff; font-size: 1.3rem; }
-.arch-node.llm::after { color: #fff; background: rgba(255,255,255,0.15); }
-.arch-node.llm::before { background: #fff; }
+.arch-node.llm .arch-step-number {
+  background: #fff;
+  color: #0a0a0f;
+}
+.arch-node.llm .arch-node-title {
+  color: #fff;
+  font-size: 1.3rem;
+}
+.arch-node.llm::after {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+}
+.arch-node.llm::before {
+  background: #fff;
+}
 
 /* Output - Red/Pink holographic */
 .arch-node.output {
   background:
     linear-gradient(145deg, rgba(50, 25, 35, 0.92), rgba(38, 15, 25, 0.95)),
-    radial-gradient(circle at 30% 30%, rgba(255, 50, 100, 0.18), transparent 60%),
+    radial-gradient(
+      circle at 30% 30%,
+      rgba(255, 50, 100, 0.18),
+      transparent 60%
+    ),
     radial-gradient(circle at 70% 70%, rgba(200, 0, 80, 0.1), transparent 50%),
-    linear-gradient(45deg, rgba(255, 50, 100, 0.1), rgba(200, 0, 80, 0.06), rgba(255, 50, 100, 0.1));
+    linear-gradient(
+      45deg,
+      rgba(255, 50, 100, 0.1),
+      rgba(200, 0, 80, 0.06),
+      rgba(255, 50, 100, 0.1)
+    );
   border-color: rgba(255, 50, 100, 0.45);
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.4),
@@ -448,10 +617,20 @@
     inset 0 1px 3px rgba(255, 50, 100, 0.15),
     inset 0 -1px 3px rgba(0, 0, 0, 0.4);
 }
-.arch-node.output .arch-step-number { background: #ff3264; color: #fff; }
-.arch-node.output .arch-node-title { color: #ff3264; }
-.arch-node.output::after { color: #ff3264; background: rgba(255,50,100,0.15); }
-.arch-node.output::before { background: #ff3264; }
+.arch-node.output .arch-step-number {
+  background: #ff3264;
+  color: #fff;
+}
+.arch-node.output .arch-node-title {
+  color: #ff3264;
+}
+.arch-node.output::after {
+  color: #ff3264;
+  background: rgba(255, 50, 100, 0.15);
+}
+.arch-node.output::before {
+  background: #ff3264;
+}
 
 /* ============================================
    SIDE PANELS
@@ -479,7 +658,7 @@
 
 /* Subtle inner glow */
 .arch-side-panel::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 0;
@@ -500,7 +679,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   transition: text-shadow 0.3s ease;
@@ -540,13 +719,15 @@
   transform: translateX(4px);
 }
 
-
-
 /* Memory Panel - Amber theme */
 .arch-memory-panel {
-  background: linear-gradient(135deg, rgba(3, 3, 8, 0.95), rgba(255, 150, 0, 0.05));
+  background: linear-gradient(
+    135deg,
+    rgba(3, 3, 8, 0.95),
+    rgba(255, 150, 0, 0.05)
+  );
   border-color: rgba(255, 150, 0, 0.3);
-  box-shadow: 
+  box-shadow:
     inset 0 0 30px rgba(255, 150, 0, 0.05),
     0 0 15px rgba(0, 0, 0, 0.3);
 }
@@ -557,7 +738,7 @@
 
 .arch-memory-panel:hover {
   border-color: rgba(255, 150, 0, 0.5);
-  box-shadow: 
+  box-shadow:
     inset 0 0 40px rgba(255, 150, 0, 0.1),
     0 4px 25px rgba(255, 150, 0, 0.15);
 }
@@ -567,8 +748,8 @@
   box-shadow: 0 0 8px rgba(255, 150, 0, 0.5);
 }
 
-.arch-memory-panel h3 { 
-  color: #ff9600; 
+.arch-memory-panel h3 {
+  color: #ff9600;
 }
 
 .arch-memory-panel:hover h3 {
@@ -577,7 +758,7 @@
 
 .arch-memory-panel li {
   color: rgba(255, 220, 180, 0.9);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.75rem;
 }
 
@@ -587,9 +768,13 @@
 
 /* Archetype Panel - Purple/Violet theme */
 .arch-archetype-panel {
-  background: linear-gradient(135deg, rgba(3, 3, 8, 0.95), rgba(180, 0, 255, 0.05));
+  background: linear-gradient(
+    135deg,
+    rgba(3, 3, 8, 0.95),
+    rgba(180, 0, 255, 0.05)
+  );
   border-color: rgba(180, 0, 255, 0.3);
-  box-shadow: 
+  box-shadow:
     inset 0 0 30px rgba(180, 0, 255, 0.05),
     0 0 15px rgba(0, 0, 0, 0.3);
 }
@@ -600,7 +785,7 @@
 
 .arch-archetype-panel:hover {
   border-color: rgba(180, 0, 255, 0.5);
-  box-shadow: 
+  box-shadow:
     inset 0 0 40px rgba(180, 0, 255, 0.1),
     0 4px 25px rgba(180, 0, 255, 0.15);
 }
@@ -610,15 +795,15 @@
   box-shadow: 0 0 8px rgba(180, 0, 255, 0.5);
 }
 
-.arch-archetype-panel h3 { 
-  color: #b400ff; 
+.arch-archetype-panel h3 {
+  color: #b400ff;
 }
 
 .arch-archetype-panel:hover h3 {
   text-shadow: 0 0 8px rgba(180, 0, 255, 0.4);
 }
 
-.arch-archetype-panel li { 
+.arch-archetype-panel li {
   display: inline-flex;
   align-items: center;
   margin-right: 8px;
@@ -626,7 +811,7 @@
   padding: 4px 10px;
   background: rgba(180, 0, 255, 0.15);
   border-radius: 4px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.7rem;
   color: rgba(220, 180, 255, 0.9);
   border: 1px solid rgba(180, 0, 255, 0.2);
@@ -644,12 +829,189 @@
   color: #b400ff;
 }
 
+/* Full numbered + categorized archetype list (replaces the purple chips) */
+.arch-archetype-note {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.55);
+  margin: 6px 0 14px;
+  line-height: 1.5;
+}
+.arch-archetype-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* override the old chip styling for these list items */
+.arch-archetype-panel .arch-archetype-list li {
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.arch-archetype-panel .arch-archetype-list li:hover {
+  background: none;
+  border: none;
+  transform: none;
+  box-shadow: none;
+}
+.arch-archetype-cat {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #b57bff; /* subtle purple hint = the archetype layer color */
+  margin: 14px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(180, 123, 255, 0.25);
+}
+/* clickable archetype row */
+.arch-archetype-panel .arch-archetype-list button.arch-archetype-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 4px 6px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.arch-archetype-panel .arch-archetype-list button.arch-archetype-item:hover {
+  background: rgba(180, 123, 255, 0.12);
+  transform: none;
+  box-shadow: none;
+}
+.arch-archetype-num {
+  color: rgba(255, 255, 255, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+.arch-archetype-thinker {
+  margin-left: auto;
+  color: #f5b642; /* gold — the thinker */
+  font-size: 0.68rem;
+  opacity: 0.85;
+}
+
+/* clicked-archetype detail modal */
+.arch-detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.arch-detail-modal {
+  position: relative;
+  max-width: 460px;
+  width: 100%;
+  background: var(--holographic-gradient), rgba(10, 10, 18, 0.98);
+  border: 1px solid rgba(180, 123, 255, 0.3);
+  border-radius: 14px;
+  padding: 26px 28px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+/* clean minimal corner × — override the global button skin (!important) */
+.arch-detail-modal .arch-detail-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  border-radius: 4px !important;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.arch-detail-modal .arch-detail-close::before {
+  display: none !important; /* kill the global sweep pseudo-element */
+}
+.arch-detail-modal .arch-detail-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+/* keep the title clear of the corner button */
+.arch-detail-cat,
+.arch-detail-title {
+  padding-right: 28px;
+}
+.arch-detail-cat {
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  font-weight: 700;
+  color: #b57bff;
+}
+.arch-detail-title {
+  color: #fff;
+  font-size: 1.25rem;
+  margin: 4px 0 2px;
+}
+.arch-detail-thinker {
+  color: #f5b642; /* gold */
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+.arch-detail-essence {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.arch-detail-row {
+  margin-bottom: 12px;
+}
+.arch-detail-label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+}
+.arch-detail-label.shadow {
+  color: #ff5a6a; /* red — the opposing shadow */
+}
+.arch-detail-label.complement {
+  color: #4aa3ff; /* blue — the natural ally */
+}
+.arch-detail-vals {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: "JetBrains Mono", monospace;
+}
+
 /* Process Panel - Cyan/Teal theme for clarity */
 .arch-process-panel {
   grid-column: 1 / -1; /* Full width */
-  background: linear-gradient(135deg, rgba(3, 3, 8, 0.95), rgba(0, 200, 200, 0.05));
+  background: linear-gradient(
+    135deg,
+    rgba(3, 3, 8, 0.95),
+    rgba(0, 200, 200, 0.05)
+  );
   border-color: rgba(0, 200, 200, 0.3);
-  box-shadow: 
+  box-shadow:
     inset 0 0 30px rgba(0, 200, 200, 0.05),
     0 0 15px rgba(0, 0, 0, 0.3);
 }
@@ -660,7 +1022,7 @@
 
 .arch-process-panel:hover {
   border-color: rgba(0, 200, 200, 0.5);
-  box-shadow: 
+  box-shadow:
     inset 0 0 40px rgba(0, 200, 200, 0.1),
     0 4px 25px rgba(0, 200, 200, 0.15);
 }
@@ -670,8 +1032,8 @@
   box-shadow: 0 0 8px rgba(0, 200, 200, 0.5);
 }
 
-.arch-process-panel h3 { 
-  color: #00c8c8; 
+.arch-process-panel h3 {
+  color: #00c8c8;
 }
 
 .arch-process-panel:hover h3 {
@@ -680,8 +1042,10 @@
 
 .process-distinction {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  /* 5 memory cards in a half-width panel — stack them vertically so none
+     overflow past the panel and get clipped. */
+  grid-template-columns: 1fr;
+  gap: 14px;
   margin-top: 15px;
 }
 
@@ -693,9 +1057,15 @@
   transition: all 0.3s ease;
 }
 
-.process-item:nth-child(1) { border-left: 3px solid #00ff96; }
-.process-item:nth-child(2) { border-left: 3px solid #ff6400; }
-.process-item:nth-child(3) { border-left: 3px solid #fff; }
+.process-item:nth-child(1) {
+  border-left: 3px solid #00ff96;
+}
+.process-item:nth-child(2) {
+  border-left: 3px solid #ff6400;
+}
+.process-item:nth-child(3) {
+  border-left: 3px solid #fff;
+}
 
 .process-item:hover {
   background: rgba(0, 200, 200, 0.08);
@@ -704,7 +1074,7 @@
 
 .process-label {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.85rem;
   font-weight: 700;
   color: #00c8c8;
@@ -713,13 +1083,19 @@
   letter-spacing: 0.5px;
 }
 
-.process-item:nth-child(1) .process-label { color: #00ff96; }
-.process-item:nth-child(2) .process-label { color: #ff6400; }
-.process-item:nth-child(3) .process-label { color: #fff; }
+.process-item:nth-child(1) .process-label {
+  color: #00ff96;
+}
+.process-item:nth-child(2) .process-label {
+  color: #ff6400;
+}
+.process-item:nth-child(3) .process-label {
+  color: #fff;
+}
 
 .process-file {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.7rem;
   color: rgba(255, 255, 255, 0.5);
   margin-bottom: 10px;
@@ -743,8 +1119,12 @@
   max-width: 700px;
   margin: 30px auto;
   padding: 20px;
-  background: linear-gradient(135deg, rgba(255,200,0,0.1), rgba(255,100,0,0.05));
-  border: 2px dashed rgba(255,200,0,0.5);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 200, 0, 0.1),
+    rgba(255, 100, 0, 0.05)
+  );
+  border: 2px dashed rgba(255, 200, 0, 0.5);
   border-radius: 12px;
   text-align: center;
 }
@@ -800,72 +1180,72 @@
     padding: 20px 15px;
     width: 100%;
   }
-  
+
   .architecture-inner {
     max-width: 100%;
   }
-  
-  .architecture-title { 
-    font-size: 1.6rem; 
+
+  .architecture-title {
+    font-size: 1.6rem;
   }
-  
+
   .architecture-subtitle {
     font-size: 0.85rem;
     margin-bottom: 20px;
   }
-  
+
   .arch-executive-summary {
     padding: 20px;
     margin-bottom: 30px;
   }
-  
+
   .arch-executive-summary h2 {
     font-size: 1.1rem;
   }
-  
+
   .summary-pitch {
     font-size: 1rem;
   }
-  
+
   .summary-highlights {
     grid-template-columns: 1fr;
     gap: 15px;
   }
-  
-  .arch-node { 
-    padding: 15px; 
+
+  .arch-node {
+    padding: 15px;
     max-width: 100%;
   }
-  
+
   .arch-node-title {
     font-size: 1rem;
   }
-  
+
   .arch-node-desc {
     font-size: 0.85rem;
   }
-  
+
   /* Hide floating legend badges on tablet/mobile */
   .arch-node::after,
   .arch-node::before {
     display: none;
   }
-  
+
   .arch-side-panels {
     grid-template-columns: 1fr;
     gap: 15px;
     margin-top: 30px;
   }
-  
+
   .process-distinction {
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  
+
   .arch-legend {
     gap: 15px;
   }
-  
+
   .arch-legend-item {
     font-size: 0.7rem;
   }
@@ -880,170 +1260,170 @@
     padding: 15px 12px;
     padding-bottom: 80px; /* Space for bottom nav */
   }
-  
-  .architecture-title { 
+
+  .architecture-title {
     font-size: 1.3rem;
     margin-bottom: 5px;
   }
-  
+
   .architecture-subtitle {
     font-size: 0.75rem;
     margin-bottom: 20px;
     line-height: 1.4;
   }
-  
+
   .arch-executive-summary {
     padding: 15px;
     margin-bottom: 25px;
   }
-  
+
   .arch-executive-summary h2 {
     font-size: 1rem;
     margin-bottom: 12px;
   }
-  
+
   .summary-pitch {
     font-size: 0.9rem;
     line-height: 1.6;
     margin-bottom: 20px;
     padding-bottom: 15px;
   }
-  
+
   .highlight-item {
     padding: 12px;
   }
-  
+
   .highlight-label {
     font-size: 0.75rem;
   }
-  
+
   .highlight-item p {
     font-size: 0.8rem;
   }
-  
+
   .summary-tagline {
     font-size: 0.85rem;
   }
-  
-  .arch-node { 
+
+  .arch-node {
     padding: 12px 14px;
     border-radius: 10px;
   }
-  
+
   .arch-node-title {
     font-size: 0.9rem;
     gap: 8px;
   }
-  
+
   .arch-step-number {
     width: 24px;
     height: 24px;
     font-size: 0.75rem;
   }
-  
+
   .arch-node-file {
     font-size: 0.65rem;
   }
-  
+
   .arch-node-desc {
     font-size: 0.8rem;
     line-height: 1.4;
   }
-  
+
   .arch-node-tags {
     gap: 4px;
     margin-top: 8px;
   }
-  
+
   .arch-tag {
     font-size: 0.6rem;
     padding: 2px 6px;
   }
-  
+
   .arch-connector {
     height: 20px;
   }
-  
+
   /* Collision callout */
   .arch-collision-callout {
     padding: 15px;
     margin: 20px auto;
   }
-  
+
   .arch-collision-callout h4 {
     font-size: 0.9rem;
   }
-  
+
   .arch-collision-callout p {
     font-size: 0.8rem;
   }
-  
+
   /* Side panels - stack and compact */
   .arch-side-panels {
     margin-top: 25px;
     gap: 12px;
   }
-  
+
   .arch-side-panel {
     padding: 15px;
   }
-  
+
   .arch-side-panel h3 {
     font-size: 0.85rem;
     margin-bottom: 10px;
   }
-  
+
   .arch-side-panel ul {
     font-size: 0.75rem;
     line-height: 1.6;
   }
-  
+
   .arch-memory-panel li {
     font-size: 0.7rem;
   }
-  
+
   .arch-archetype-panel li {
     font-size: 0.6rem;
     padding: 3px 8px;
     margin-right: 5px;
     margin-bottom: 4px;
   }
-  
+
   /* Process panel mobile */
   .process-distinction {
     gap: 10px;
   }
-  
+
   .process-item {
     padding: 12px;
   }
-  
+
   .process-label {
     font-size: 0.75rem;
   }
-  
+
   .process-file {
     font-size: 0.65rem;
   }
-  
+
   .process-item p {
     font-size: 0.75rem;
   }
-  
+
   /* Legend */
   .arch-legend {
     gap: 10px;
     margin-top: 25px;
     padding: 15px;
-    background: rgba(0,0,0,0.3);
+    background: rgba(0, 0, 0, 0.3);
     border-radius: 10px;
   }
-  
+
   .arch-legend-item {
     font-size: 0.65rem;
     gap: 5px;
   }
-  
+
   .arch-legend-dot {
     width: 10px;
     height: 10px;
@@ -1057,33 +1437,33 @@
   .architecture-container {
     padding: 12px 10px;
   }
-  
-  .architecture-title { 
+
+  .architecture-title {
     font-size: 1.1rem;
   }
-  
+
   .architecture-subtitle {
     font-size: 0.7rem;
   }
-  
-  .arch-node { 
+
+  .arch-node {
     padding: 10px 12px;
   }
-  
+
   .arch-node-title {
     font-size: 0.85rem;
   }
-  
+
   .arch-node-desc {
     font-size: 0.75rem;
   }
-  
+
   .arch-step-number {
     width: 22px;
     height: 22px;
     font-size: 0.7rem;
   }
-  
+
   .arch-legend {
     flex-direction: column;
     align-items: flex-start;
@@ -1101,24 +1481,24 @@
     /* Remove hover effects that don't work well on touch */
     transition: none;
   }
-  
+
   .arch-node:hover {
     transform: none;
   }
-  
+
   .arch-node:active {
     transform: scale(0.98);
     opacity: 0.9;
   }
-  
+
   .arch-side-panel:hover {
     transform: none;
   }
-  
+
   .arch-side-panel li:hover {
     transform: none;
   }
-  
+
   .arch-archetype-panel li:hover {
     transform: none;
   }

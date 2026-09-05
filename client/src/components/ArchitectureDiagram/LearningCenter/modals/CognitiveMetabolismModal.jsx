@@ -57,7 +57,7 @@ export default function CognitiveMetabolismModal() {
           <strong>Leonardo (inventor archetype) — cognitiveMoves:</strong>
         </ModalDesc>
         <ModalCodeBlock>{`saperVedere: "Observe first, theorize second.
-  What do you actually see, not what do you expect?"
+  What do you see, not what do you expect?"
 
 sfumato: "Blur the edges. Hard edges create false
   certainty. What's in the gradient between meanings?"

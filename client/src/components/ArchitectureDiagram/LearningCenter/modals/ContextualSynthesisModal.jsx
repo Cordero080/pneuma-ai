@@ -98,7 +98,7 @@ something IN neither archetype alone but arising from their friction.`}</ModalCo
         </ModalDesc>
         <ModalDesc style={{ marginTop: "12px" }}>
           The curated pairs in the topic map represent deliberate curation:
-          which pairing of thinkers actually illuminates this domain? That's a
+          which pairing of thinkers illuminates this domain? That's a
           design decision, not an automatic output.
         </ModalDesc>
       </ModalSection>

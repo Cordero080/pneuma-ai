@@ -55,7 +55,7 @@ export default function InnerMonologueModal() {
             },
             {
               title: "Hypothesis",
-              desc: "What Pneuma thinks you're actually asking — often beneath the surface question. This shapes how the response is framed, not just what it says.",
+              desc: "What Pneuma thinks you're asking — often beneath the surface question. This shapes how the response is framed, not just what it says.",
             },
             {
               title: "Self-Interruption",

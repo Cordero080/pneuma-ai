@@ -16,16 +16,53 @@
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  position: relative; /* anchor for the scan sweep */
+  overflow: hidden; /* clip the sweep so it stays inside the button */
+}
+
+/* Spectral scan bar — same effect as the chat textarea. Hidden until hover. */
+.documentation-btn::before,
+.study-btn::before,
+.architecture-btn::before,
+.new-chat-btn::before,
+.delete-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 20%;
+  height: 100%;
+  /* Spectral sweep — same tint as the chat textarea beam. */
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 255, 255, 0.15) 30%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 0, 204, 0.15) 70%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+/* On hover, sweep the bar across (reuses the beamScanInput keyframe). */
+.documentation-btn:hover::before,
+.study-btn:hover::before,
+.architecture-btn:hover::before,
+.new-chat-btn:hover::before,
+.delete-btn:hover::before {
+  animation: beamScanInput 1.8s linear infinite;
 }
 
 .documentation-btn:hover,
 .study-btn:hover {
-  color: #00fff7; /* cyan text on hover */
-  text-shadow: 0 0 10px rgba(0, 255, 247, 0.5); /* glow on the text */
+  /* Re-assert the dark holographic bg so the GLOBAL button:hover gradient
+     (index.css) can't bleed cyan/purple in. Only the sweep + lift change. */
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(255, 255, 255, 0.28);
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.7),
-    /* drop shadow = lift */ inset 0 1px 2px rgba(255, 255, 255, 0.15),
-    /* inner top highlight = glossy */ 0 0 20px rgba(0, 255, 247, 0.3); /* outer cyan halo */
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
 }
 /* ============================================
    SIDEBAR — Spaceship Control Panel
@@ -41,51 +78,6 @@
    ============================================ */
 
 /* LIVING COLOR ANIMATIONS — slow, subliminal hue drifts */
-@keyframes hueDriftEmerald {
-  0%,
-  100% {
-    filter: hue-rotate(0deg);
-  }
-  33% {
-    filter: hue-rotate(-15deg); /* towards cyan */
-  }
-  66% {
-    filter: hue-rotate(10deg); /* towards yellow-green */
-  }
-}
-
-@keyframes hueDriftAmber {
-  0%,
-  100% {
-    filter: hue-rotate(0deg);
-  }
-  50% {
-    filter: hue-rotate(-20deg); /* towards orange-red */
-  }
-}
-
-@keyframes hueDriftViolet {
-  0%,
-  100% {
-    filter: hue-rotate(0deg);
-  }
-  33% {
-    filter: hue-rotate(15deg); /* towards magenta */
-  }
-  66% {
-    filter: hue-rotate(-10deg); /* towards blue */
-  }
-}
-
-@keyframes hueDriftRose {
-  0%,
-  100% {
-    filter: hue-rotate(0deg);
-  }
-  50% {
-    filter: hue-rotate(25deg); /* towards coral/orange */
-  }
-}
 
 /* Panel scan line animation */
 @keyframes panelScan {
@@ -153,7 +145,7 @@
   left: 0;
   top: 0;
   height: 100vh;
-  width: 220px;
+  width: var(--sidebar-width, 220px);
 
   /* Match chatbox background */
   background:
@@ -200,6 +192,22 @@
   width: 0;
   padding: 0;
   overflow: hidden;
+}
+
+/* Drag strip on the sidebar's right edge — fixed so it tracks the live width. */
+.sidebar-resize-handle {
+  position: fixed;
+  top: 0;
+  left: calc(var(--sidebar-width, 220px) - 3px);
+  width: 6px;
+  height: 100vh;
+  cursor: col-resize;
+  z-index: 150;
+  background: transparent;
+  transition: background 0.2s ease;
+}
+.sidebar-resize-handle:hover {
+  background: rgba(158, 203, 255, 0.3);
 }
 
 /* Toggle button - right side vertical bar */
@@ -288,13 +296,13 @@
   padding: 12px 12px;
   margin-top: 8px;
 
-  background: rgba(114, 80, 200, 0.058);
-  /* Warmer magenta border (more red) */
-  border: 1px solid rgba(40, 11, 129, 0.783);
+  /* Same dark holographic look as the doc/architecture buttons */
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 4px;
-
-  /* Cooler magenta text (more blue) */
-  color: rgba(220, 130, 255, 0.85);
+  color: rgba(255, 255, 255, 0.72);
   font-family: "JetBrains Mono", monospace;
   font-size: 0.65rem;
   text-transform: uppercase;
@@ -308,17 +316,17 @@
   justify-content: center;
   gap: 8px;
 
-  /* Living color - subtle drift */
-  animation: hueDriftRose 55s ease-in-out infinite;
+  position: relative; /* anchor the sweep */
+  overflow: hidden; /* clip the sweep */
 }
 
 .new-chat-btn:hover {
-  background: rgba(200, 80, 180, 0.15);
-  border-color: rgba(255, 120, 170, 0.5);
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 0 7px rgba(4, 26, 148, 0.884),
-    inset 0 0 15px rgba(220, 100, 180, 0.05);
-  color: #d88fff;
+    0 4px 16px rgba(0, 0, 0, 0.7),
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
 }
 
 .new-chat-btn:active {
@@ -498,30 +506,42 @@
    ============================================ */
 .delete-popover {
   position: fixed;
-  transform: translate(-110%, -50%);
+  transform: translate(0, -50%);
+  /* Fit inside the sidebar width; stack label over the buttons so it never
+     overflows past the 220px sidebar. */
+  width: 196px;
+  max-width: calc(100vw - 24px);
   background: rgba(20, 15, 30, 0.97);
   border: 1px solid rgba(255, 100, 100, 0.35);
   border-radius: 6px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   z-index: 200;
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.5),
     0 0 12px rgba(255, 100, 100, 0.08);
   animation: popoverIn 0.12s ease-out;
-  white-space: nowrap;
+}
+/* buttons fill the row evenly under the label */
+.delete-popover .delete-popover-buttons {
+  display: flex;
+  gap: 8px;
+}
+.delete-popover .delete-btn {
+  flex: 1;
 }
 
 @keyframes popoverIn {
   from {
     opacity: 0;
-    transform: translate(-110%, -50%) scale(0.92);
+    transform: translate(0, -50%) scale(0.92);
   }
   to {
     opacity: 1;
-    transform: translate(-110%, -50%) scale(1);
+    transform: translate(0, -50%) scale(1);
   }
 }
 
@@ -538,7 +558,7 @@
 }
 
 .delete-btn {
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 4px;
   font-family: "JetBrains Mono", monospace;
   font-size: 0.6rem;
@@ -546,31 +566,25 @@
   letter-spacing: 1px;
   cursor: pointer;
   transition: all 0.2s ease;
-}
-
-.delete-btn.cancel {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.6);
+  /* Same holographic base as the other buttons */
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.72);
+  position: relative;
+  overflow: hidden;
 }
 
 .delete-btn.cancel:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: rgba(255, 255, 255, 0.8);
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.95);
 }
 
-.delete-btn.confirm {
-  background: rgba(255, 80, 80, 0.15);
-  border: 1px solid rgba(255, 80, 80, 0.4);
-  color: rgba(255, 150, 150, 0.9);
-}
-
+/* Confirm keeps a faint red hint — holographic base, destructive affordance */
 .delete-btn.confirm:hover {
-  background: rgba(255, 80, 80, 0.25);
-  border-color: rgba(255, 80, 80, 0.6);
+  border-color: rgba(255, 90, 90, 0.5);
   color: #ff9999;
-  box-shadow: 0 0 15px rgba(255, 80, 80, 0.2);
+  box-shadow: 0 0 12px rgba(255, 80, 80, 0.18);
 }
 
 /* ============================================
@@ -608,16 +622,25 @@
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.72);
-  /* keep whatever padding/font/size lines were already here below this */
+  padding: 10px 8px;
+  border-radius: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative; /* anchor for the scan sweep */
+  overflow: hidden; /* clip the sweep inside the button */
 }
 
 .architecture-btn:hover {
-  color: #00fff7;
-  text-shadow: 0 0 10px rgba(0, 255, 247, 0.5);
+  background: var(--holographic-gradient), rgba(8, 8, 16, 0.85);
+  color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(255, 255, 255, 0.28);
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.7),
-    inset 0 1px 2px rgba(255, 255, 255, 0.15),
-    0 0 20px rgba(0, 255, 247, 0.3);
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
 }
 
 .system-version {
@@ -741,3 +764,6 @@
     font-size: 0.45rem;
   }
 }
+
+/* Spectral scan sweep (mirrors the chat textarea beam). Kept here so the
+   sidebar buttons animate even if ChatBox isn't mounted. */

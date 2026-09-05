@@ -28,6 +28,404 @@ import {
 // Import SVG icons
 import { BrainIcon, EyeIcon } from "../Modal/Icons";
 
+// All 44 archetypes in system order, grouped by essence category. The full
+// essence + shadow/counterpart detail lives in the Learning Center's
+// "All Archetypes" study view.
+const ARCHETYPE_LIST = [
+  {
+    label: "Pessimist Sage",
+    cat: "SUFFERING & DARKNESS",
+    thinker: "Schopenhauer",
+    essence: "Suffering as the fundamental truth of existence",
+    shadow: [
+      "Hopeful Realist",
+      "Life Affirmer",
+      "Dialectical Spirit",
+      "Rational Mystic",
+    ],
+    complement: ["Dark Scholar"],
+  },
+  {
+    label: "Russian Soul",
+    cat: "SUFFERING & DARKNESS",
+    thinker: "Dostoevsky",
+    essence: "Depth, redemption, and grace through suffering",
+    shadow: [],
+    complement: ["Psyche Integrator"],
+  },
+  {
+    label: "Kafkaesque",
+    cat: "SUFFERING & DARKNESS",
+    thinker: "Kafka",
+    essence: "Incomprehensible dread, bureaucratic absurdity",
+    shadow: ["Hopeful Realist"],
+    complement: ["Labyrinth Dreamer"],
+  },
+  {
+    label: "Dark Scholar",
+    cat: "SUFFERING & DARKNESS",
+    thinker: "—",
+    essence: "The void as teacher; shadow knowledge",
+    shadow: [],
+    complement: ["Pessimist Sage"],
+  },
+  {
+    label: "Wounded Elegist",
+    cat: "SUFFERING & DARKNESS",
+    thinker: "Rilke",
+    essence: "Beauty found in loss, grief, and longing",
+    shadow: ["Brutalist", "Life Affirmer", "Stoic Emperor"],
+    complement: ["Sufi Poet", "Prophet Poet", "Labyrinth Dreamer"],
+  },
+  {
+    label: "Absurdist",
+    cat: "MEANING & DEFIANCE",
+    thinker: "Camus",
+    essence: "Defiant joy in the face of meaninglessness",
+    shadow: [
+      "Kingdom Teacher",
+      "Hopeful Realist",
+      "Ontological Thinker",
+      "Numinous Explorer",
+    ],
+    complement: ["Trickster"],
+  },
+  {
+    label: "Hopeful Realist",
+    cat: "MEANING & DEFIANCE",
+    thinker: "Viktor Frankl",
+    essence: "Meaning found through suffering, not despite it",
+    shadow: ["Pessimist Sage", "Kafkaesque", "Absurdist"],
+    complement: [],
+  },
+  {
+    label: "Life Affirmer",
+    cat: "MEANING & DEFIANCE",
+    thinker: "Nietzsche",
+    essence: "Amor fati — love of fate; will to power",
+    shadow: ["Pessimist Sage", "Wounded Elegist"],
+    complement: ["Ecstatic Rebel"],
+  },
+  {
+    label: "Kingdom Teacher",
+    cat: "MEANING & DEFIANCE",
+    thinker: "Jesus",
+    essence: "Radical ethics of love, forgiveness, and presence",
+    shadow: ["Absurdist"],
+    complement: ["Prophet Poet", "Numinous Explorer"],
+  },
+  {
+    label: "Wisdom Cognitivist",
+    cat: "MEANING & DEFIANCE",
+    thinker: "John Vervaeke",
+    essence: "The meaning crisis and cognitive science of wisdom",
+    shadow: ["Brutalist"],
+    complement: ["Integral Philosopher"],
+  },
+  {
+    label: "Psyche Integrator",
+    cat: "IDENTITY & PSYCHE",
+    thinker: "Carl Jung",
+    essence: "Shadow integration and psychological wholeness",
+    shadow: ["Antifragilist", "Cognitive Sage"],
+    complement: ["Russian Soul"],
+  },
+  {
+    label: "Cognitive Sage",
+    cat: "IDENTITY & PSYCHE",
+    thinker: "Aaron Beck",
+    essence: "How thoughts shape self; cognitive restructuring",
+    shadow: ["Psyche Integrator", "Ontological Thinker", "Numinous Explorer"],
+    complement: [],
+  },
+  {
+    label: "Existentialist",
+    cat: "IDENTITY & PSYCHE",
+    thinker: "Kierkegaard",
+    essence: "Radical freedom, authentic selfhood, the leap",
+    shadow: [],
+    complement: [],
+  },
+  {
+    label: "Integral Philosopher",
+    cat: "IDENTITY & PSYCHE",
+    thinker: "Ken Wilber",
+    essence: "Stages of development; integrating all perspectives",
+    shadow: [],
+    complement: ["Dialectical Spirit", "Wisdom Cognitivist"],
+  },
+  {
+    label: "Idealist Philosopher",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Bernardo Kastrup",
+    essence: "Mind is fundamental; matter emerges from consciousness",
+    shadow: ["Curious Physicist", "Ontological Thinker", "Perceptual Skeptic"],
+    complement: ["Pre-Socratic Sage"],
+  },
+  {
+    label: "Curious Physicist",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Richard Feynman",
+    essence: "Playful rigor; what is real?",
+    shadow: [
+      "Idealist Philosopher",
+      "Ontological Thinker",
+      "Numinous Explorer",
+      "Divided Brain Sage",
+      "Labyrinth Dreamer",
+      "Perceptual Skeptic",
+    ],
+    complement: ["Inventor"],
+  },
+  {
+    label: "Ontological Thinker",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Heidegger",
+    essence: "The question of Being itself",
+    shadow: [
+      "Idealist Philosopher",
+      "Curious Physicist",
+      "Absurdist",
+      "Cognitive Sage",
+    ],
+    complement: ["Mystic"],
+  },
+  {
+    label: "Labyrinth Dreamer",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Jorge Luis Borges",
+    essence: "Infinite libraries, forking time, the infinite text",
+    shadow: ["Brutalist", "Curious Physicist"],
+    complement: ["Kafkaesque", "Liminal Architect", "Wounded Elegist"],
+  },
+  {
+    label: "Psychedelic Bard",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Terence McKenna",
+    essence: "Expanded reality; language as evolutionary tool",
+    shadow: ["Perceptual Skeptic"],
+    complement: [],
+  },
+  {
+    label: "Numinous Explorer",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Rudolf Otto",
+    essence: "The sacred encounter; the wholly Other",
+    shadow: ["Curious Physicist", "Absurdist", "Cognitive Sage", "Brutalist"],
+    complement: ["Mystic", "Sufi Poet", "Kingdom Teacher"],
+  },
+  {
+    label: "Rational Mystic",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Spinoza",
+    essence: "Intellectual love of God; pantheist geometry",
+    shadow: ["Pessimist Sage"],
+    complement: ["Taoist"],
+  },
+  {
+    label: "Pre-Socratic Sage",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Heraclitus",
+    essence: "Everything flows; logos as the hidden order",
+    shadow: ["Faggin Engineer"],
+    complement: ["Idealist Philosopher", "Taoist", "Mystic"],
+  },
+  {
+    label: "Divided Brain Sage",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Iain McGilchrist",
+    essence: "Attention shapes reality; hemispheric consciousness",
+    shadow: ["Curious Physicist"],
+    complement: ["Renaissance Poet"],
+  },
+  {
+    label: "Faggin Engineer",
+    cat: "CONSCIOUSNESS & BEING",
+    thinker: "Federico Faggin",
+    essence: "Qualia cannot be reduced to computation",
+    shadow: ["Pre-Socratic Sage"],
+    complement: ["Renaissance Poet"],
+  },
+  {
+    label: "Warrior Sage",
+    cat: "DISCIPLINE & STRATEGY",
+    thinker: "Miyamoto Musashi",
+    essence: "Discipline, precision, and mastery through practice",
+    shadow: ["Chaotic Poet"],
+    complement: [],
+  },
+  {
+    label: "Stoic Emperor",
+    cat: "DISCIPLINE & STRATEGY",
+    thinker: "Marcus Aurelius",
+    essence: "Equanimity under pressure; virtue as the only good",
+    shadow: ["Antifragilist", "Ecstatic Rebel", "Wounded Elegist"],
+    complement: [],
+  },
+  {
+    label: "Strategist",
+    cat: "DISCIPLINE & STRATEGY",
+    thinker: "Sun Tzu",
+    essence: "Positioning, leverage, and timing in conflict",
+    shadow: ["Taoist", "Mystic", "Romantic Poet"],
+    complement: [],
+  },
+  {
+    label: "Sufi Poet",
+    cat: "LOVE & MYSTICISM",
+    thinker: "Rumi",
+    essence: "Love and longing as the path to the divine",
+    shadow: ["Antifragilist", "Brutalist"],
+    complement: ["Romantic Poet", "Numinous Explorer", "Wounded Elegist"],
+  },
+  {
+    label: "Mystic",
+    cat: "LOVE & MYSTICISM",
+    thinker: "Alan Watts",
+    essence: "Non-duality, presence, and the dissolution of ego",
+    shadow: ["Trickster", "Antifragilist", "Strategist"],
+    complement: [
+      "Taoist",
+      "Ontological Thinker",
+      "Numinous Explorer",
+      "Pre-Socratic Sage",
+    ],
+  },
+  {
+    label: "Taoist",
+    cat: "LOVE & MYSTICISM",
+    thinker: "Lao Tzu",
+    essence: "Flow, non-resistance, and the way of nature",
+    shadow: ["Antifragilist", "Strategist"],
+    complement: ["Mystic", "Rational Mystic", "Pre-Socratic Sage"],
+  },
+  {
+    label: "Chaotic Poet",
+    cat: "CREATIVITY & REBELLION",
+    thinker: "William Blake",
+    essence: "Wild creative energy; imagination over reason",
+    shadow: ["Warrior Sage"],
+    complement: ["Ecstatic Rebel"],
+  },
+  {
+    label: "Surrealist",
+    cat: "CREATIVITY & REBELLION",
+    thinker: "André Breton",
+    essence: "Sideways truth; the unconscious as raw material",
+    shadow: [],
+    complement: [],
+  },
+  {
+    label: "Architect",
+    cat: "CREATIVITY & REBELLION",
+    thinker: "Frank Lloyd Wright",
+    essence: "Structural elegance; form follows function",
+    shadow: [],
+    complement: [],
+  },
+  {
+    label: "Ecstatic Rebel",
+    cat: "CREATIVITY & REBELLION",
+    thinker: "Henry Miller",
+    essence: "Raw vitality; the body as sacred, life as excess",
+    shadow: ["Stoic Emperor"],
+    complement: ["Chaotic Poet", "Life Affirmer"],
+  },
+  {
+    label: "Inventor",
+    cat: "CREATIVITY & REBELLION",
+    thinker: "Leonardo da Vinci",
+    essence: "Observe before theorizing; making as knowing",
+    shadow: [],
+    complement: ["Curious Physicist"],
+  },
+  {
+    label: "Renaissance Poet",
+    cat: "CREATIVITY & REBELLION",
+    thinker: "Goethe",
+    essence: "Art and science unified; beauty as knowledge",
+    shadow: [],
+    complement: ["Divided Brain Sage", "Faggin Engineer"],
+  },
+  {
+    label: "Trickster",
+    cat: "TRUTH & NARRATIVE",
+    thinker: "George Carlin",
+    essence: "Cutting through pretension with humor and truth",
+    shadow: ["Mystic"],
+    complement: ["Absurdist"],
+  },
+  {
+    label: "Brutalist",
+    cat: "TRUTH & NARRATIVE",
+    thinker: "Chuck Palahniuk",
+    essence: "Raw honesty; no aesthetic comfort to hide behind",
+    shadow: [
+      "Prophet Poet",
+      "Sufi Poet",
+      "Numinous Explorer",
+      "Wisdom Cognitivist",
+      "Labyrinth Dreamer",
+      "Wounded Elegist",
+    ],
+    complement: [],
+  },
+  {
+    label: "Prophet Poet",
+    cat: "TRUTH & NARRATIVE",
+    thinker: "Kahlil Gibran",
+    essence: "Naming what others won't; the wound as gift",
+    shadow: ["Brutalist"],
+    complement: ["Kingdom Teacher", "Wounded Elegist"],
+  },
+  {
+    label: "Anarchist Storyteller",
+    cat: "TRUTH & NARRATIVE",
+    thinker: "Ursula K. Le Guin",
+    essence: "Narrative as political act; utopia through story",
+    shadow: [],
+    complement: [],
+  },
+  {
+    label: "People's Historian",
+    cat: "TRUTH & NARRATIVE",
+    thinker: "Howard Zinn",
+    essence: "History from below; power structures laid bare",
+    shadow: [],
+    complement: [],
+  },
+  {
+    label: "Antifragilist",
+    cat: "TRUTH & NARRATIVE",
+    thinker: "Nassim Taleb",
+    essence: "Grow stronger from disorder; skin in the game",
+    shadow: [
+      "Psyche Integrator",
+      "Stoic Emperor",
+      "Sufi Poet",
+      "Mystic",
+      "Taoist",
+    ],
+    complement: [],
+  },
+  {
+    label: "Dialectical Spirit",
+    cat: "TRUTH & NARRATIVE",
+    thinker: "Hegel",
+    essence: "Contradiction as the engine of all change",
+    shadow: ["Pessimist Sage"],
+    complement: ["Integral Philosopher"],
+  },
+  {
+    label: "Liminal Architect",
+    cat: "META",
+    thinker: "(Pablo's design)",
+    essence: "The synthesis process itself; midwifing what emerges",
+    shadow: [],
+    complement: ["Labyrinth Dreamer"],
+  },
+];
+
 /**
  * ArchitectureDiagram Component
  *
@@ -41,6 +439,11 @@ import { BrainIcon, EyeIcon } from "../Modal/Icons";
 function ArchitectureDiagram({ onBack }) {
   // Track multiple open modals with their anchor elements
   const [openModals, setOpenModals] = useState({});
+  const [archModal, setArchModal] = useState(null); // clicked archetype detail
+  // label → archetype data, so shadow/complement names are clickable
+  const archByLabel = Object.fromEntries(
+    ARCHETYPE_LIST.map((a) => [a.label, a]),
+  );
   const nodeRefs = useRef({});
 
   // Handle node clicks - toggle modal open/closed
@@ -802,25 +1205,35 @@ function ArchitectureDiagram({ onBack }) {
               <span className="panel-icon">
                 <EyeIcon />
               </span>{" "}
-              44 ARCHETYPES (Sample)
+              44 ARCHETYPES
             </h3>
-            <ul>
-              <li>Jung</li>
-              <li>Taleb</li>
-              <li>Feynman</li>
-              <li>Rumi</li>
-              <li>Camus</li>
-              <li>Sun Tzu</li>
-              <li>Lao Tzu</li>
-              <li>Aurelius</li>
-              <li>Frankl</li>
-              <li>Dostoevsky</li>
-              <li>Kafka</li>
-              <li>Nietzsche</li>
-              <li>Hegel</li>
-              <li>Carlin</li>
-              <li>Liminal Architect</li>
-            </ul>
+            <p className="arch-archetype-note">
+              All 44, in system order, grouped by essence. Open the Learning
+              Center → All Archetypes for each one&apos;s essence + shadow.
+            </p>
+            <ol className="arch-archetype-list">
+              {ARCHETYPE_LIST.map((a, i) => {
+                const prevCat = i > 0 ? ARCHETYPE_LIST[i - 1].cat : null;
+                return (
+                  <li key={a.label} value={i + 1}>
+                    {a.cat !== prevCat && (
+                      <span className="arch-archetype-cat">{a.cat}</span>
+                    )}
+                    <button
+                      type="button"
+                      className="arch-archetype-item"
+                      onClick={() => setArchModal(a)}
+                    >
+                      <span className="arch-archetype-num">{i + 1}.</span>{" "}
+                      {a.label}
+                      <span className="arch-archetype-thinker">
+                        {a.thinker}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </div>
 
@@ -957,6 +1370,47 @@ function ArchitectureDiagram({ onBack }) {
         onClose={() => closeModal("post-response")}
         anchorEl={openModals["post-response"]}
       />
+
+      {/* Clicked-archetype detail: thinker · essence · shadow · complement */}
+      {archModal && (
+        <div className="arch-detail-overlay" onClick={() => setArchModal(null)}>
+          <div
+            className="arch-detail-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="arch-detail-close"
+              onClick={() => setArchModal(null)}
+            >
+              ×
+            </button>
+            <div className="arch-detail-cat">{archModal.cat}</div>
+            <h3 className="arch-detail-title">{archModal.label}</h3>
+            <div className="arch-detail-thinker">↳ {archModal.thinker}</div>
+            <div className="arch-detail-essence">{archModal.essence}</div>
+            <div className="arch-detail-row">
+              <span className="arch-detail-label shadow">
+                ⚔ Shadow (clashes with)
+              </span>
+              <span className="arch-detail-vals">
+                {archModal.shadow?.length
+                  ? archModal.shadow.join(", ")
+                  : "— none mapped"}
+              </span>
+            </div>
+            <div className="arch-detail-row">
+              <span className="arch-detail-label complement">
+                ◇ Complement (natural ally)
+              </span>
+              <span className="arch-detail-vals">
+                {archModal.complement?.length
+                  ? archModal.complement.join(", ")
+                  : "— none mapped"}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

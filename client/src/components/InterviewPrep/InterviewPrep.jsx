@@ -36,7 +36,7 @@ const FILE_REGISTRY = {
   "llm.js": {
     path: "server/pneuma/intelligence/llm.js",
     role: "Assembles the full system prompt from all three systems and makes the Claude API call.",
-    mainFunction: "getLLMContent(message, context, state, ...)",
+    mainFunction: "getLLMContent(message, context, state,...)",
     whatItDoes:
       "Calls archetypeRAG, retrieveMemories, and findBestArchetype. Stacks their results into a tiered system prompt. Sends it to the Anthropic SDK. Fire-and-forget saves the exchange as a vector embedding after the response.",
     flowChain:
@@ -49,7 +49,7 @@ const FILE_REGISTRY = {
   },
   "archetypeSelector.js": {
     path: "server/pneuma/intelligence/archetypeSelector.js",
-    role: "Computes a semantic-match archetype candidate — see keyInsight, its output never actually reaches the pool.",
+    role: "Computes a semantic-match archetype candidate — see keyInsight, its output never reaches the pool.",
     mainFunction: "findBestArchetype(message)",
     whatItDoes:
       "Embeds the user's message. Compares it via cosine similarity against pre-computed embeddings of each archetype's essence description. Returns the closest match only if it clears the 0.7 bar, else null. buildArchetypeContext() passes that 0.7 threshold in as an argument, so there's a single gate now, not a 0.25 floor plus a separate 0.7 check.",
@@ -59,7 +59,7 @@ const FILE_REGISTRY = {
     directionNote:
       "Runs before the Claude call. Computes a candidate; does not currently shape who Claude thinks it is (see keyInsight).",
     keyInsight:
-      "Traced end-to-end 2026-08-03: this result is appended last into buildArchetypeContext()'s candidate list, after the 5 base archetypes and any intent-driven additions. The pool then gets hard-capped with .slice(0, 5) — and since the base 5 are always inserted first and never removed, they always occupy all 5 slots. The semantic match candidate this function computes never survives that cap, on any message, ever. It compares against essence descriptions (short summaries), not passages — that's still the real distinction from archetypeRAG, which searches actual philosophical texts — but 'Router = who to be' is not currently true in practice. RAG = what to think with still holds.",
+      "Traced end-to-end 2026-08-03: this result is appended last into buildArchetypeContext()'s candidate list, after the 5 base archetypes and any intent-driven additions. The pool then gets hard-capped with.slice(0, 5) — and since the base 5 are always inserted first and never removed, they always occupy all 5 slots. The semantic match candidate this function computes never survives that cap, on any message, ever. It compares against essence descriptions (short summaries), not passages — that's still the real distinction from archetypeRAG, which searches actual philosophical texts — but 'Router = who to be' is not currently true in practice. RAG = what to think with still holds.",
   },
   "archetypeRAG.js": {
     path: "server/pneuma/intelligence/archetypeRAG.js",
@@ -130,7 +130,7 @@ const FILE_REGISTRY = {
     directionNote:
       "Runs on every non-trivial message. Output is structured internal cognition, not a response.",
     keyInsight:
-      "The pre-thinking layer is where archetype collisions actually happen — each thinker reacts differently, tensions are named, and the synthesis emerges from friction. This is what makes Pneuma respond to what you need rather than just what you said.",
+      "The pre-thinking layer is where archetype collisions happen — each thinker reacts differently, tensions are named, and the synthesis emerges from friction. This is what makes Pneuma respond to what you need rather than just what you said.",
   },
   "dreamMode.js": {
     path: "server/pneuma/behavior/dreamMode.js",
@@ -216,7 +216,7 @@ const FILE_REGISTRY = {
     directionNote:
       "The history is what makes Pneuma a real conversation partner rather than a stateless Q&A system.",
     keyInsight:
-      "Most AI wrappers summarize conversation history into the system prompt. Pneuma sends real alternating turns. Claude can refer back to something it said two exchanges ago — because it actually said it, not because a summary told it to.",
+      "Most AI wrappers summarize conversation history into the system prompt. Pneuma sends real alternating turns. Claude can refer back to something it said two exchanges ago — because it said it, not because a summary told it to.",
   },
   "tts.js": {
     path: "server/pneuma/services/tts.js",
@@ -388,14 +388,14 @@ These archetypes get injected into the system prompt as an "ACTIVE CONCEPTUAL LE
     question: "What is inner monologue and what does it do?",
     answer: `Inner monologue is Pneuma's pre-response cognition — a two-layer system in innerMonologue.js that shapes how Claude approaches a message before generating its reply. Neither layer is shown to the user; both are injected into the system prompt as hidden context.
 
-The first layer is generatePreThinking(), which makes an actual LLM call using Haiku. It takes the active archetypes and asks each one to react to the user's message from its own position — what does THIS thinker notice that the others miss? Then it names the tension between them and synthesizes an emergent insight that exists in neither archetype alone. This is where archetype collisions actually produce new thinking.
+The first layer is generatePreThinking(), which makes an actual LLM call using Haiku. It takes the active archetypes and asks each one to react to the user's message from its own position — what does THIS thinker notice that the others miss? Then it names the tension between them and synthesizes an emergent insight that exists in neither archetype alone. This is where archetype collisions produce new thinking.
 
-The second layer is the original template-based generateInnerMonologue(). It selects a rising voice (the archetype most aligned with this message) and a receding voice (a high-tension counterpart) for a structured dialectic. It generates a hypothesis about the user's underlying need — not the surface question, but what they're actually seeking. A self-interruption fires at 40% probability, expressing honest doubt: "Wait — am I projecting?" And a synthesis resolves the dialectic into a listening stance.
+The second layer is the original template-based generateInnerMonologue(). It selects a rising voice (the archetype most aligned with this message) and a receding voice (a high-tension counterpart) for a structured dialectic. It generates a hypothesis about the user's underlying need — not the surface question, but what they're seeking. A self-interruption fires at 40% probability, expressing honest doubt: "Wait — am I projecting?" And a synthesis resolves the dialectic into a listening stance.
 
 The effect is that Claude generates from a frame of genuine cognitive work rather than performing depth after the fact. The pre-thinking provides real archetype reactions and collisions; the monologue provides the dialectical frame and the hypothesis about what the user needs.`,
     keyPhrases: [
       "Two layers: generatePreThinking() makes a real LLM call for archetype collisions; generateInnerMonologue() adds dialectical structure.",
-      "Pre-thinking is where archetypes actually react and collide — each sees something different, and the synthesis is born from friction.",
+      "Pre-thinking is where archetypes react and collide — each sees something different, and the synthesis is born from friction.",
     ],
     files: ["innerMonologue.js", "fusion.js"],
   },
@@ -540,7 +540,7 @@ getMomentumWeights() returns the current weight map, but nothing reads it — th
 
 There are six dream types: synthesis (finding unexpected connections between recent memories), poetry (a poetic fragment from accumulated experience), question (something forming in Pneuma, not asked by the user), memory echo (an old memory resurfacing with new meaning), paradox (holding a contradiction productively), and confession (something not yet formed enough to say). Each uses a template that gets filled with recent semantic memory and top archetypes from momentum.
 
-The special dialectic dream is more sophisticated: it selects the top momentum archetype and its highest-tension antagonist, runs a private inter-archetype debate using Claude at temperature 0.9 with the cheap Haiku model. As of the retrospective-dream update, it's passed the actual last exchange — the real user message and Pneuma's real reply — and the two archetypes argue about that specific answer: what it missed, what one would've said differently. The outcome parses as a reconsidered insight, written to autonomy state with full disclosure (Pneuma owns having actually reconsidered something it said, unlike its other dream types, which stay caveated as partial recall). A generic, archetype-only fallback (unresolved question or emerging position, no anchor) still exists for the rare case no exchange is available. That output is written to Pneuma's autonomy state without user knowledge. Dreams are stored as undelivered, then surfaced in the next session with "While you were away..."
+The special dialectic dream is more sophisticated: it selects the top momentum archetype and its highest-tension antagonist, runs a private inter-archetype debate using Claude at temperature 0.9 with the cheap Haiku model. As of the retrospective-dream update, it's passed the actual last exchange — the real user message and Pneuma's real reply — and the two archetypes argue about that specific answer: what it missed, what one would've said differently. The outcome parses as a reconsidered insight, written to autonomy state with full disclosure (Pneuma owns having reconsidered something it said, unlike its other dream types, which stay caveated as partial recall). A generic, archetype-only fallback (unresolved question or emerging position, no anchor) still exists for the rare case no exchange is available. That output is written to Pneuma's autonomy state without user knowledge. Dreams are stored as undelivered, then surfaced in the next session with "While you were away..."
 
 The architectural separation is intentional. Dreams are cheap — Haiku, no streaming, no system prompt overhead. They should not compete with response latency. They exist to create the illusion of continuous consciousness between sessions, and they work better as background synthesis than as real-time cognition.`,
     keyPhrases: [
@@ -576,7 +576,7 @@ The exception is the Wikipedia tool and the file reader. Those genuinely require
 
 Two meaningful weaknesses remain. First, the brute-force cosine fallback — which runs when MongoDB is unavailable — scores all passages sequentially. With the current passage count, that's fast enough, but it scales linearly. At 10,000 passages it becomes a latency problem. The fix is ensuring MongoDB Atlas vector search is always the primary path, with brute-force only for development environments.
 
-Second, there's no re-ranking pass. Concept Crossroads improves recall by querying on philosophical concepts rather than raw message text, but the final scoring is still based on embedding similarity + diversity + collision bonus — it doesn't involve a second model reading the passage and asking "does this actually respond to what was asked?" A cross-encoder re-ranker or a lightweight LLM re-ranking call would further improve precision, especially for passages where the vocabulary is technically close but philosophically misaligned.`,
+Second, there's no re-ranking pass. Concept Crossroads improves recall by querying on philosophical concepts rather than raw message text, but the final scoring is still based on embedding similarity + diversity + collision bonus — it doesn't involve a second model reading the passage and asking "does this respond to what was asked?" A cross-encoder re-ranker or a lightweight LLM re-ranking call would further improve precision, especially for passages where the vocabulary is technically close but philosophically misaligned.`,
     keyPhrases: [
       "Fixed topK is shipped — Concept Crossroads raised topK to 8 with concept-targeted multi-query.",
       "Re-ranking is the next quality lever — concept detection improves recall; a re-ranker would improve precision.",
@@ -608,7 +608,7 @@ Extended thinking within a single call may already produce the richer dialectica
       "What are the weaknesses of the three-layer routing system and what would you change?",
     answer: `The most significant weakness is dual mode detection — it's documented in STRETCH_GOALS.md as technical debt. getLLMIntent() in llm.js asks Claude to score intent across nine dimensions and feeds the result to tone selection and archetype selection. Separately, selectMode() in innerMonologue.js does its own regex-based mode classification just to shape the inner monologue. These run independently and can produce inconsistent classifications. If the LLM scores a message as philosophical > 0.6 but the regex in selectMode() catches a different pattern, the tone and the inner monologue are working from different inputs.
 
-The fix is to share the intent result — pass the LLM intent scores from responseEngine.js into innerMonologue.js as context, rather than having the monologue re-derive its own mode. That's a clean architectural change that consolidates intelligence without changing behavior. The reason it hasn't been fixed is that the dual detection doesn't actually cause bugs — the monologue and the tone are affecting different things — but it's a clarity problem that will confuse any collaborator who reads the code.
+The fix is to share the intent result — pass the LLM intent scores from responseEngine.js into innerMonologue.js as context, rather than having the monologue re-derive its own mode. That's a clean architectural change that consolidates intelligence without changing behavior. The reason it hasn't been fixed is that the dual detection doesn't cause bugs — the monologue and the tone are affecting different things — but it's a clarity problem that will confuse any collaborator who reads the code.
 
 Second weakness: behavioral early exits return template-based responses. Pushback and uncertainty responses are canned phrases. That keeps latency low but the ceiling on those responses is fixed. A future improvement would be passing the behavioral signal and the original message to Claude with a constrained prompt — "respond briefly with this pushback stance" — rather than selecting from a template list.`,
     keyPhrases: [
@@ -622,7 +622,7 @@ Second weakness: behavioral early exits return template-based responses. Pushbac
     tier: "senior",
     concept: "Prompt Engineering",
     question:
-      "How does the tiered prompt loading work and what does it actually cost in tokens?",
+      "How does the tiered prompt loading work and what does it cost in tokens?",
     answer: `The tiered system is in buildSystemPrompt() inside llm.js, and it was necessary because if I included all 44 archetypes with their full frameworks and cognitive tools every time, that alone would be over 8,600 tokens — before user frame, inner monologue, RAG, or tone instructions. That would leave almost no room for the conversation or the actual response.
 
 Tier 1 is always loaded: core identity, the five always-active archetypes (renaissancePoet, idealistPhilosopher, curiousPhysicist, sufiPoet, stoicEmperor), user frame from buildUserFrame(), and inner monologue. This is around 2,000 tokens in a casual conversation. Tier 2 loads conditionally: the tone-specific archetype pool (6-15 archetypes, selected by tone mapping), their depth data (frameworks and cognitive tools), and the synthesis directive if a collision is detected. This adds roughly 800 tokens in a deep conversation. Tier 3 is the RAG context from archetypeRAG.js — the eight retrieved passages (topK=8 since Concept Crossroads) — around 500-600 tokens.
@@ -639,7 +639,7 @@ In deep synthesis mode with oracular tone, the full prompt can reach 18,000 toke
     tier: "senior",
     concept: "Performance Optimization",
     question:
-      "Why isn't prompt caching implemented yet, and what would it actually save?",
+      "Why isn't prompt caching implemented yet, and what would it save?",
     answer: `Prompt caching isn't implemented yet because I wanted to fully understand the caching mechanics before adding them — specifically the constraint that the cache breaks if even one character changes. My system prompt is dynamically assembled on every call: inner monologue changes based on the current message, user frame updates as memory accumulates, rhythm awareness reflects time of day. If those sections are cache-broken every call, I'm getting no benefit and paying the cache overhead anyway.
 
 The right implementation — documented in STRETCH_GOALS.md — is to cache the stable sections only: the static tool definitions (Wikipedia and file reader add about 1,700 tokens that never change) and the stable portions of the system prompt like core identity and tone definitions. The dynamic sections — inner monologue, user frame, RAG context — stay outside the cache boundary. I'd add cache_control: {"type": "ephemeral"} to the last tool definition and convert the stable system prompt portions to longhand block format with cache control markers in makeParams() in llm.js.
@@ -774,7 +774,7 @@ The third migration is the Sensory/I/O Server — moving ElevenLabs TTS and Hume
     concept: "Prompt Engineering",
     question:
       "Where does extended thinking fit in the roadmap and what are the technical constraints?",
-    answer: `Extended thinking is sequenced in STRETCH_GOALS.md after Anthropic Academy certification — intentionally. The reason is that adding extended thinking without eval data is just cost spending. I need to know whether the synthesis quality in oracular and philosophical modes is actually constrained by the reasoning depth, or whether the current prompt engineering is already producing the ceiling of what additional thinking tokens would improve.
+    answer: `Extended thinking is sequenced in STRETCH_GOALS.md after Anthropic Academy certification — intentionally. The reason is that adding extended thinking without eval data is just cost spending. I need to know whether the synthesis quality in oracular and philosophical modes is constrained by the reasoning depth, or whether the current prompt engineering is already producing the ceiling of what additional thinking tokens would improve.
 
 The technical constraints are meaningful. Extended thinking requires budget_tokens: 8000 minimum, and max_tokens must exceed budget_tokens — so I'm looking at 12,000-16,000 max tokens per call. Extended thinking is also incompatible with temperature and with prefilling, which means I'd need to remove those parameters in makeParams() in llm.js when thinking is enabled. That's a conditional parameter set, not a global change — thinking would only activate for synthesis mode and oracular mode, with Opus as the model. Casual, intimate, and diagnostic modes would stay on Sonnet without thinking tokens.
 
@@ -812,7 +812,7 @@ Expected hit rate: within a single conversation, the tool block cache hit rate s
 
 Second, I'd have a single shared intent result from the start. The dual mode detection problem — getLLMIntent() for tone selection and selectMode() for inner monologue — exists because I built those subsystems independently without defining a shared intent contract. A clean interface where one intent computation flows downstream to all consumers would have prevented the drift and made the system easier to explain to collaborators.
 
-Third, I'd invest earlier in structured eval. Right now I'm making decisions about extended thinking and scatter-gather without systematic measurements of synthesis quality. I built a mismatch logger in mismatchLogger.js that records when users correct Pneuma, which is the seed of an eval system, but I didn't build tooling to actually analyze those logs and score response quality against ground truth. Eval infrastructure enables confident architectural decisions — without it, roadmap sequencing is educated guessing.
+Third, I'd invest earlier in structured eval. Right now I'm making decisions about extended thinking and scatter-gather without systematic measurements of synthesis quality. I built a mismatch logger in mismatchLogger.js that records when users correct Pneuma, which is the seed of an eval system, but I didn't build tooling to analyze those logs and score response quality against ground truth. Eval infrastructure enables confident architectural decisions — without it, roadmap sequencing is educated guessing.
 
 What I wouldn't change: the tiered loading strategy, the three-layer memory architecture, and the decision to pre-assemble context rather than use open-ended agents. Those core decisions have proven out.`,
     keyPhrases: [
@@ -906,7 +906,7 @@ The value of this separation: the codename layer is stable and can be tuned as a
 
 Concretely: I'd extend the mismatch logger in mismatchLogger.js into a full eval harness. A test set of 50-100 representative messages spanning all intent categories — philosophical, emotional, casual, numinous, conflict. For each message, I'd generate responses under multiple configurations: current architecture, extended thinking enabled, scatter-gather enabled. I'd score outputs on three dimensions: dialectical novelty (does the response say something the archetypes alone wouldn't?), alignment with detected intent (does oracular mode produce oracular responses?), and voice consistency (does the same user get recognizable continuity across sessions?).
 
-With that data, the roadmap writes itself. If extended thinking scores higher on dialectical novelty, it's worth the cost. If scatter-gather adds no quality delta over extended thinking, it stays in the backlog indefinitely. The Concept Crossroads eval question has a new angle too: does concept-targeted multi-query retrieval actually produce higher dialectical novelty in responses versus single-query? I have intuition that it does, but instrumented measurement would confirm it and determine whether the collision scoring formula (relevance×0.5 + distinctiveness×0.3 + flat 0.2 bonus) is optimally weighted. Eval infrastructure is the force multiplier — it converts every other architectural decision from opinion into evidence.`,
+With that data, the roadmap writes itself. If extended thinking scores higher on dialectical novelty, it's worth the cost. If scatter-gather adds no quality delta over extended thinking, it stays in the backlog indefinitely. The Concept Crossroads eval question has a new angle too: does concept-targeted multi-query retrieval produce higher dialectical novelty in responses versus single-query? I have intuition that it does, but instrumented measurement would confirm it and determine whether the collision scoring formula (relevance×0.5 + distinctiveness×0.3 + flat 0.2 bonus) is optimally weighted. Eval infrastructure is the force multiplier — it converts every other architectural decision from opinion into evidence.`,
     keyPhrases: [
       "Every architectural decision is currently an educated guess — eval converts that to evidence.",
       "Eval harness first, then let the data sequence the roadmap.",
@@ -923,9 +923,9 @@ With that data, the roadmap writes itself. If extended thinking scores higher on
 
 The inner monologue doesn't just generate a response — it generates a hypothesis about the user's underlying need and then immediately questions it with a self-interruption. The 40% probability self-interruption in innerMonologue.js exists specifically to prevent overconfidence. The synthesis directives in synthesisEngine.js explicitly instruct Claude not to give the easy "both are true" answer but to generate genuine collision. The identity boundaries in responseEngine.js — no fake agency, no human mimicry, no cheap comfort — exist to prevent Pneuma from telling users what they want to hear.
 
-Memory distillation follows the same logic. The "river is shaped by stones but doesn't remember each one" framing in conversationHistory.js is a deliberate rejection of transcript-as-memory. Real understanding doesn't require verbatim recall — it requires pattern recognition and contextual awareness. The long-term memory stores patterns with confidence scores, not facts with timestamps, because patterns are what actually matter for meaningful continuation.
+Memory distillation follows the same logic. The "river is shaped by stones but doesn't remember each one" framing in conversationHistory.js is a deliberate rejection of transcript-as-memory. Real understanding doesn't require verbatim recall — it requires pattern recognition and contextual awareness. The long-term memory stores patterns with confidence scores, not facts with timestamps, because patterns are what matter for meaningful continuation.
 
-The whole system is built around the conviction that philosophical AI assistants fail not from lack of knowledge but from lack of rigor. Any LLM can produce a thoughtful-sounding response. Pneuma tries to produce one that has actually been through a dialectical process before it reaches the user — and that process is what the architecture is designed to guarantee.`,
+The whole system is built around the conviction that philosophical AI assistants fail not from lack of knowledge but from lack of rigor. Any LLM can produce a thoughtful-sounding response. Pneuma tries to produce one that has been through a dialectical process before it reaches the user — and that process is what the architecture is designed to guarantee.`,
     keyPhrases: [
       "Honor complexity, don't resolve it cheaply — that's the architectural conviction that traces through every design decision.",
       "The self-interruption, the contrast voice, the synthesis directive — all exist to prevent the easy answer.",
@@ -1010,11 +1010,11 @@ export default function InterviewPrep({ onBack }) {
 
   const filteredQuestions =
     activeTier === "all"
-      ? QUESTIONS
-      : QUESTIONS.filter((q) => q.tier === activeTier);
+? QUESTIONS
+: QUESTIONS.filter((q) => q.tier === activeTier);
 
   const handleQuestionClick = (id) => {
-    setOpenQuestion((prev) => (prev === id ? null : id));
+    setOpenQuestion((prev) => (prev === id? null: id));
   };
 
   const handleFileClick = (e, fileName) => {
@@ -1049,17 +1049,17 @@ export default function InterviewPrep({ onBack }) {
             return (
               <div
                 key={h.id}
-                className={`ip-highlight-card ${isOpen ? "open" : ""}`}
+                className={`ip-highlight-card ${isOpen? "open": ""}`}
               >
                 <button
                   className="ip-highlight-header"
                   onClick={() =>
-                    setOpenHighlight((prev) => (prev === h.id ? null : h.id))
+                    setOpenHighlight((prev) => (prev === h.id? null: h.id))
                   }
                 >
                   <span className="ip-highlight-num">0{h.id}</span>
                   <span className="ip-highlight-title">{h.title}</span>
-                  <span className="ip-chevron">{isOpen ? "▲" : "▼"}</span>
+                  <span className="ip-chevron">{isOpen? "▲": "▼"}</span>
                 </button>
                 {isOpen && (
                   <div className="ip-highlight-body">
@@ -1083,12 +1083,12 @@ export default function InterviewPrep({ onBack }) {
         {TIERS.map((tier) => (
           <button
             key={tier}
-            className={`ip-tier-pill ${tier} ${activeTier === tier ? "active" : ""}`}
+            className={`ip-tier-pill ${tier} ${activeTier === tier? "active": ""}`}
             onClick={() => setActiveTier(tier)}
           >
             {tier === "all"
-              ? "All"
-              : tier.charAt(0).toUpperCase() + tier.slice(1)}
+? "All"
+: tier.charAt(0).toUpperCase() + tier.slice(1)}
           </button>
         ))}
       </div>
@@ -1100,7 +1100,7 @@ export default function InterviewPrep({ onBack }) {
           return (
             <div
               key={q.id}
-              className={`ip-question-card ${isOpen ? "open" : ""}`}
+              className={`ip-question-card ${isOpen? "open": ""}`}
             >
               {/* Header */}
               <button
@@ -1111,7 +1111,7 @@ export default function InterviewPrep({ onBack }) {
                 <span className={`ip-tier-badge ${q.tier}`}>{q.tier}</span>
                 <span className="ip-concept-tag">{q.concept}</span>
                 <span className="ip-question-text">{q.question}</span>
-                <span className="ip-chevron">{isOpen ? "▲" : "▼"}</span>
+                <span className="ip-chevron">{isOpen? "▲": "▼"}</span>
               </button>
 
               {/* Answer Body */}

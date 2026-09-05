@@ -20,6 +20,24 @@ function Sidebar({
   const sidebarRef = useRef(null);
   const popoverRef = useRef(null);
 
+  // Drag-to-resize the sidebar. Updates the --sidebar-width CSS variable live;
+  // the chat area re-flows automatically because it reads the same variable.
+  const startResize = (e) => {
+    e.preventDefault();
+    const onMove = (ev) => {
+      const w = Math.min(Math.max(ev.clientX, 180), 460); // clamp 180–460px
+      document.documentElement.style.setProperty("--sidebar-width", `${w}px`);
+    };
+    const onUp = () => {
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+      document.body.style.userSelect = "";
+    };
+    document.body.style.userSelect = "none";
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+  };
+
   // Reset scroll position on resize to prevent header overflow
   useEffect(() => {
     const handleResize = () => {
@@ -98,8 +116,9 @@ function Sidebar({
       setSelectedIds(new Set([convId]));
     }
 
-    // Position popover near the click point (viewport coords for fixed positioning)
-    setDeletePopover({ top: e.clientY, left: e.clientX });
+    // Anchor to the sidebar's left edge (not the click X) so the popover stays
+    // INSIDE the sidebar width instead of floating out over the chat.
+    setDeletePopover({ top: e.clientY, left: 12 });
   };
 
   // Confirm delete
@@ -136,6 +155,13 @@ function Sidebar({
         ref={sidebarRef}
         className={`sidebar ${isCollapsed ? "collapsed" : ""}`}
       >
+        {!isCollapsed && (
+          <div
+            className="sidebar-resize-handle"
+            onMouseDown={startResize}
+            title="Drag to resize"
+          />
+        )}
         {!isCollapsed && (
           <>
             {/* Panel Header - Status Section */}

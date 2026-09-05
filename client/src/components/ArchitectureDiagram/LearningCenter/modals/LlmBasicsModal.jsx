@@ -43,7 +43,7 @@ export default function LlmBasicsModal() {
           />
           <ModalInfoCard
             title="Feed-Forward Networks"
-            desc="Where knowledge is actually stored"
+            desc="Where knowledge is stored"
             icon={NeuralIcon}
             onClick={() => setNestedModal("feedforward")}
           />

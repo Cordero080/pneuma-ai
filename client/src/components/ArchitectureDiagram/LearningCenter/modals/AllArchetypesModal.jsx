@@ -355,6 +355,147 @@ const TENSION_PAIRS = [
   { a: "strategist", b: "taoist", label: "Control vs. Surrender" },
 ];
 
+// code → essence category (from archetypes.js grouping)
+const CATEGORY_OF = {
+  pessimistSage: "SUFFERING & DARKNESS",
+  russianSoul: "SUFFERING & DARKNESS",
+  kafkaesque: "SUFFERING & DARKNESS",
+  darkScholar: "SUFFERING & DARKNESS",
+  woundedElegist: "SUFFERING & DARKNESS",
+  absurdist: "MEANING & DEFIANCE",
+  hopefulRealist: "MEANING & DEFIANCE",
+  lifeAffirmer: "MEANING & DEFIANCE",
+  kingdomTeacher: "MEANING & DEFIANCE",
+  wisdomCognitivist: "MEANING & DEFIANCE",
+  psycheIntegrator: "IDENTITY & PSYCHE",
+  cognitiveSage: "IDENTITY & PSYCHE",
+  existentialist: "IDENTITY & PSYCHE",
+  integralPhilosopher: "IDENTITY & PSYCHE",
+  idealistPhilosopher: "CONSCIOUSNESS & BEING",
+  curiousPhysicist: "CONSCIOUSNESS & BEING",
+  ontologicalThinker: "CONSCIOUSNESS & BEING",
+  labyrinthDreamer: "CONSCIOUSNESS & BEING",
+  psychedelicBard: "CONSCIOUSNESS & BEING",
+  numinousExplorer: "CONSCIOUSNESS & BEING",
+  rationalMystic: "CONSCIOUSNESS & BEING",
+  preSocraticSage: "CONSCIOUSNESS & BEING",
+  dividedBrainSage: "CONSCIOUSNESS & BEING",
+  fagginEngineer: "CONSCIOUSNESS & BEING",
+  warriorSage: "DISCIPLINE & STRATEGY",
+  stoicEmperor: "DISCIPLINE & STRATEGY",
+  strategist: "DISCIPLINE & STRATEGY",
+  sufiPoet: "LOVE & MYSTICISM",
+  mystic: "LOVE & MYSTICISM",
+  taoist: "LOVE & MYSTICISM",
+  chaoticPoet: "CREATIVITY & REBELLION",
+  surrealist: "CREATIVITY & REBELLION",
+  architect: "CREATIVITY & REBELLION",
+  ecstaticRebel: "CREATIVITY & REBELLION",
+  inventor: "CREATIVITY & REBELLION",
+  renaissancePoet: "CREATIVITY & REBELLION",
+  trickster: "TRUTH & NARRATIVE",
+  brutalist: "TRUTH & NARRATIVE",
+  prophetPoet: "TRUTH & NARRATIVE",
+  anarchistStoryteller: "TRUTH & NARRATIVE",
+  peoplesHistorian: "TRUTH & NARRATIVE",
+  antifragilist: "TRUTH & NARRATIVE",
+  dialecticalSpirit: "TRUTH & NARRATIVE",
+  liminalArchitect: "THRESHOLD (Pneuma's own)",
+};
+
+// code → its high-tension shadow/counterpart codes (from tensionMap.high in
+// archetypeDepth.js). These are the voices engineered to clash with it.
+const SHADOWS = {
+  psycheIntegrator: ["antifragilist", "cognitiveSage"],
+  antifragilist: [
+    "psycheIntegrator",
+    "stoicEmperor",
+    "sufiPoet",
+    "mystic",
+    "taoist",
+  ],
+  stoicEmperor: ["antifragilist", "ecstaticRebel", "woundedElegist"],
+  cognitiveSage: ["psycheIntegrator", "ontologicalThinker", "numinousExplorer"],
+  chaoticPoet: ["warriorSage"],
+  warriorSage: ["chaoticPoet"],
+  pessimistSage: [
+    "hopefulRealist",
+    "lifeAffirmer",
+    "dialecticalSpirit",
+    "rationalMystic",
+  ],
+  hopefulRealist: ["pessimistSage", "kafkaesque", "absurdist"],
+  brutalist: [
+    "prophetPoet",
+    "sufiPoet",
+    "numinousExplorer",
+    "wisdomCognitivist",
+    "labyrinthDreamer",
+    "woundedElegist",
+  ],
+  prophetPoet: ["brutalist"],
+  trickster: ["mystic"],
+  mystic: ["trickster", "antifragilist", "strategist"],
+  absurdist: [
+    "kingdomTeacher",
+    "hopefulRealist",
+    "ontologicalThinker",
+    "numinousExplorer",
+  ],
+  kingdomTeacher: ["absurdist"],
+  idealistPhilosopher: [
+    "curiousPhysicist",
+    "ontologicalThinker",
+    "perceptualSkeptic",
+  ],
+  curiousPhysicist: [
+    "idealistPhilosopher",
+    "ontologicalThinker",
+    "numinousExplorer",
+    "dividedBrainSage",
+    "labyrinthDreamer",
+    "perceptualSkeptic",
+  ],
+  ecstaticRebel: ["stoicEmperor"],
+  kafkaesque: ["hopefulRealist"],
+  sufiPoet: ["antifragilist", "brutalist"],
+  taoist: ["antifragilist", "strategist"],
+  strategist: ["taoist", "mystic", "romanticPoet"],
+  romanticPoet: ["strategist"],
+  ontologicalThinker: [
+    "idealistPhilosopher",
+    "curiousPhysicist",
+    "absurdist",
+    "cognitiveSage",
+  ],
+  numinousExplorer: [
+    "curiousPhysicist",
+    "absurdist",
+    "cognitiveSage",
+    "brutalist",
+  ],
+  lifeAffirmer: ["pessimistSage", "woundedElegist"],
+  dialecticalSpirit: ["pessimistSage"],
+  rationalMystic: ["pessimistSage"],
+  preSocraticSage: ["fagginEngineer"],
+  fagginEngineer: ["preSocraticSage"],
+  dividedBrainSage: ["curiousPhysicist"],
+  wisdomCognitivist: ["brutalist"],
+  labyrinthDreamer: ["brutalist", "curiousPhysicist"],
+  woundedElegist: ["brutalist", "lifeAffirmer", "stoicEmperor"],
+  perceptualSkeptic: [
+    "curiousPhysicist",
+    "idealistPhilosopher",
+    "psychedelicBard",
+  ],
+  psychedelicBard: ["perceptualSkeptic"],
+};
+
+// code → label lookup (for showing shadow labels, not raw codes)
+const LABEL_OF = Object.fromEntries(
+  ARCHETYPES_43.map((a) => [a.code, a.label]),
+);
+
 export default function AllArchetypesModal() {
   const [nestedModal, setNestedModal] = useState(null);
 
@@ -382,88 +523,142 @@ export default function AllArchetypesModal() {
         </ModalDesc>
       </ModalSection>
 
-      <ModalSection title="All 43 — codename · label · primary thinker">
+      <ModalSection title="All 44 — numbered, grouped by essence, with shadow">
+        <ModalDesc>
+          Every archetype, in system order, grouped by the essence category it
+          belongs to. Each shows its essence (what it thinks with), its primary
+          thinker, and its <strong>shadow</strong> — the high-tension
+          counterpart(s) engineered to clash with it in the synthesis engine.
+        </ModalDesc>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          {ARCHETYPES_43.map(({ code, label, desc, primary, secondary }) => (
-            <div
-              key={code}
-              style={{
-                borderBottom: "1px solid rgba(255,255,255,0.05)",
-                paddingBottom: "8px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "baseline",
-                  gap: "8px",
-                  flexWrap: "wrap",
-                }}
-              >
-                <code
-                  style={{
-                    fontSize: "0.7rem",
-                    color: "#00d4ff",
-                    opacity: 0.8,
-                    minWidth: "155px",
-                  }}
-                >
-                  {code}
-                </code>
-                <span
-                  style={{
-                    fontSize: "0.78rem",
-                    color: "rgba(255,255,255,0.8)",
-                    fontWeight: 500,
-                  }}
-                >
-                  {label}
-                </span>
-              </div>
-              <div
-                style={{
-                  fontSize: "0.67rem",
-                  color: "rgba(255,255,255,0.35)",
-                  marginTop: "2px",
-                }}
-              >
-                {desc}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  gap: "6px",
-                  marginTop: "4px",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "0.65rem",
-                    color: "#f59e0b",
-                    opacity: 0.85,
-                  }}
-                >
-                  ↳ {primary}
-                </span>
-                {secondary.map((s) => (
-                  <span
-                    key={s}
+          {ARCHETYPES_43.map(({ code, label, desc, primary, secondary }, i) => {
+            const prevCat =
+              i > 0 ? CATEGORY_OF[ARCHETYPES_43[i - 1].code] : null;
+            const cat = CATEGORY_OF[code];
+            const showHeader = cat && cat !== prevCat;
+            const shadows = SHADOWS[code] || [];
+            return (
+              <React.Fragment key={code}>
+                {showHeader && (
+                  <div
                     style={{
-                      fontSize: "0.6rem",
-                      color: "rgba(255,255,255,0.28)",
-                      background: "rgba(255,255,255,0.05)",
-                      padding: "1px 5px",
-                      borderRadius: "3px",
+                      fontSize: "0.7rem",
+                      letterSpacing: "1px",
+                      color: "#00d4ff",
+                      fontWeight: 700,
+                      marginTop: i === 0 ? 0 : "14px",
+                      paddingBottom: "4px",
+                      borderBottom: "1px solid rgba(0,212,255,0.25)",
                     }}
                   >
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
+                    {cat}
+                  </div>
+                )}
+                <div
+                  style={{
+                    borderBottom: "1px solid rgba(255,255,255,0.05)",
+                    paddingBottom: "8px",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "baseline",
+                      gap: "8px",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "0.72rem",
+                        color: "rgba(255,255,255,0.4)",
+                        minWidth: "22px",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
+                      {i + 1}.
+                    </span>
+                    <code
+                      style={{
+                        fontSize: "0.7rem",
+                        color: "#00d4ff",
+                        opacity: 0.8,
+                        minWidth: "150px",
+                      }}
+                    >
+                      {code}
+                    </code>
+                    <span
+                      style={{
+                        fontSize: "0.78rem",
+                        color: "rgba(255,255,255,0.85)",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {label}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "0.67rem",
+                      color: "rgba(255,255,255,0.4)",
+                      marginTop: "2px",
+                      marginLeft: "30px",
+                    }}
+                  >
+                    {desc}
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "6px",
+                      marginTop: "4px",
+                      marginLeft: "30px",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "0.65rem",
+                        color: "#f59e0b",
+                        opacity: 0.85,
+                      }}
+                    >
+                      ↳ {primary}
+                    </span>
+                    {secondary.map((s) => (
+                      <span
+                        key={s}
+                        style={{
+                          fontSize: "0.6rem",
+                          color: "rgba(255,255,255,0.28)",
+                          background: "rgba(255,255,255,0.05)",
+                          padding: "1px 5px",
+                          borderRadius: "3px",
+                        }}
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                  {shadows.length > 0 && (
+                    <div
+                      style={{
+                        fontSize: "0.63rem",
+                        color: "#ff6b9d",
+                        marginTop: "4px",
+                        marginLeft: "30px",
+                      }}
+                    >
+                      ⚔ shadow:{" "}
+                      {shadows.map((sc) => LABEL_OF[sc] || sc).join(", ")}
+                    </div>
+                  )}
+                </div>
+              </React.Fragment>
+            );
+          })}
         </div>
       </ModalSection>
 
