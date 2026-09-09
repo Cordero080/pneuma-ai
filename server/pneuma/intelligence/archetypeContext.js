@@ -303,10 +303,10 @@ export async function buildArchetypeContext(
   //   No secret command — these are things people actually say.
   //
   // PATH 2 — Autonomous (content-driven, not syntax-driven) meaning it triggers based on the depth and emotional weight of the content rather than specific phrases:
-  //   Fires when intent scores say the question is genuinely deep AND
-  //   has emotional weight. A dry analytic question doesn't qualify —
+  //   Fires when intent scores say the question is genuinely 👁️deep AND
+  //   has emotional weight👁️. A dry analytic question doesn't qualify —
   //   max distance pairs are most powerful when something real is at stake.
-  //   🛑Gated by cooldown (won't cluster within 3 exchanges) and a depth
+  //   🛑 Gated by cooldown (won't cluster within 3 exchanges) and a depth
   //   floor (won't fire in the opening turn before any rhythm is established).
   //   25% chance within this already-narrow qualifying population.
   // ============================================================
@@ -317,7 +317,7 @@ export async function buildArchetypeContext(
 
     // PATH 1: Explicit triggers — always honor, no cooldown
     const originalThinkingTriggers =
-      /weird angle|original take|surprise me|think different|fresh perspective|unusual view|strange take|wildcard|maximum distance|force collision/i;
+      /weird angle|original take|surprise me|think different|fresh perspective|unusual view|strange take|wildcard|maximum distance|force collision/i; // i means case-insensitive
 
     // PATH 2: Autonomous — purely intent-score-driven, no syntax check
     // "Deep" = high philosophical OR high numinous
@@ -328,7 +328,6 @@ export async function buildArchetypeContext(
       (intentScores.emotional || 0) > 0.35 || intentScores.philosophical > 0.65;
     const pastFirstExchange = conversationLength >= 2;
     const cooldownClear = conversationLength - _lastMaxDistanceFiredAt >= 3;
-    const autonomousRoll = Math.random() < 0.25; // a 25% dice roll — true about 1 in 4 times
 
     if (originalThinkingTriggers.test(lowerMsg)) {
       // 👈 .test() = "does this pattern appear in the message?" → gives true/false
@@ -339,23 +338,25 @@ export async function buildArchetypeContext(
         `[MAX DISTANCE] Explicit trigger: ${maxDistancePair[0]} ↔ ${maxDistancePair[1]}`,
       );
     } else if (
-      // PATH 2 needs ALL FIVE true at once. The four message conditions
+      // PATH 2, Stage 1 — does the message even qualify? Four content checks.
       // (isDeep, hasWeight, pastFirstExchange, cooldownClear) are usually all
-      // true in a deep conversation — so the 25% autonomousRoll is the fifth
-      // gate that keeps max-distance rare (~1 in 4) instead of firing every message.
+      // true in a deep conversation — so on their own they'd fire almost every
+      // message. That's why the 1-in-4 roll now lives INSIDE (Stage 2), not here.
       isDeep &&
       hasWeight &&
       pastFirstExchange &&
-      cooldownClear &&
-      autonomousRoll
+      cooldownClear
     ) {
       // Autonomous — Pneuma decides to go to maximum distance
-      maxDistanceMode = true;
-      maxDistancePair = getMaxDistancePair();
-      _lastMaxDistanceFiredAt = conversationLength;
-      console.log(
-        `[MAX DISTANCE] Autonomous (depth+weight): ${maxDistancePair[0]} ↔ ${maxDistancePair[1]}`,
-      );
+      // TRIGGERED: 🎲 25% dice roll — true about 1 in 4 times 🎲
+      if (Math.random() < 0.25) {
+        maxDistanceMode = true;
+        maxDistancePair = getMaxDistancePair();
+        _lastMaxDistanceFiredAt = conversationLength;
+        console.log(
+          `[MAX DISTANCE] Autonomous (depth+weight): ${maxDistancePair[0]} ↔ ${maxDistancePair[1]}`,
+        );
+      }
     }
 
     if (maxDistanceMode && maxDistancePair) {
