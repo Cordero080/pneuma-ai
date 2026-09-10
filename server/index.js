@@ -143,6 +143,11 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
       if (text === "\x00RESET") {
         sendEvent({ type: "reset" });
         chunked = false;
+      } else if (text.startsWith("\x00THINK")) {
+        // Extended-thinking delta — its own event, and does NOT flip `chunked`
+        // (thinking isn't the answer; the single-chunk fallback below still fires
+        // if no real answer text ever streams).
+        sendEvent({ type: "thinking", text: text.slice("\x00THINK".length) });
       } else {
         chunked = true;
         sendEvent({ type: "chunk", text });

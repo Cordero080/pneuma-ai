@@ -362,7 +362,22 @@ export async function generate(
 
   // ── STEP 1: LAYER 1 — Intent Detection ──────────────────
   let intentScores;
-  if (isLLMAvailable()) {
+
+  // FAST PATH: pure greetings ("hi", "hey pneuma", "good morning") don't need an
+  // LLM intent call. Skipping it saves a whole Claude round-trip before the reply —
+  // the regex scorer (detectIntent) already handles these, and they always land casual.
+  const isTrivialGreeting =
+    /^\s*(hi|hey|hello|yo|sup|hiya|howdy|hola)( there| pneuma)?[\s!.,?]*$/i.test(
+      message,
+    ) ||
+    /^\s*good (morning|afternoon|evening|night)( pneuma)?[\s!.,?]*$/i.test(
+      message,
+    );
+
+  if (isTrivialGreeting) {
+    intentScores = detectIntent(message); // regex only — no Claude call
+    console.log(`[TIMING] getLLMIntent: SKIPPED (trivial greeting)`);
+  } else if (isLLMAvailable()) {
     // Claude online?
     const t0 = Date.now();
     const llmIntent = await getLLMIntent(message); // ask Claude to score intent

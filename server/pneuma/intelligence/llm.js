@@ -215,6 +215,10 @@ async function streamGeneration(
   });
   let handler = makeHandler();
   stream.on("text", handler.handle);
+  // Stream extended-thinking deltas too, tagged with a sentinel so the SSE layer
+  // emits them as a separate "thinking" event — shows the reasoning live instead
+  // of a blank screen. Does NOT go through the ANSWER filter (this isn't the answer).
+  stream.on("thinking", (delta) => onChunk("\x00THINK" + delta));
   let finalMessage = await stream.finalMessage();
   handler.flush();
 
@@ -225,6 +229,7 @@ async function streamGeneration(
     });
     const h = makeHandler();
     s.on("text", h.handle);
+    s.on("thinking", (delta) => onChunk("\x00THINK" + delta));
     const fm = await s.finalMessage();
     h.flush();
     return fm;

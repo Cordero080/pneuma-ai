@@ -1279,6 +1279,17 @@
   text-align: left;
 }
 
+/* Extended-thinking stream — Pneuma's live reasoning, shown while the answer is
+   still composing so the screen isn't blank. Dimmed + italic = "pre-speech".
+   No color set: inherits the message text color so it fits any theme. */
+.message-thinking {
+  display: block;
+  text-align: left;
+  font-style: italic;
+  opacity: 0.55;
+  white-space: pre-wrap;
+}
+
 /* Processing indicator — trailing dots while Pneuma composes (matches the
    title dots). Replaces the empty response box during the wait. */
 .thinking-dots {

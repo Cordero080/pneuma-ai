@@ -90,13 +90,21 @@ const MessageRow = memo(function MessageRow({
         )}
         {msg.sender === "ai" ? (
           msg.streaming && !msg.text ? (
-            // Waiting for the first chunk — show processing dots, not an empty box
-            <span className="thinking-dots" aria-label="Pneuma is thinking">
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-            </span>
+            msg.thinking ? (
+              // Extended thinking is streaming — show it live instead of a blank wait
+              <div className="message-thinking">
+                <span aria-hidden="true">💭 </span>
+                {msg.thinking}
+              </div>
+            ) : (
+              // Waiting for the first delta — show processing dots, not an empty box
+              <span className="thinking-dots" aria-label="Pneuma is thinking">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </span>
+            )
           ) : (
             <div className="message-text">
               <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
@@ -539,13 +547,28 @@ function ChatBox({
               }
               return next;
             });
-          } else if (event.type === "reset") {
-            // Eval triggered regeneration — clear the in-progress message
+          } else if (event.type === "thinking") {
+            // Extended-thinking delta — accumulate in its own field so it can show
+            // live while we wait for the answer (see render: streaming && !text).
             setMessages((prev) => {
               const next = [...prev];
               const idx = aiMsgIndex.current;
               if (idx !== null && next[idx]) {
-                next[idx] = { ...next[idx], text: "" };
+                next[idx] = {
+                  ...next[idx],
+                  thinking: (next[idx].thinking || "") + event.text,
+                };
+              }
+              return next;
+            });
+          } else if (event.type === "reset") {
+            // Eval triggered regeneration — clear the in-progress message AND the
+            // stale thinking, so the retry shows dots, not last attempt's reasoning.
+            setMessages((prev) => {
+              const next = [...prev];
+              const idx = aiMsgIndex.current;
+              if (idx !== null && next[idx]) {
+                next[idx] = { ...next[idx], text: "", thinking: "" };
               }
               return next;
             });
