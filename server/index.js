@@ -92,9 +92,9 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
       }
     : null;
 
-  // requestContext = the backpack — one object per request that carries all its
+  // requestMeta = the backpack — one object per request that carries all its
   // state down the pipeline. Each request gets its own, so two users' data never mix.
-  const requestContext = {
+  const requestMeta = {
     sessionId,
     currentLanguage: "en", // default; processLanguage() updates this per message
     currentUser: null, // set by detectKnownUser() when a known user is identified
@@ -120,14 +120,14 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
       ac.abort();
     }
   });
-  // Put the abort signal on requestContext so it rides the chain that already
+  // Put the abort signal on requestMeta so it rides the chain that already
   // flows (fusion → responseEngine → llm) down to the model call.
-  requestContext.abortSignal = ac.signal;
+  requestMeta.abortSignal = ac.signal;
 
   // Open the SSE stream. sendEvent pushes one event to the browser.
   const { send: sendEvent } = sse(res);
 
-  const modeToEngine = {
+  const modeToMoodLight = {
     casual: null,
     oracular: "archetype",
     analytic: "reflection",
@@ -157,7 +157,7 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     const { reply, mode, archetypes } = await pneumaRespond(
       message,
       onChunk,
-      requestContext,
+      requestMeta,
     );
 
     // Momentum: recently-used archetypes trend upward, decay if unused.
@@ -175,7 +175,7 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     // sessionId is included so the frontend can store it and send it back next request.
     sendEvent({
       type: "done",
-      engine: modeToEngine[mode] || null,
+      moodLight: modeToMoodLight[mode] || null,
       mode,
       sessionId,
     });
@@ -207,7 +207,7 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     sendEvent({
       type: "error",
       reply: "Something went sideways. Give me a moment.",
-      engine: null,
+      moodLight: null,
       mode: "error",
     });
     responseComplete = true; // errored, but we did respond — don't treat close as a leave
@@ -221,11 +221,11 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
 // Architecture is complete — enable when ready, no rewrite needed.
 // ROLE: Transcribes audio, detects emotion, then routes to pneumaRespond like /chat
 // INPUT FROM: POST /voice request from frontend with raw audio buffer
-// OUTPUT TO: transcribeAudio(), analyzeVoiceEmotion(), pneumaRespond() in fusion.js; returns { reply, transcription, emotions, engine, mode, language } to frontend
+// OUTPUT TO: transcribeAudio(), analyzeVoiceEmotion(), pneumaRespond() in fusion.js; returns { reply, transcription, emotions, moodLight, mode, language } to frontend
 app.post("/voice", async (req, res) => {
   // Voice body is a raw audio buffer — sessionId comes from a header instead.
   const sessionId = req.headers["x-session-id"] ?? randomUUID();
-  const requestContext = {
+  const requestMeta = {
     sessionId,
     currentLanguage: "en",
     currentUser: null,
@@ -274,25 +274,25 @@ app.post("/voice", async (req, res) => {
     );
 
     // 4. Send to Pneuma. onChunk is null (this route returns one JSON response,
-    // not a stream) — emotion data goes on requestContext (ctx), not the onChunk
+    // not a stream) — emotion data goes on requestMeta (ctx), not the onChunk
     // slot, which is what pneumaRespond's second parameter actually is.
-    requestContext.voiceEmotions = combinedEmotions;
-    requestContext.archetypeBoosts = archetypeBoosts;
-    requestContext.inputType = "voice";
-    requestContext.currentLanguage = transcription.language || "en";
+    requestMeta.voiceEmotions = combinedEmotions;
+    requestMeta.archetypeBoosts = archetypeBoosts;
+    requestMeta.inputType = "voice";
+    requestMeta.currentLanguage = transcription.language || "en";
 
     const { reply, mode, archetypes } = await pneumaRespond(
       transcription.text,
       null,
-      requestContext,
+      requestMeta,
     );
 
     if (archetypes && archetypes.length > 0) {
       boostActiveArchetypes(archetypes);
     }
 
-    // Map mode to engine for frontend visualization
-    const modeToEngine = {
+    // Map tone to which mood light (colored dot) the frontend leaves lit
+    const modeToMoodLight = {
       casual: null,
       oracular: "archetype",
       analytic: "reflection",
@@ -306,7 +306,7 @@ app.post("/voice", async (req, res) => {
       reply,
       transcription: transcription.text,
       emotions: combinedEmotions,
-      engine: modeToEngine[mode] || null,
+      moodLight: modeToMoodLight[mode] || null,
       mode,
       language: transcription.language,
       sessionId,
