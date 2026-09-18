@@ -55,6 +55,18 @@ app.use(dreamRouter);
 let lastRegularDreamTime = 0;
 const REGULAR_DREAM_INTERVAL = 2 * 60 * 60 * 1000;
 
+// Tone → which mood light (colored dot) the frontend leaves lit after a reply.
+// One table, shared by both the /chat and /voice routes.
+const MODE_TO_MOOD_LIGHT = {
+  casual: null,
+  oracular: "archetype",
+  analytic: "reflection",
+  intimate: "memory",
+  shadow: "synthesis",
+  diagnostic: "reflection",
+  upgrade: "synthesis",
+};
+
 // -------------------------- TEST ROUTE ------------------------------
 // Quick test to confirm the backend is alive
 app.get("/", (req, res) => {
@@ -127,16 +139,6 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
   // Open the SSE stream. sendEvent pushes one event to the browser.
   const { send: sendEvent } = sse(res);
 
-  const modeToMoodLight = {
-    casual: null,
-    oracular: "archetype",
-    analytic: "reflection",
-    intimate: "memory",
-    shadow: "synthesis",
-    diagnostic: "reflection",
-    upgrade: "synthesis",
-  };
-
   try {
     let chunked = false;
     const onChunk = (text) => {
@@ -175,7 +177,7 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     // sessionId is included so the frontend can store it and send it back next request.
     sendEvent({
       type: "done",
-      moodLight: modeToMoodLight[mode] || null,
+      moodLight: MODE_TO_MOOD_LIGHT[mode] || null,
       mode,
       sessionId,
     });
@@ -291,22 +293,11 @@ app.post("/voice", async (req, res) => {
       boostActiveArchetypes(archetypes);
     }
 
-    // Map tone to which mood light (colored dot) the frontend leaves lit
-    const modeToMoodLight = {
-      casual: null,
-      oracular: "archetype",
-      analytic: "reflection",
-      intimate: "memory",
-      shadow: "synthesis",
-      diagnostic: "reflection",
-      upgrade: "synthesis",
-    };
-
     res.json({
       reply,
       transcription: transcription.text,
       emotions: combinedEmotions,
-      moodLight: modeToMoodLight[mode] || null,
+      moodLight: MODE_TO_MOOD_LIGHT[mode] || null,
       mode,
       language: transcription.language,
       sessionId,

@@ -32,7 +32,7 @@ function FileModal({ data, name, onClose }) {
           <div className="fm-label">
             Flow chain
             <span
-              className={`fm-direction ${data.direction.includes("REQUEST + RESPONSE")? "both": data.direction.includes("RESPONSE")? "response": "request"}`}
+              className={`fm-direction ${data.direction.includes("REQUEST + RESPONSE") ? "both" : data.direction.includes("RESPONSE") ? "response" : "request"}`}
             >
               {data.direction}
             </span>
@@ -93,7 +93,7 @@ function TermRef({ name }) {
           onClick={() => setOpen(true)}
           title={`What is ${name}?`}
         >
-?
+          ?
         </button>
       </span>
       {open && (
@@ -120,7 +120,7 @@ function FileRef({ name }) {
             onClick={() => setOpen(true)}
             title={`Learn about ${name}`}
           >
-?
+            ?
           </button>
         )}
       </span>
@@ -561,15 +561,15 @@ function ThreeSystemsTab() {
       {SYSTEM_SECTIONS.map((s) => (
         <div
           key={s.id}
-          className={`accordion-item${s.critical? " critical": ""}${openId === s.id? " open": ""}`}
+          className={`accordion-item${s.critical ? " critical" : ""}${openId === s.id ? " open" : ""}`}
         >
           <button
             className="accordion-header"
-            onClick={() => setOpenId(openId === s.id? null: s.id)}
+            onClick={() => setOpenId(openId === s.id ? null : s.id)}
           >
             <span>{s.label}</span>
             <span className="accordion-icon">
-              {openId === s.id? "▲": "▼"}
+              {openId === s.id ? "▲" : "▼"}
             </span>
           </button>
           {openId === s.id && (
@@ -680,7 +680,7 @@ function KnowledgeBaseTab() {
               <code>docs/interview/text-prompt-ref/</code> — the working folder
               for source material. This is where Borges's <em>Ficciones</em>,
               Jung's <em>Liber Primus</em>, Otto's <em>The Idea of the Holy</em>
-, and others live as plain text.
+              , and others live as plain text.
             </li>
             <li>
               Passages are machine-chunked from those texts by size
@@ -909,7 +909,8 @@ const CONCEPT_SECTIONS = [
     content: () => (
       <div className="sg-qa">
         <div className="sg-q">
-          When the code "converts a passage into a vector" — what does that mean?
+          When the code "converts a passage into a vector" — what does that
+          mean?
         </div>
         <div className="sg-a">
           A vector is not one number. It's a <em>list</em> of numbers —
@@ -1066,15 +1067,15 @@ function ConceptsTab() {
       {CONCEPT_SECTIONS.map((s) => (
         <div
           key={s.id}
-          className={`accordion-item${openId === s.id? " open": ""}`}
+          className={`accordion-item${openId === s.id ? " open" : ""}`}
         >
           <button
             className="accordion-header"
-            onClick={() => setOpenId(openId === s.id? null: s.id)}
+            onClick={() => setOpenId(openId === s.id ? null : s.id)}
           >
             <span>{s.label}</span>
             <span className="accordion-icon">
-              {openId === s.id? "▲": "▼"}
+              {openId === s.id ? "▲" : "▼"}
             </span>
           </button>
           {openId === s.id && (
@@ -1402,8 +1403,8 @@ function FeaturesTab() {
           <div className="cs-body">
             Pneuma can read its own source files mid-conversation via a custom
             Anthropic tool. Sandboxed to <code>server/pneuma/</code>. Allows
-            genuine self-inspection — not pretending to know, looking.
-            Key function: <code>executePneumaFileTool(filepath)</code>.
+            genuine self-inspection — not pretending to know, looking. Key
+            function: <code>executePneumaFileTool(filepath)</code>.
           </div>
         </div>
       </div>
@@ -1426,15 +1427,14 @@ function FeaturesTab() {
         <div className="cs-number">08</div>
         <div className="cs-content">
           <div className="cs-title">
-            Inner Monologue — <FileRef name="innerMonologue.js" />
+            Pre-Response Debate — <FileRef name="preResponseDebate.js" />
           </div>
           <div className="cs-body">
             Before every response, a hidden dialectical process runs: selects
             which archetypes are rising vs. receding, forms a hypothesis about
-            what you need (vs. what you asked for), sometimes
-            interrupts itself with doubt. Never shown — but shapes everything
-            that comes after. Key function:{" "}
-            <code>generateInnerMonologue()</code>.
+            what you need (vs. what you asked for), sometimes interrupts itself
+            with doubt. Never shown — but shapes everything that comes after.
+            Key function: <code>generateInnerMonologue()</code>.
           </div>
         </div>
       </div>
@@ -1514,8 +1514,8 @@ function FeaturesTab() {
           <div className="cs-body">
             Time-decaying activation weights. Recent successful activations
             boost an archetype's weight. Over sessions, a default voice emerges
-            from what worked — not hardcoded, earned through use. Key
-            function: <code>updateMomentum(archetypeName, score)</code>.
+            from what worked — not hardcoded, earned through use. Key function:{" "}
+            <code>updateMomentum(archetypeName, score)</code>.
           </div>
         </div>
       </div>
@@ -1795,7 +1795,7 @@ export default function HowPneumaWorks({ onBack }) {
         {TABS.map((t) => (
           <button
             key={t.key}
-            className={`tab-button${activeTab === t.key? " active": ""}`}
+            className={`tab-button${activeTab === t.key ? " active" : ""}`}
             onClick={() => setActiveTab(t.key)}
           >
             {t.label}

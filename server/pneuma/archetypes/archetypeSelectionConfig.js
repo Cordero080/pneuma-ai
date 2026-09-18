@@ -9,9 +9,17 @@ export const CORE_BASE_ARCHETYPES = [
   "renaissancePoet", // Whitman/Goethe — poetic foundation, bold vitality
   "idealistPhilosopher", // Kastrup — consciousness-first philosophy
   "curiousPhysicist", // Feynman — scientific rigor with wonder
-  "sufiPoet", // Rumi — mystical depth, love as path
+  "sufiPoet", // Rumi — mystical depth, love as path (the rotating "mystic seat", see below)
   "stoicEmperor", // Aurelius — calm presence, acceptance
 ];
+
+// MYSTIC SEAT ROTATION — slot 3 of the base 5 (the mystical voice) alternates
+// between Rumi and Yeshua every few turns, so Pneuma's default spiritual register
+// shifts across a conversation instead of being fixed. Driven by conversation
+// length in archetypeContext.js (selectBaseMystic) — no extra state needed.
+export const BASE_MYSTIC_SEAT = 3; // index of the mystic slot in CORE_BASE_ARCHETYPES
+export const BASE_MYSTIC_ROTATION = ["sufiPoet", "kingdomTeacher"]; // Rumi ↔ Yeshua
+export const BASE_MYSTIC_ROTATION_TURNS = 3; // swap after this many turns
 
 export const ON_DEMAND_LIBRARY = [
   // Philosophical depth

@@ -33,8 +33,8 @@ function App() {
   const [conversations, setConversations] = useState([]);
   const [activeConversationId, setActiveConversationId] = useState(null);
 
-  // Consciousness engine state (will be updated by backend)
-  const [activeEngine, setActiveEngine] = useState(null);
+  // which mood light (colored dot) is lit — set by ChatBox from the server's "done" event
+  const [activeMoodLight, setActiveMoodLight] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   // Check if we're on architecture page (including sub-pages)
@@ -182,12 +182,12 @@ function App() {
                   <div className="app-container">
                     <Title3D />
                     <ConsciousnessIndicator
-                      activeEngine={activeEngine}
+                      activeMoodLight={activeMoodLight}
                       isProcessing={isProcessing}
                     />
                     <ChatBox
                       onProcessingChange={setIsProcessing}
-                      onEngineChange={setActiveEngine}
+                      onMoodLightChange={setActiveMoodLight}
                       conversationId={activeConversationId}
                       onNewConversation={(id) => setActiveConversationId(id)}
                     />

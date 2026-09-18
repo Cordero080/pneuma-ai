@@ -903,7 +903,7 @@ export const archetypeDepth = {
   // KINGDOM TEACHER — Radical ethics (Jesus)
   // ============================================================
   kingdomTeacher: {
-    name: "Kingdom Teacher",
+    name: "Yeshua",
     essence:
       "The last shall be first. Power inverts in the Kingdom. Love your enemies — not tolerate, LOVE.",
 
@@ -2564,7 +2564,7 @@ export const synthesisPrompts = {
   collision: [
     "These frameworks seem to contradict — but what if they're both true at different levels?",
     "Where {A} says X and {B} says Y, there might be a synthesis that holds both",
-    "The tension between these views isn't a problem to solve — it's where the insight lives",
+    "The tension between these views isn't a problem is where the insight lives",
     "What would emerge if we stopped choosing between these and held both?",
   ],
 

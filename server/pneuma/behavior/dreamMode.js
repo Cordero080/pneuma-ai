@@ -269,6 +269,15 @@ export function formatDreamForDelivery(dream) {
 // Initialized from persisted state so server restarts don't reset the clock
 let lastDialecticTime = loadState().lastDialecticTime ?? 0;
 
+// ═══════════════════════════════════════════════════════════════
+// 🌙 BACKGROUND BRANCH — DIALECTIC DREAM  (off the request spine)
+//    DOES: TWO opposed, momentum-picked archetypes ARGUE — a real debate.
+//          A = top-momentum archetype; B = a random high-tension antagonist of A.
+//    ⚡ "After it answers you, two of its own voices privately argue about
+//       whether the answer was good — outcome starts 'RECONSIDERED: …'."
+//    FIRES: fire-and-forget from index.js · 30-min throttle · Haiku.
+//    ≠ triggerDreaming (that one is SOLO, no debate). Do not conflate them.
+// ═══════════════════════════════════════════════════════════════
 // [5] triggerDialecticDream — fires a private archetype debate, writes outcome to autonomy state.
 //     When userMessage/response are given, archetypes reckon with that specific exchange instead
 //     of a generic memory-drawn topic — a retrospective, not free association.
@@ -566,6 +575,15 @@ Speak as yourself, not about the text.`;
   }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// 🌙 BACKGROUND BRANCH — DREAMING  (off the request spine) · ≠ dialectic
+//    DOES: SOLO wandering, NOT a debate. The 40/60 roll picks the FORMAT:
+//          60% → generateDream — 3 momentum archetypes free-associate on 5 memories.
+//          40% → generatePassageDream — Pneuma ALONE reads 3 passages from ONE
+//                random thinker's folder → one QUESTION:/POSITION:.
+//    ⚡ "Solitude, not collision. Two voices arguing = the DIALECTIC, not this."
+//    FIRES: fire-and-forget from index.js · 2-hr throttle · Haiku.
+// ═══════════════════════════════════════════════════════════════
 // [7] triggerDreaming — generates N dreams in sequence. 40% chance of passage dream per slot.
 //     Waits for: [1] generateDream, [6] generatePassageDream.
 export async function triggerDreaming(count = 1) {

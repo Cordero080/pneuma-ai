@@ -111,15 +111,15 @@ export const FILE_REGISTRY = {
     keyInsight:
       "This is the seed layer of the user model. longTermMemory.js builds dynamically on top of it. Together they form a two-layer profile: static (who you are) + dynamic (what Pneuma has learned).",
   },
-  "innerMonologue.js": {
-    path: "server/pneuma/behavior/innerMonologue.js",
-    role: "Two-layer pre-response cognition: real Haiku LLM call with collision→compression protocol, plus template dialectic layer.",
+  "preResponseDebate.js": {
+    path: "server/pneuma/behavior/preResponseDebate.js",
+    role: "Two-layer pre-response ARCHETYPE DEBATE (renamed from innerMonologue.js — it's a debate, not a monologue): real Haiku LLM call with collision→compression protocol, plus a template dialectic fallback layer.",
     mainFunction:
-      "generatePreThinking(message, archetypes, context) + generateInnerMonologue(message, context)",
+      "generatePreThinking(message, archetypes, context) + generatePreThinkingFallback(message, context)",
     whatItDoes:
-      "Layer 1 — generatePreThinking(): calls Claude Haiku with active archetypes, runs the collision→compression protocol (every concept treated as a philosophical object; output must be structurally surprising + philosophically dense + linguistically economical), produces the EMERGENT block. Layer 2 — generateInnerMonologue(): template-based dialectic; rising vs. receding voices, hypothesis about the user's underlying need, 40% chance of self-interruption. Both layers inject into the system prompt before the main Claude call.",
+      "Layer 1 — generatePreThinking(): calls Claude Haiku with active archetypes, runs the collision→compression protocol (every concept treated as a philosophical object; output must be structurally surprising + philosophically dense + linguistically economical), produces the EMERGENT block. Layer 2 — generatePreThinkingFallback(): template-based dialectic; rising vs. receding voices, hypothesis about the user's underlying need, 40% chance of self-interruption. Both layers inject into the system prompt before the main Claude call.",
     flowChain:
-      "fusion.js → generatePreThinking() [Haiku LLM call, collision protocol] → generateInnerMonologue() [template] → both injected into llm.js context block before the main Claude response",
+      "fusion.js → generatePreThinking() [Haiku LLM call, collision protocol] → generatePreThinkingFallback() [template] → both injected into llm.js context block before the main Claude response",
     direction: "REQUEST",
     directionNote:
       "Runs on every non-trivial message. Output is structured internal cognition, not a response.",
@@ -147,7 +147,7 @@ export const FILE_REGISTRY = {
     whatItDoes:
       "Persists open questions Pneuma is sitting with, memories it chose to keep (with reasoning), things it noticed it lost, defended preferences, and errors it was corrected on. This state is loaded into the inner monologue context on each request.",
     flowChain:
-      "fusion.js → loadAutonomyState() → injected into innerMonologue context → updated by dreamMode.js and correction detection",
+      "fusion.js → loadAutonomyState() → injected into preResponseDebate context → updated by dreamMode.js and correction detection",
     direction: "REQUEST + RESPONSE",
     directionNote:
       "Loads at request start, updated asynchronously after responses and dreams.",

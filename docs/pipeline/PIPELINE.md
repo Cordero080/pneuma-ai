@@ -73,7 +73,7 @@ If he asks a tangent question mid-sequence, answer it (or explicitly log it as d
 
 Nothing happens yet.
 
-**Server HTTP layer (refactored 2026-08).** `index.js` (~414 lines, down from 546) is now just middleware + route mounting + startup. `POST /chat` still enters here and calls `pneumaRespond()`, but the transport concerns are split out:
+**Server HTTP layer (refactored 2026-08).** `index.js` (~328 lines, down from 546) is now just middleware + route mounting + startup. `POST /chat` still enters here and calls `pneumaRespond()`, but the transport concerns are split out:
 - `routes/convRoutes.js` — Express Router holding the 3 `/conversations` routes (list / get / delete).
 - `stores/conversations.js` — data-access layer (`readAll` / `getById` / `remove`); the only place that touches `conversations.json`. Routes no longer call `fs` directly.
 - `lib/sse.js` — `sse(res)` helper that owns the `text/event-stream` headers + `data: …` event framing; used by the `/chat` stream.
@@ -94,7 +94,7 @@ The response to the user is not a debate. The archetypes fuse into one unified r
 - `triggerDialecticDream(userMessage, response)` picks the debate pair from state, not at random: the **top-momentum archetype** (`getTopArchetypes(3)[0]`) plus a **random highest-tension antagonist** of it (`getHighTensionPairs`). Passing the exchange flips it into retrospective mode (argue about the specific answer, not the topic).
 - `triggerDreaming(count)` is the between-session generator: for each dream, **40% `generatePassageDream()`** (grounded in a retrieved RAG passage) / **60% `generateDream()`** (free inter-archetype dialogue), 1s apart, results stored for later delivery.
 
-Output is stored in MongoDB and delivered the next time the app opens. This is how Pneuma accumulates internal dialogue between sessions — not reacting to the user in the moment, but no longer disconnected from what was actually said either.
+Output is stored in `data/pneuma_dreams.json` (local JSON, last 50 — NOT MongoDB) and delivered the next time the app opens. This is how Pneuma accumulates internal dialogue between sessions — not reacting to the user in the moment, but no longer disconnected from what was actually said either.
 
 **Archetypes added: none.**
 
@@ -150,10 +150,12 @@ These two functions are independent. The dream is not a continuation of the resp
 - Renaissance Poet — Whitman/Goethe — poetic foundation, bold vitality
 - Idealist Philosopher — Kastrup — consciousness-first philosophy
 - Curious Physicist — Feynman — scientific rigor with wonder
-- Sufi Poet — Rumi — mystical depth, love as path
+- Sufi Poet — Rumi **/ Yeshua** — the "mystic seat" (slot 4), which **rotates** (see below) — mystical depth, love as path
 - Stoic Emperor — Aurelius — calm presence, acceptance
 
 **Archetypes added: 5. Always.**
+
+**Mystic-seat rotation (added 2026-09):** slot 4 is not fixed. It alternates between **Rumi** (`sufiPoet`) and **Yeshua** (`kingdomTeacher` — Jesus of Nazareth, display name is set to "Yeshua") **every 3 turns**, so Pneuma's default spiritual register shifts over a conversation instead of being fixed. Driven by `conversationLength` in `selectBaseMystic()` (`archetypeContext.js`): turns 0–2 Rumi, 3–5 Yeshua, 6–8 Rumi, … No stored counter — the turn count rides in with the request. Config lives in `archetypeSelectionConfig.js` (`BASE_MYSTIC_SEAT`, `BASE_MYSTIC_ROTATION`, `BASE_MYSTIC_ROTATION_TURNS`). Note: when Yeshua holds the seat, Rumi can still re-enter as an intent-driven addition if `numinous > 0.3`.
 
 ---
 
@@ -548,6 +550,39 @@ Net effect: over weeks, Pneuma's default personality slowly shifts toward how th
 
 ---
 
+## Dream subsystem — deep dive (dialectic vs dreaming vs baseline)
+
+All three fire **fire-and-forget** from `index.js` after the reply is sent (they never block the user's response). All run on **Haiku** (`MODELS.dream`). Source: `server/pneuma/behavior/dreamMode.js`. Each has its own throttle so they don't run every message.
+
+| Trigger | Throttle | What it is | Who "argues" / what it reads | Output |
+| --- | --- | --- | --- | --- |
+| `triggerDialecticDream(userMessage, response)` | **30 min** (`lastDialecticTime`) | **Two archetypes debate.** A real dialectic between two opposed voices. | **archetypeA** = top-momentum archetype (`getTopArchetypes(3)[0]`); **archetypeB** = a *random* pick from A's high-tension antagonists (`getHighTensionPairs(A)`). Uses their `essence` from `archetypeDepth`. | A 3-line dialogue + an `[OUTCOME]` line. |
+| `triggerDreaming(count)` | **2 hr** (`REGULAR_DREAM_INTERVAL`, in `index.js`) | **Solo wandering**, not a debate. Per dream: **40%** `generatePassageDream()`, **60%** `generateDream()`. | See both below. | Stored dream, delivered next app open. |
+| `triggerBaselineEvolution()` | **1 week** (`ONE_WEEK`) | Slow identity drift. Not a dream — reshapes Pneuma's resting state. | `analyzeMemoryPatterns()` reads **25** broad vector memories, asks Haiku which intent categories dominate. | Nudges `baselineTargets` in `state.js`. |
+
+### The key difference — dialectic vs dreaming
+
+- **Dialectic = collision.** Two *specifically chosen opposed* archetypes (top-momentum + its antagonist) reckon with each other. It has a winner-less structure: the outcome is `RECONSIDERED:` (retrospective mode), or `UNRESOLVED:` / `POSITION:` (generic mode).
+- **Dreaming = solitude.** No debate. Either Pneuma reads a random thinker (passage dream) or free-associates on recent memories (regular dream). Output is a single `QUESTION:` or `POSITION:`.
+
+### `triggerDialecticDream` in detail
+
+- **Two modes, decided by whether the real exchange was passed** (`isRetrospective = Boolean(userMessage && response)`):
+  - **Retrospective (normal path):** the two archetypes argue about **the actual answer Pneuma just gave** — what it missed, what one would've said differently. Outcome begins `RECONSIDERED: {sharper thing Pneuma would say now}`. Model: Haiku, `max_tokens: 450`, `temp 0.88`.
+  - **Generic (fallback, no exchange available):** they argue a **topic** pulled from 3 recent memories. Outcome begins `UNRESOLVED:` or `POSITION:`.
+- **Archetype selection is momentum-driven, not embedding-driven** — this is different from the live response, which picks by semantic match. Here A is simply "whoever's been most active lately," B is a random rival of A.
+
+### `triggerDreaming` → its two dream generators
+
+- **`generateDream()` (60%)** — picks 1 of **4 dream types** (`synthesis`, `poetry`, `question`, `memory_echo`), pulls the **top 3 momentum archetypes** + **5 recent memories**, fills the type's template, calls Haiku (`max_tokens: 300`, `temp 0.9`). Keeps the last 50 dreams.
+- **`generatePassageDream()` (40%)** — picks a **random thinker folder** from `data/archetype_knowledge/`, reads **3 random passages**, and Pneuma responds with exactly one `QUESTION:` or `POSITION:` (Haiku, `max_tokens: 150`, `temp 0.85`). This is the one dream grounded in real source text rather than memory.
+
+### Why this matters (interview framing)
+
+The dreams are how Pneuma **accumulates internal life between sessions** — it's not reacting to the user, it's metabolizing what was said. The dialectic is the "cool" one: after answering you, two of its own voices privately argue about whether the answer was good, and the `RECONSIDERED:` outcome is genuine self-critique with **ownership** (it argued about something it actually said), unlike the older free-floating dreams that stay caveated.
+
+---
+
 ## Complete archetype addition summary
 
 | Step                       | What runs                                                                               | Archetypes added                                                           |
@@ -555,10 +590,10 @@ Net effect: over weeks, Pneuma's default personality slowly shifts toward how th
 | Step 1                     | Message arrives                                                                         | 0                                                                          |
 | Step 2                     | Behavioral guards                                                                       | 0                                                                          |
 | Step 3 — Base 5            | Always active                                                                           | 5                                                                          |
-| Step 3 — Mechanism 2 Job 2 | Tone boost (30% chance)                                                                 | pushes 0 or 1 onto `coreBase` — **0 reach final pool, always crowded out** |
-| Step 3 — Mechanism 2 Job 1 | Intent scoring (Jung/Beck/Rumi/Liminal/Trickster)                                       | pushes 0–5 onto `coreBase` — **0 reach final pool, always crowded out**    |
-| Step 3 — Mechanism 1       | Semantic match (cosine > 0.7)                                                           | qualifies 0 or 1 — **0 reach final pool, always crowded out**              |
-| **POOL CAP**               | `slice(0, 7)` — base 5 pinned first, additions stack on top (commit 9056ad1)            | **base 5 + up to 2 additions (+ up to 2 shadows after)**                   |
+| Step 3 — Mechanism 2 Job 2 | Tone boost (30% chance)                                                                 | pushes 0 or 1 onto `coreBase` — **reaches the pool if it lands in one of the 2 shared post-base slots** |
+| Step 3 — Mechanism 2 Job 1 | Intent scoring (Trickster 12% / Jung / Beck / Liminal; Rumi is already base, so no-op)  | pushes 0–4 onto `coreBase` — **first 2 additions in push order survive** (Trickster is checked first, so it gets priority when it fires) |
+| Step 3 — Mechanism 1       | Semantic match (cosine > 0.7)                                                           | qualifies 0 or 1, appended **last** — **reaches the pool only if a slot remains** (first to be squeezed out) |
+| **POOL CAP**               | `slice(0, 7)` — base 5 pinned first, all additions stack on top and **share 2 slots** (commit 9056ad1) | **base 5 + up to 2 additions total (+ up to 2 shadows after)**             |
 | Step 3 — Mechanism 3       | Shadow pairing (up to 2 total) — runs after the cap, unaffected by it                   | 0, 1, or 2                                                                 |
 | Step 3 — Mechanism 4       | Maximum distance mode (if fired) — wipes `coreBase`, sets pair + Liminal Architect | **3 core; shadow loop still runs → up to 5** |
 | Step 4                     | archetypeRAG.js                                                                         | 0 (passages only)                                                          |

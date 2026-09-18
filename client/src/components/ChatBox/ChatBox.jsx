@@ -134,7 +134,7 @@ const MessageRow = memo(function MessageRow({
 
 function ChatBox({
   onProcessingChange,
-  onEngineChange,
+  onMoodLightChange,
   conversationId,
   onNewConversation,
 }) {
@@ -412,7 +412,7 @@ function ChatBox({
     Runs when you click "Send" or press Enter.
     1. Adds user message immediately.
     2. Opens SSE stream to /chat — text appears word-by-word as Claude generates it.
-    3. On "done" event, finalizes the message with engine metadata.
+    3. On "done" event, finalizes the message and leaves one mood light lit.
   */
   function attachImageFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
@@ -469,11 +469,14 @@ function ChatBox({
     ]);
 
     onProcessingChange?.(true);
-    const engines = ["memory", "archetype", "reflection", "synthesis"];
-    let engineIndex = 0;
-    const engineCycle = setInterval(() => {
-      onEngineChange?.(engines[engineIndex % engines.length]);
-      engineIndex++;
+    // CASCADE: while Pneuma is thinking, light the 4 dots in a loop (decorative,
+    // every 200ms) so the indicator feels alive. This is cleared on "done" below,
+    // where the server's tone picks the ONE dot that stays lit.
+    const moodLights = ["memory", "archetype", "reflection", "synthesis"];
+    let moodLightIndex = 0;
+    const moodLightCycle = setInterval(() => {
+      onMoodLightChange?.(moodLights[moodLightIndex % moodLights.length]);
+      moodLightIndex++;
     }, 200);
 
     // Add a placeholder AI message that we'll build up chunk by chunk
@@ -574,8 +577,11 @@ function ChatBox({
             });
           } else if (event.type === "done") {
             isStreaming.current = false;
-            clearInterval(engineCycle);
-            onEngineChange?.(event.engine || null);
+            // FINAL: stop the cascade and leave ONE dot lit — the server's
+            // modeToMoodLight table mapped this reply's tone to event.moodLight
+            // (casual → null → no dot).
+            clearInterval(moodLightCycle);
+            onMoodLightChange?.(event.moodLight || null);
             if (event.sessionId) {
               sessionIdRef.current = event.sessionId;
               // Adopt the server's REAL conversation id. Without this, the next
@@ -597,12 +603,12 @@ function ChatBox({
               return next;
             });
             setTimeout(() => {
-              onEngineChange?.(null);
+              onMoodLightChange?.(null);
               onProcessingChange?.(false);
             }, 1500);
           } else if (event.type === "error") {
             isStreaming.current = false;
-            clearInterval(engineCycle);
+            clearInterval(moodLightCycle);
             setMessages((prev) => {
               const next = [...prev];
               const idx = aiMsgIndex.current;
@@ -616,16 +622,16 @@ function ChatBox({
               return next;
             });
             onProcessingChange?.(false);
-            onEngineChange?.(null);
+            onMoodLightChange?.(null);
           }
         }
       }
     } catch (error) {
       isStreaming.current = false;
       console.error("Error talking to backend:", error);
-      clearInterval(engineCycle);
+      clearInterval(moodLightCycle);
       onProcessingChange?.(false);
-      onEngineChange?.(null);
+      onMoodLightChange?.(null);
       setMessages((prev) => {
         const next = [...prev];
         const idx = aiMsgIndex.current;

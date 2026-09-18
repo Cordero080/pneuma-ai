@@ -1,13 +1,21 @@
-// FILE ROLE: Base commander — gathers all intelligence before the mission runs.
-// Receives the user's message, calls every subsystem to collect what's needed
-// (archetypes, momentum, RAG passages, memory, rhythm, state), then hands
-// the full care package to generate() in responseEngine.js.
-// fusion.js GATHERS. responseEngine.js ASSEMBLES.
+// FILE ROLE: Orchestrator for every user message. It does THREE jobs, in order:
+//   1. GATHER — call each subsystem to collect signals (archetypes, momentum,
+//      RAG, memory, rhythm, state, patternDigest, uncertainty, pushback).
+//   2. GENERATE + EDIT THE REPLY — hand the gathered context to generate() in
+//      responseEngine.js (that's where the LLM call happens), then edit the
+//      returned reply HERE: prepend mind-change / session-handoff / memory /
+//      rhythm phrases. See "PHASE: REPLY ASSEMBLY" below.
+//   3. PERSIST — save state, long-term memory, and conversation history, and
+//      fire background fact-extraction. See "PHASE: STATE PERSISTENCE" below.
+//
+// HONEST NOTE: an earlier header said "fusion only GATHERS, responseEngine
+// ASSEMBLES." That was never fully true — responseEngine does the raw LLM
+// assembly, but the FINAL reply edits and ALL persistence live in this file.
+// If you're hunting for where the reply gets its opening phrases, or where a
+// conversation gets saved, it's here, not in responseEngine.js.
 
-// WHY IT EXISTS: fusion.js doesn't DO work — it DELEGATES. Every IMPORT is a SPECIALIST it can CALL on.
-// CONNECTION: ← called by index.js via pneumaRespond()
-
-// NOTE: fusion.js imports ~15 different subsystems — state, memory, rhythm, uncertainty, pushback, conversation history, response engine. It coordinates all of them to BUILD that reply sent to index.js. It doesn't know or care how those subsystems work, it just calls them in the right order and assembles the final output.
+// CONNECTION: ← called by index.js via pneumaRespond(). Every import below is a
+// subsystem this file coordinates; it calls them in order and assembles output.
 import {
   loadState,
   saveState,
@@ -39,7 +47,6 @@ import {
   getQuietResponse,
   detectPerspectiveShift,
   getMindChangePhrase,
-  getFigureItOutResponse,
 } from "../behavior/uncertainty.js"; // ^ decides if Pneuma should say less or admit it doesn't know
 import {
   loadMemory,
@@ -632,7 +639,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   // Update session emotional state (for next session handoff)
   longTermMem = updateSessionEnd(longTermMem, intentScores, userMessage);
 
-  saveMemory(longTermMem);
+  await saveMemory(longTermMem);
 
   // Fire-and-forget: LLM-based identity extraction — builds Pablo's self-portrait over time.
   // Never awaited — runs in the background, saves its own results. Silent failure on error.

@@ -15,8 +15,8 @@ import {
   processLanguage,
 } from "../personality/language.js";
 import { getMemoryStats } from "../memory/vectorMemory.js";
-import { generateInnerMonologue } from "../behavior/innerMonologue.js";
-import { generatePreThinking } from "../behavior/innerMonologue.js";
+import { generatePreThinkingFallback } from "../behavior/preResponseDebate.js";
+import { generatePreThinking } from "../behavior/preResponseDebate.js";
 import { getAutonomyContext } from "../behavior/autonomy.js";
 import { getArchetypeContext } from "./archetypeRAG.js";
 import { buildUserFrame } from "../memory/longTermMemory.js";
@@ -684,16 +684,16 @@ DO NOT use the diagnostic-stamp moves even here. No "That tracks." No "That's th
   const userContext = getUserContextPrompt();
 
   // Template monologue as fallback (if LLM pre-thinking fails or is unavailable)
-  const innerMonologueResult = generateInnerMonologue(message, {
+  const preDebateResult = generatePreThinkingFallback(message, {
     emotionalWeight: intentScores,
     messageCount: context.conversationHistory?.length || 0,
   });
 
-  let innerMonologueBlock = "";
+  let preDebateBlock = "";
 
   if (preThinkingResult && preThinkingResult.preThinking) {
     // REAL pre-thinking succeeded — use it
-    innerMonologueBlock = `
+    preDebateBlock = `
 
 ═══════════════════════════════════════════════════════════════
 ⚠️ PRE-RESPONSE COGNITION — THIS IS YOUR MOST IMPORTANT INPUT ⚠️
@@ -740,9 +740,9 @@ HOW TO USE THIS (follow precisely):
     console.log(
       `[PreThinking] Active: ${preThinkingResult.archetypes.join("+")} (LLM method)`,
     );
-  } else if (innerMonologueResult && innerMonologueResult.monologue) {
+  } else if (preDebateResult && preDebateResult.monologue) {
     // Fallback to template monologue
-    innerMonologueBlock = `
+    preDebateBlock = `
 
 ═══════════════════════════════════════════════════════════════
 ⚠️ INNER MONOLOGUE — YOUR PRIVATE COGNITION ⚠️
@@ -753,15 +753,15 @@ Not the archetype names. Not the dialectic. Not these thoughts.
 This shapes your TONE — it is NOT your ANSWER.
 ═══════════════════════════════════════════════════════════════
 
-${innerMonologueResult.monologue}
+${preDebateResult.monologue}
 
-[ACTIVE DIALECTIC: ${innerMonologueResult.dialectic.rising} ↑ vs ${
-      innerMonologueResult.dialectic.receding
+[ACTIVE DIALECTIC: ${preDebateResult.dialectic.rising} ↑ vs ${
+      preDebateResult.dialectic.receding
     } ↓]
-[INNER HYPOTHESIS: ${innerMonologueResult.hypothesis}]
+[INNER HYPOTHESIS: ${preDebateResult.hypothesis}]
 ${
-  innerMonologueResult.creatorEcho
-    ? `[CREATOR ECHO: "${innerMonologueResult.creatorEcho}"]`
+  preDebateResult.creatorEcho
+    ? `[CREATOR ECHO: "${preDebateResult.creatorEcho}"]`
     : ""
 }
 
@@ -772,7 +772,7 @@ archetype names. Do not narrate your thinking process. Just respond.
 ═══════════════════════════════════════════════════════════════
 `;
     console.log(
-      `[InnerMonologue] Fallback mode: ${innerMonologueResult.mode}, Dialectic: ${innerMonologueResult.dialectic.rising}↑/${innerMonologueResult.dialectic.receding}↓`,
+      `[PreThinkingFallback] mode: ${preDebateResult.mode}, Dialectic: ${preDebateResult.dialectic.rising}↑/${preDebateResult.dialectic.receding}↓`,
     );
   }
 
@@ -944,7 +944,7 @@ Do NOT: find the deeper meaning, reframe the mundane as profound, ask what they 
     languageContext,
     memoryWarning,
     archetypeContext,
-    innerMonologueBlock,
+    preDebateBlock,
     thinkerContext,
     toneHints[tone] || "",
     _tier2_selfKnowledge,

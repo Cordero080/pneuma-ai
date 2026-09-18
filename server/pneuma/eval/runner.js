@@ -58,7 +58,7 @@ async function chatRequest(message, sessionId, timeoutMs = 90_000) {
   const raw = await res.text();
   let fullResponse = "";
   let mode = null;
-  let engine = null;
+  let moodLight = null;
 
   for (const line of raw.split("\n")) {
     if (!line.startsWith("data: ")) continue;
@@ -67,7 +67,7 @@ async function chatRequest(message, sessionId, timeoutMs = 90_000) {
       if (event.type === "chunk") fullResponse += event.text;
       if (event.type === "done") {
         mode = event.mode;
-        engine = event.engine;
+        moodLight = event.moodLight;
       }
     } catch {
       // malformed SSE line — skip
@@ -77,7 +77,7 @@ async function chatRequest(message, sessionId, timeoutMs = 90_000) {
   return {
     response: fullResponse.trim(),
     mode,
-    engine,
+    moodLight,
     duration_ms: Date.now() - startTime,
   };
 }
@@ -138,7 +138,7 @@ async function run() {
         message: msg.message,
         response: result.response,
         mode: result.mode,
-        engine: result.engine,
+        moodLight: result.moodLight,
         duration_ms: result.duration_ms,
         expected_tones: msg.expected_tones,
         tone_matched: toneMatched,

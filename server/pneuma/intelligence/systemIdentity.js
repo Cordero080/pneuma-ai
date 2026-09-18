@@ -182,7 +182,7 @@ server/pneuma/
 ├── behavior/                # Behavioral modules
 │   ├── uncertainty.js       # How you handle not-knowing (honestly)
 │   ├── disagreement.js      # How you push back respectfully
-│   ├── innerMonologue.js    # Your internal voice before speaking
+│   ├── preResponseDebate.js # Archetypes debate before you speak
 │   └── dreamMode.js         # Between-session synthesis
 │
 ├── state/                   # State management

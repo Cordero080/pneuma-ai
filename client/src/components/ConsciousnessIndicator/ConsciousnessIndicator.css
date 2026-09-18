@@ -1,6 +1,6 @@
 /* ============================================
-   CONSCIOUSNESS INDICATOR — Color Nodes
-   Minimal, alive, unobtrusive
+   CONSCIOUSNESS INDICATOR — Mood Lights
+   The 4 colored dots above the chat. Minimal, alive, unobtrusive.
    ============================================ */
 
 .consciousness-indicator {
@@ -12,63 +12,96 @@
   margin-bottom: 8px;
 }
 
-.engines-row {
+.mood-lights-row {
   display: flex;
   gap: 16px;
   align-items: center;
 }
 
-/* Individual node - just a glowing dot */
-.engine-node {
+/* Slot = the hover target around each dot; also anchors the hover label.
+   --mood-light-color is set here (inline, per dot) and inherited by the dot. */
+.mood-light-slot {
+  position: relative;
+  padding: 4px;
+  cursor: default;
+}
+
+/* Hover label — e.g. "archetype · oracular tone". Text comes from data-label
+   on the slot; shown only on hover, floats above the dot, tinted its color. */
+.mood-light-slot::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 150%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--mood-light-color);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.mood-light-slot:hover::after {
+  opacity: 1;
+}
+
+/* Individual light — just a glowing dot */
+.mood-light {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--engine-color);
+  background: var(--mood-light-color);
   opacity: 0.4;
   cursor: default;
   transition: all 0.4s ease;
-  box-shadow: 0 0 4px var(--engine-color);
+  box-shadow: 0 0 4px var(--mood-light-color);
 }
 
-/* Hover - subtle brighten */
-.engine-node:hover {
+/* Hover — subtle brighten */
+.mood-light-slot:hover .mood-light {
   opacity: 0.6;
 }
 
-/* Active engine state - brighter, glowing */
-.engine-node.active {
+/* Active state — the ONE dot the tone lit up: brighter, glowing */
+.mood-light.active {
   opacity: 1;
-  box-shadow: 
-    0 0 8px var(--engine-color),
-    0 0 16px var(--engine-color);
+  box-shadow:
+    0 0 8px var(--mood-light-color),
+    0 0 16px var(--mood-light-color);
   transform: scale(1.2);
 }
 
-/* Processing state - pulsing */
-.consciousness-indicator.processing .engine-node.active {
+/* Processing state — the lit dot pulses while Pneuma thinks */
+.consciousness-indicator.processing .mood-light.active {
   animation: nodePulse 1s ease-in-out infinite;
 }
 
-.consciousness-indicator.processing .engine-node:not(.active) {
+.consciousness-indicator.processing .mood-light:not(.active) {
   opacity: 0.2;
 }
 
 @keyframes nodePulse {
-  0%, 100% {
-    box-shadow: 
-      0 0 8px var(--engine-color),
-      0 0 16px var(--engine-color);
+  0%,
+  100% {
+    box-shadow:
+      0 0 8px var(--mood-light-color),
+      0 0 16px var(--mood-light-color);
     transform: scale(1.2);
   }
   50% {
-    box-shadow: 
-      0 0 12px var(--engine-color),
-      0 0 24px var(--engine-color);
+    box-shadow:
+      0 0 12px var(--mood-light-color),
+      0 0 24px var(--mood-light-color);
     transform: scale(1.4);
   }
 }
 
-/* Processing bar - minimal */
+/* Processing bar — minimal */
 .processing-bar {
   width: 60px;
   height: 2px;

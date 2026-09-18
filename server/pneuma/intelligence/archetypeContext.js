@@ -34,7 +34,19 @@ import {
   CORE_BASE_ARCHETYPES,
   ON_DEMAND_LIBRARY,
   MAXIMUM_DISTANCE_PAIRS,
+  BASE_MYSTIC_SEAT,
+  BASE_MYSTIC_ROTATION,
+  BASE_MYSTIC_ROTATION_TURNS,
 } from "../archetypes/archetypeSelectionConfig.js";
+
+// Picks which mystic holds the base "mystic seat" this turn. Deterministic on
+// conversationLength: turns 0-2 → Rumi, 3-5 → Yeshua, 6-8 → Rumi, … (every
+// BASE_MYSTIC_ROTATION_TURNS turns it flips). No stored counter — the turn count
+// already rides in with the request.
+function selectBaseMystic(conversationLength = 0) {
+  const block = Math.floor(conversationLength / BASE_MYSTIC_ROTATION_TURNS);
+  return BASE_MYSTIC_ROTATION[block % BASE_MYSTIC_ROTATION.length];
+}
 
 const hasApiKey =
   process.env.ANTHROPIC_API_KEY &&
@@ -241,6 +253,9 @@ export async function buildArchetypeContext(
   // ---- PHASE: TIER 1 CORE BASE SELECTION
   const coreBase = [...CORE_BASE_ARCHETYPES];
 
+  // Rotate the mystic seat (Rumi ↔ Yeshua) by how deep the conversation is.
+  coreBase[BASE_MYSTIC_SEAT] = selectBaseMystic(conversationLength);
+
   // TRICKSTER: checked first so it isn't crowded out of the 2 bonus seats by
   // tone-boost/Jung/Beck/Rumi/Liminal Architect firing before it gets a turn.
   // Trickster (Carlin/Hicks/Pryor) punches at IDEAS not people — sardonic precision,
@@ -395,7 +410,7 @@ export async function buildArchetypeContext(
   const finalCoreBase = maxDistanceMode
     ? coreBase
     : [
-        ...CORE_BASE_ARCHETYPES,
+        ...coreBase.slice(0, CORE_BASE_ARCHETYPES.length), // rotated base 5 — mystic seat may be Yeshua
         ...new Set([...additions, ...suggestedArchetypes.slice(0, 1)]),
       ].slice(0, 7);
 

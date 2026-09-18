@@ -219,6 +219,10 @@ export function recordExchange(
 // FINALIZING & SAVING
 // ============================================================
 
+// ⚠️ DEAD CODE (flagged in audit 2026-09-11): not called anywhere. It also holds
+// the memory-DISTILLATION step (distillConversation → long-term memory), which
+// therefore never runs. Decide: wire this in, or delete it. The live save path is
+// saveCurrentConversation() below, which now carries the same union-merge guard.
 function finalizeConversation(sessionId = null) {
   if (isTestSession(sessionId)) return;
   const s = getOrCreateSession(sessionId);
@@ -294,7 +298,7 @@ function finalizeConversation(sessionId = null) {
     history.conversations.push(s.conversation);
   }
 
-  // Keep last 100 conversations (prevent unbounded growth)
+  // Keep last 1000 conversations (prevent unbounded growth)
   if (history.conversations.length > 1000) {
     history.conversations = history.conversations.slice(-1000);
   }
@@ -325,17 +329,43 @@ export function saveCurrentConversation(sessionId = null) {
 
   const history = loadHistory();
 
-  // Find and update existing, or add new
   const existingIndex = history.conversations.findIndex(
     (c) => c.id === toSave.id,
   );
   if (existingIndex >= 0) {
-    history.conversations[existingIndex] = toSave;
+    // FAIL-SAFE union (was a blind overwrite): merge on-disk + in-memory
+    // exchanges, deduped by timestamp+text, so a short/stale in-memory copy can
+    // never shrink a fuller saved conversation. A save can only ADD, never lose.
+    const onDisk = history.conversations[existingIndex];
+    const seen = new Set();
+    const mergedExchanges = [
+      ...(onDisk.exchanges || []),
+      ...(toSave.exchanges || []),
+    ]
+      .filter((e) => {
+        const key = `${e.timestamp || ""}|${(e.user || "").slice(0, 60)}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
+    const startedAt =
+      new Date(onDisk.startedAt || 0) < new Date(toSave.startedAt || 0)
+        ? onDisk.startedAt
+        : toSave.startedAt || onDisk.startedAt;
+    history.conversations[existingIndex] = {
+      ...onDisk,
+      ...toSave,
+      startedAt,
+      endedAt: toSave.endedAt || onDisk.endedAt,
+      exchanges: mergedExchanges,
+      messageCount: mergedExchanges.length,
+    };
   } else {
     history.conversations.push(toSave);
   }
 
-  // Keep last 100 conversations
+  // Keep last 1000 conversations
   if (history.conversations.length > 1000) {
     history.conversations = history.conversations.slice(-1000);
   }
@@ -639,6 +669,9 @@ export function getCurrentExchanges(count = 5, sessionId = null, maxLen = 200) {
 
   return s.conversation.exchanges.slice(-count).map((ex) => ({
     user: (ex.user || "").slice(0, maxLen),
+    // orpheus = legacy field name for pneuma's reply (pre-rename). Kept as a
+    // fallback so conversations saved under the old schema still read correctly.
+    // (Same legacy fallback also appears in extractTopics + searchConversations.)
     pneuma: (ex.pneuma || ex.orpheus || "").slice(0, maxLen),
     timestamp: new Date(ex.timestamp).getTime(),
   }));

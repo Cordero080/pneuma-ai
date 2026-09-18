@@ -127,7 +127,7 @@ export const TERM_REGISTRY = {
   "pre-thinking": {
     what: "A real LLM call that runs before the main response — archetypes react to the message under the collision→compression protocol and produce an emergent insight that shapes how the final response is framed.",
     inPneuma:
-      "generatePreThinking() in innerMonologue.js calls Claude Haiku with active archetypes and the user's message. The collision→compression protocol runs on every message — every concept is treated as a philosophical object, and the output (called the EMERGENT block) must be structurally surprising, philosophically dense, and linguistically economical. A second layer, generateInnerMonologue(), always runs after and adds the template-based dialectic (rising/receding voices, hypothesis, mode). Both layers inject into the main Claude call — the user never sees them, but they change what Claude writes.",
+      "generatePreThinking() in preResponseDebate.js calls Claude Haiku with active archetypes and the user's message. The collision→compression protocol runs on every message — every concept is treated as a philosophical object, and the output (called the EMERGENT block) must be structurally surprising, philosophically dense, and linguistically economical. A second layer, generatePreThinkingFallback(), always runs after and adds the template-based dialectic (rising/receding voices, hypothesis, mode). Both layers inject into the main Claude call — the user never sees them, but they change what Claude writes.",
   },
   "archetype integration": {
     what: "The system prompt block that tells the LLM how to weave archetype thinking into responses — not as quotes or personas, but as cognitive methods that shape reasoning.",

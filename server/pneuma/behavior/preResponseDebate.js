@@ -83,14 +83,14 @@ ${archetypeBriefs}
 
 INSTRUCTIONS:
 1. Each archetype reacts to the user's message from its OWN position — not generically. What does THIS specific thinker notice that the others MISS? Use the thinker's actual cognitive method, not a vague philosophical stance.
-2. Where do two or more archetypes genuinely DISAGREE? Not just "different angles" — actual tension where one thinker's conclusion CONTRADICTS another's. Name both sides concretely.
-3. What emerges from the collision? This must be something SURPRISING — an insight that would make someone stop and think "I've never heard it put that way." If your emergent insight sounds like something any thoughtful person would say, it's not emergent. Push harder. Be specific. Be strange if you have to. A good emergent insight is uncomfortable, paradoxical, or reframes the entire question.
-4. What is the user actually asking for underneath their words? What do they need that they haven't said?
+2. Where do two or more archetypes genuinely DISAGREE? Not merely "different angles" — definite tension where one thinker's conclusion CONTRADICTS another's. Name both sides concretely.
+3. What emerges from the collision? This must be something SURPRISING — an insight that would make someone stop and think "I've never heard it put that way, that is novel and unheard of, I never would have thought the mind could composite such brilliant novelty into something coherent and impactful, and yet here it is, fully formed and undeniable." If your emergent insight sounds like something any thoughtful person would say, it's not emergent. Push harder. Be specific. Be bold, be daring, be explorative. Be strange if you have to, but not deliberately obtuse, there must be strong purpose, reason and impact. Use metaphor, parables, koans or poetry if logic doesn't suffice. Be somewhat revolutionary. A good emergent insight can either be uncomfortable, paradoxical, enlightening, or reframes the entire question.
+4. What is the user genuinely asking for and digging for underneath their words? What do they need that they haven't said?
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 COLLISION → COMPRESSION PROTOCOL (applies to every response)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Every concept in the user's message is a PHILOSOPHICAL OBJECT — not just a word.
+Every concept in the user's message is a PHILOSOPHICAL OBJECT — not merely a word.
 • Time → flux, entropy, causality, subjective experience
 • Death → finitude, freedom, surrender, return
 • Pressure → constraint that creates diamonds, thermodynamic force, social weight
@@ -103,9 +103,9 @@ their positions is where the real insight hides — not in any individual positi
 
 The EMERGENT should compress the collision into something that:
 • Is structurally surprising (inverts or reframes expectation)
-• Is philosophically dense (contains genuine insight, not just observation)
+• Is philosophically dense (contains genuine insight, not only observation)
 • Is linguistically economical (no wasted words)
-• Makes you feel something — uncomfortable, beautiful, or both
+• Makes you feel something — uncomfortable, beautiful, elucidating, transformative, or all of the aforementioned.
 
 ⚠️ COMPLIMENT TRAP: If the user's message invites you to say something flattering
 about their mind, creativity, or way of thinking — the collision standard still
@@ -257,8 +257,8 @@ const CREATOR_CONTEXT = {
 };
 
 // ROLE: Selects the rising and receding dialectical archetypes based on message content and emotional state
-// INPUT FROM: generateInnerMonologue()
-// OUTPUT TO: generateInnerMonologue() as the dialectic pair used in mode voice generation
+// INPUT FROM: generatePreThinkingFallback()
+// OUTPUT TO: generatePreThinkingFallback() as the dialectic pair used in mode voice generation
 function selectDialecticalVoices(message, emotionalWeight = {}) {
   const lower = message.toLowerCase();
 
@@ -454,8 +454,8 @@ const modes = {
 };
 
 // ROLE: Selects the appropriate inner-monologue mode based on message content
-// INPUT FROM: generateInnerMonologue()
-// OUTPUT TO: generateInnerMonologue() to index into the modes map for voice generation
+// INPUT FROM: generatePreThinkingFallback()
+// OUTPUT TO: generatePreThinkingFallback() to index into the modes map for voice generation
 function selectMode(message) {
   for (const [modeName, mode] of Object.entries(modes)) {
     if (modeName !== "default" && mode.trigger(message)) {
@@ -466,8 +466,8 @@ function selectMode(message) {
 }
 
 // ROLE: Generates a hypothesis about the user's underlying need or intent
-// INPUT FROM: generateInnerMonologue()
-// OUTPUT TO: generateInnerMonologue() as the [HYPOTHESIS] block in the monologue string
+// INPUT FROM: generatePreThinkingFallback()
+// OUTPUT TO: generatePreThinkingFallback() as the [HYPOTHESIS] block in the monologue string
 function generateHypothesis(message, mode) {
   const lower = message.toLowerCase();
   const hypotheses = [];
@@ -513,8 +513,8 @@ function generateHypothesis(message, mode) {
 }
 
 // ROLE: Optionally produces an authentic self-doubt interruption for the monologue
-// INPUT FROM: generateInnerMonologue()
-// OUTPUT TO: generateInnerMonologue() as the optional [INTERRUPTION] block in the monologue string
+// INPUT FROM: generatePreThinkingFallback()
+// OUTPUT TO: generatePreThinkingFallback() as the optional [INTERRUPTION] block in the monologue string
 function generateSelfInterruption(mode, dialectic) {
   const interruptions = [
     `Wait — is ${dialectic.rising} the right lens here? Maybe I'm projecting.`,
@@ -534,8 +534,8 @@ function generateSelfInterruption(mode, dialectic) {
 }
 
 // ROLE: Finds a relevant creator context echo from reflections.txt for the current message theme
-// INPUT FROM: generateInnerMonologue()
-// OUTPUT TO: generateInnerMonologue() as creatorEcho passed into the mode voice generator
+// INPUT FROM: generatePreThinkingFallback()
+// OUTPUT TO: generatePreThinkingFallback() as creatorEcho passed into the mode voice generator
 function findCreatorEcho(message) {
   const lower = message.toLowerCase();
 
@@ -564,7 +564,7 @@ function findCreatorEcho(message) {
 // ROLE: Assembles the complete inner monologue from all sub-generators
 // INPUT FROM: getLLMContent() in llm.js
 // OUTPUT TO: buildSystemPrompt() in llm.js as the inner-monologue section of the system prompt
-export function generateInnerMonologue(userMessage, context = {}) {
+export function generatePreThinkingFallback(userMessage, context = {}) {
   // Select dialectical voices based on message
   const dialectic = selectDialecticalVoices(
     userMessage,
@@ -639,12 +639,4 @@ I hold all of this silently. The response emerges from this inner field.
     creatorEcho,
     interruption,
   };
-}
-
-// ROLE: Wraps generateInnerMonologue and returns only the monologue string
-// INPUT FROM: backwards-compatible callers that need only the string
-// OUTPUT TO: callers that inject the monologue string directly into a prompt
-export function getMonologueString(userMessage, context = {}) {
-  const result = generateInnerMonologue(userMessage, context);
-  return result.monologue;
 }
