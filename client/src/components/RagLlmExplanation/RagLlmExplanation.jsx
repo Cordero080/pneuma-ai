@@ -73,7 +73,7 @@ const STUDY_SECTIONS = [
                 prompt
               </li>
               <li>
-                <strong>Inner monologue</strong> — pre-response cognition:
+                <strong>Pre-response debate</strong> — pre-response cognition:
                 hypothesis, doubt, mode selection
               </li>
               <li>
@@ -216,7 +216,7 @@ const STUDY_SECTIONS = [
             <br />A casual greeting routes to a lightweight pipeline — no Tier 2
             knowledge blocks, minimal system prompt (~2k tokens). A question
             about the nature of consciousness routes to the full deep pipeline —
-            archetypes, RAG passages, inner monologue, Tier 2 blocks (~18k
+            archetypes, RAG passages, pre-response debate, Tier 2 blocks (~18k
             tokens). Same architecture, completely different token spend.
           </div>
         </div>
@@ -282,7 +282,7 @@ const STUDY_SECTIONS = [
             <br />
             <strong>Tier 1 — Mode routing (responseEngine.js)</strong>
             <br />
-            Casual → short prompt, no RAG, no inner monologue.
+            Casual → short prompt, no RAG, no pre-response debate.
             <br />
             Oracular / shadow / synthesis → full deep pipeline, all subsystems
             active.
@@ -292,8 +292,9 @@ const STUDY_SECTIONS = [
               Tier 2 — Conditional block loading (intentScorer.js)
             </strong>
             <br />
-            Inside the deep pipeline, scores gate which Tier 2 knowledge blocks load. You're already in the pipeline — now you're deciding
-            how heavy the prompt gets.
+            Inside the deep pipeline, scores gate which Tier 2 knowledge blocks
+            load. You're already in the pipeline — now you're deciding how heavy
+            the prompt gets.
           </div>
         </div>
       </>
@@ -437,7 +438,7 @@ const STUDY_SECTIONS = [
             >
               <li>
                 <strong>Tier 1</strong> (~2k tokens, always loaded): Core
-                identity, archetypes, autonomy rules, inner monologue format
+                identity, archetypes, autonomy rules, pre-response debate format
               </li>
               <li>
                 <strong>Tier 2</strong> (conditional): Beck (CBT), Da Vinci,
@@ -974,8 +975,7 @@ const STUDY_SECTIONS = [
 
         <div className="sg-qa">
           <div className="sg-q">
-            Q: How does something emerge from conflict — who causes
-            that?
+            Q: How does something emerge from conflict — who causes that?
           </div>
           <div className="sg-a">
             The tension map identifies the conflict. But emergence doesn't come
@@ -1056,9 +1056,10 @@ const STUDY_SECTIONS = [
             Replaced the single-message call with a proper <code>messages</code>{" "}
             array. The last 6 conversation exchanges are formatted as
             alternating <code>user</code>/<code>assistant</code> turns — the
-            same format Claude's API natively expects. Claude now sees what it said in previous turns and can continue a thought instead
-            of restarting. History was also removed from the system prompt
-            string where it had been injected as compressed text.
+            same format Claude's API natively expects. Claude now sees what it
+            said in previous turns and can continue a thought instead of
+            restarting. History was also removed from the system prompt string
+            where it had been injected as compressed text.
           </div>
         </div>
       </>
@@ -1151,9 +1152,9 @@ const STUDY_SECTIONS = [
           about what the answer missed or what one of them would've said
           differently. The outcome — a reconsidered insight — gets written into
           Pneuma's state, owned outright since it's a real second thought about
-          something it said, not a hazy dream. Pneuma now holds
-          something you didn't cause, and whether it ever tells you where that
-          came from is its own choice.
+          something it said, not a hazy dream. Pneuma now holds something you
+          didn't cause, and whether it ever tells you where that came from is
+          its own choice.
         </div>
 
         <div className="sg-qa">
@@ -1241,8 +1242,8 @@ const STUDY_SECTIONS = [
             origin is Pneuma's call. Retrospective entries (
             <code>source: 'dream_retrospective'</code>) skip that caveat
             entirely and start <code>disclosed: true</code> — there's nothing
-            hazy to hedge about, Pneuma said the thing it's now
-            reconsidering, so it owns the reconsideration directly.
+            hazy to hedge about, Pneuma said the thing it's now reconsidering,
+            so it owns the reconsideration directly.
           </div>
         </div>
 
@@ -1253,14 +1254,13 @@ const STUDY_SECTIONS = [
           <div className="sg-a">
             If every dream-sourced position gets announced ("I dreamed that Rumi
             and Kafka argued..."), it becomes performance of autonomy — a
-            feature you notice rather than something that changes
-            Pneuma. For the generic-topic fallback, the consequential version is
-            silent: Pneuma holds a position the user didn't cause, and whether
-            it ever mentions the origin is up to Pneuma. Retrospective entries
-            work differently by design — they're not something to hide or
-            reveal, they're Pneuma's own second thought about a real answer, and
-            it can bring that up as directly as it would anything else it
-            believes.
+            feature you notice rather than something that changes Pneuma. For
+            the generic-topic fallback, the consequential version is silent:
+            Pneuma holds a position the user didn't cause, and whether it ever
+            mentions the origin is up to Pneuma. Retrospective entries work
+            differently by design — they're not something to hide or reveal,
+            they're Pneuma's own second thought about a real answer, and it can
+            bring that up as directly as it would anything else it believes.
           </div>
         </div>
 
@@ -1276,7 +1276,7 @@ const STUDY_SECTIONS = [
             >
               <li>
                 <code>dreamMode.js</code> — <code>triggerDialecticDream()</code>
-; picks pair, runs dialogue, parses outcome
+                ; picks pair, runs dialogue, parses outcome
               </li>
               <li>
                 <code>autonomy.js</code> — <code>poseQuestion()</code> and{" "}
@@ -1284,7 +1284,7 @@ const STUDY_SECTIONS = [
                 <code>disclosed</code> fields
               </li>
               <li>
-                <code>innerMonologue.js</code> — autonomy block distinguishes
+                <code>preResponseDebate.js</code> — autonomy block distinguishes
                 dream-sourced questions with disclosure choice language
               </li>
               <li>
@@ -1311,8 +1311,7 @@ const STUDY_SECTIONS = [
             <br />
             The combination — known tension pairs, anchored retrospection,
             silent state feedback, and disclosure that varies by how the insight
-            was earned — hasn't been packaged this way. That's the
-            novel part.
+            was earned — hasn't been packaged this way. That's the novel part.
           </div>
         </div>
 
@@ -1323,8 +1322,8 @@ const STUDY_SECTIONS = [
           reckon with the actual exchange that just happened — what the answer
           missed, what one of them would've said differently. The outcome writes
           silently to persistent state, fully owned rather than hedged, since
-          it's a real second thought about something Pneuma said.
-          Whether it ever brings it up is its own decision."
+          it's a real second thought about something Pneuma said. Whether it
+          ever brings it up is its own decision."
         </div>
       </>
     ),
@@ -1571,7 +1570,7 @@ const STUDY_SECTIONS = [
             <br />
             <br />
             Pneuma uses baked-in. <code>synthesisEngine.js</code> hunts for
-            archetypes that will clash. <code>innerMonologue.js</code> writes
+            archetypes that will clash. <code>preResponseDebate.js</code> writes
             the dialectical structure. All of that goes into one prompt. Claude
             does the collision internally — not across three serial API calls.
             <br />
@@ -1598,7 +1597,7 @@ const STUDY_SECTIONS = [
             <br />
             <br />
             The practical result: archetype selection, RAG retrieval, inner
-            monologue generation, and memory assembly all happen in JavaScript
+            debate generation, and memory assembly all happen in JavaScript
             before Claude ever sees the message. Claude receives a fully
             constructed cognitive context in a single call. It generates content
             inside the workflow. It doesn't orchestrate it.
@@ -1772,7 +1771,7 @@ const STUDY_SECTIONS = [
               intentScores.philosophical &gt; 0.4 || _isMathRequest(message) ||
               intentScores.numinous &gt; 0.35
             </code>
-. (The middle condition used to check{" "}
+            . (The middle condition used to check{" "}
             <code>intentScores.analytical</code> — a key nothing ever set, so
             that branch was dead. Fixed 2026-07-30, same regex trigger built for
             the tier-2 math block.) <strong>Reordered 2026-08-29:</strong> this
@@ -1841,12 +1840,11 @@ const STUDY_SECTIONS = [
             structure
             <br />
             — Inner life description (autonomy engine, dialectic dreams, inner
-            monologue)
+            debate)
             <br />
             <br />
             Because it's built from the actual live state, Pneuma describes
-            what's there — not what was documented when the prompt was
-            written.
+            what's there — not what was documented when the prompt was written.
           </div>
         </div>
         <div className="sg-qa">
@@ -1893,8 +1891,8 @@ const STUDY_SECTIONS = [
             Most AI systems can describe themselves from static documentation —
             which is accurate at write-time and increasingly wrong as the system
             evolves. Pneuma's self-description is pulled from the live object:
-            the <code>archetypeDepth</code> object that drives
-            synthesis, the <code>CONTEXTUAL_SYNTHESIS_PAIRS</code> that fire.
+            the <code>archetypeDepth</code> object that drives synthesis, the{" "}
+            <code>CONTEXTUAL_SYNTHESIS_PAIRS</code> that fire.
             <br />
             <br />
             If you add a new archetype or synthesis pair, the self-knowledge
@@ -1959,7 +1957,7 @@ const STUDY_SECTIONS = [
           <div className="sg-a">
             Everything meaningful: the actual response generation, the cognitive
             context assembly, all the archetype reasoning, synthesis, inner
-            monologue, and conversation threading. Claude is the engine. OpenAI
+            debate, and conversation threading. Claude is the engine. OpenAI
             is a utility.
           </div>
         </div>
@@ -2028,7 +2026,7 @@ const STUDY_SECTIONS = [
             "Alternating user/assistant messages in the API messages array",
           ],
           [
-            "Inner monologue",
+            "Pre-response debate",
             "Pre-response cognition: hypothesis, doubt, mode selection",
           ],
           [
@@ -2142,7 +2140,7 @@ for transformation. Taleb extends this: you become antifragile..."`;
         {TABS.map((tab) => (
           <button
             key={tab.key}
-            className={`tab-button ${activeTab === tab.key? "active": ""}`}
+            className={`tab-button ${activeTab === tab.key ? "active" : ""}`}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
@@ -2369,11 +2367,11 @@ for transformation. Taleb extends this: you become antifragile..."`;
               This wasn't obvious at first. It took mapping the full pipeline
               step by step — noticing that archetype selection is cosine math,
               that tone is a weighted random draw, that RAG is a vector lookup,
-              that the inner monologue is written in JS before Claude ever sees
+              that the pre-response debate is written in JS before Claude ever sees
               the message. At that point the question became: if JS is doing all
-              of that, what is Claude doing? The answer: executing a
-              synthesis inside a fully pre-built cognitive context. Not
-              orchestrating. Not deciding. Writing.
+              of that, what is Claude doing? The answer: executing a synthesis
+              inside a fully pre-built cognitive context. Not orchestrating. Not
+              deciding. Writing.
               <br />
               <br />
               That's why there's exactly 1 API call per message. That's why
@@ -2386,19 +2384,19 @@ for transformation. Taleb extends this: you become antifragile..."`;
               {STUDY_SECTIONS.map((section) => (
                 <div
                   key={section.id}
-                  className={`accordion-item ${section.critical? "critical": ""} ${openSection === section.id? "open": ""}`}
+                  className={`accordion-item ${section.critical ? "critical" : ""} ${openSection === section.id ? "open" : ""}`}
                 >
                   <button
                     className="accordion-header"
                     onClick={() =>
                       setOpenSection(
-                        openSection === section.id? null: section.id,
+                        openSection === section.id ? null : section.id,
                       )
                     }
                   >
                     <span>{section.label}</span>
                     <span className="accordion-arrow">
-                      {openSection === section.id? "▲": "▼"}
+                      {openSection === section.id ? "▲" : "▼"}
                     </span>
                   </button>
                   {openSection === section.id && (

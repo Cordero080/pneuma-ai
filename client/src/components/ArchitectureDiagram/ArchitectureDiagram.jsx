@@ -14,7 +14,7 @@ import {
 import {
   ContextualSynthesisModal,
   DepthExtractionModal,
-  InnerMonologueModal,
+  PreResponseDebateModal,
   SynthesisModal,
   ArchetypeRAGModal,
   SystemPromptModal,
@@ -793,17 +793,17 @@ function ArchitectureDiagram({ onBack }) {
             }}
           />
 
-          {/* INNER MONOLOGUE — pre-response cognition */}
+          {/* PRE-RESPONSE DEBATE — pre-response cognition */}
           <div
             className="arch-node archetype"
             data-layer="Archetype"
-            onClick={(e) => handleNodeClick("im", "Inner Monologue", e)}
+            onClick={(e) => handleNodeClick("im", "Pre-Response Debate", e)}
           >
             <div className="arch-node-title">
               <span className="arch-step-number">↻</span>
-              INNER MONOLOGUE
+              PRE-RESPONSE DEBATE
             </div>
-            <div className="arch-node-file">behavior/innerMonologue.js</div>
+            <div className="arch-node-file">behavior/preResponseDebate.js</div>
             <div className="arch-node-desc">
               Pre-response cognition block: rising/receding voice, hypothesis
               about what you're really asking, self-interruption if drift
@@ -1325,7 +1325,7 @@ function ArchitectureDiagram({ onBack }) {
         onClose={() => closeModal("step7")}
         anchorEl={openModals.step7}
       />
-      <InnerMonologueModal
+      <PreResponseDebateModal
         isOpen={!!openModals.im}
         onClose={() => closeModal("im")}
         anchorEl={openModals.im}

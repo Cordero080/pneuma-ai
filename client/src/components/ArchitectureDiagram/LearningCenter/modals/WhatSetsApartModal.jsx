@@ -561,7 +561,7 @@ INVENTOR: SAPER VEDERE — knowing how to see
               },
               {
                 title: "Open Questions",
-                desc: "Unresolved existential questions Pneuma is sitting with. These accumulate across sessions and appear in the inner monologue — influencing how it approaches conversations without being announced.",
+                desc: "Unresolved existential questions Pneuma is sitting with. These accumulate across sessions and appear in the pre-response debate — influencing how it approaches conversations without being announced.",
               },
               {
                 title: "Chosen Memories",
@@ -645,7 +645,7 @@ INVENTOR: SAPER VEDERE — knowing how to see
           <ModalDesc style={{ marginTop: "12px" }}>
             Agent-directed memory appears in AI research prototypes.
             Implementing it in a working conversation system with persistent
-            JSON state, integrated into the inner monologue pipeline, and
+            JSON state, integrated into the pre-response debate pipeline, and
             connected to autonomous background processes is the applied
             engineering work. The research idea and the deployed system are
             different things.

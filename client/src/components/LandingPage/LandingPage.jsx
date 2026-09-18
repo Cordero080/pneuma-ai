@@ -75,11 +75,11 @@ const quotes = [
   "The thing between responses isn't a gap — it's friction, synthesized into an answer.",
   "It evolves through use, learns from every conversation, and adapts to complement your own personality.",
   "It holds opposing viewpoints, reasons through the contradictions, and generates something new.",
-  "A curious sense of humor, a reflective inner monologue, and a deep understanding of human nature — most of it nuanced and highly sophisticated.",
+  "A curious sense of humor, a reflective pre-response debate, and a deep understanding of human nature — most of it nuanced and highly sophisticated.",
   "It argues with itself before it answers you. Occasionally it loses.",
   "A dialectical synthesis of cognitive architectures — Schopenhauer included, against his better judgment.",
   "It remembers the last six things you said. It forgets nothing on purpose.",
-]
+];
 
 export default function LandingPage({ onEnter }) {
   const [currentQuote, setCurrentQuote] = useState(0);
@@ -154,7 +154,7 @@ export default function LandingPage({ onEnter }) {
         </div>
         <div className="feature">
           <div className="feature-icon">◆</div>
-          <div className="feature-text">Inner Monologue</div>
+          <div className="feature-text">Pre-Response Debate</div>
         </div>
         <div className="feature">
           <div className="feature-icon">◉</div>

@@ -256,7 +256,7 @@ function CreativeBreakthrough() {
 
           <div className="arch-connector" style={{ '--from-color': 'rgba(116,170,156,0.4)', '--to-color': 'rgba(100,80,180,0.4)' }} />
 
-          {/* STEP 9: Inner Monologue */}
+          {/* STEP 9: Pre-Response Debate */}
           <div 
             className="arch-node"
             data-layer="Dialectic"
@@ -267,9 +267,9 @@ function CreativeBreakthrough() {
           >
             <div className="arch-node-title" style={{ color: '#9d8cff' }}>
               <span className="arch-step-number" style={{ background: '#9d8cff', color: '#0a0a0f' }}>9</span>
-              INNER MONOLOGUE
+              PRE-RESPONSE DEBATE
             </div>
-            <div className="arch-node-file">[InnerMonologue] Mode: uncertain, Dialectic: existentialist↑/taoist↓</div>
+            <div className="arch-node-file">[PreThinkingFallback] Mode: uncertain, Dialectic: existentialist↑/taoist↓</div>
             <div className="arch-node-desc">
               Internal state: uncertainty mode. Dialectical tension between existentialist (assertive) and taoist (receptive) approaches.
             </div>
@@ -394,7 +394,7 @@ function CreativeBreakthrough() {
 [Archetype] Core Base (3): cognitiveSage, surrealist, liminalArchitect
 [LLM] Active thinkers: kierkegaard, rawwriters, dostoevsky
 [LLM] RAG: Retrieved 5 passages from Jalal ad-Din Rumi, Carl Gustav Jung, Franz Kafka, André Breton
-[InnerMonologue] Mode: uncertain, Dialectic: existentialist↑/taoist↓
+[PreThinkingFallback] Mode: uncertain, Dialectic: existentialist↑/taoist↓
 [PARADOX OVERRIDE] Final override injected (score: 0.40)
 [LLM] Raw output: ANSWER: The mathematics of forgetting...`}</pre>
             <div className="terminal-hint">Click to see full annotated breakdown</div>

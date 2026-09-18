@@ -145,7 +145,7 @@ export const FILE_REGISTRY = {
     role: "Manages Pneuma's self-directed attention state across sessions.",
     mainFunction: "loadAutonomyState() / updateAutonomyState()",
     whatItDoes:
-      "Persists open questions Pneuma is sitting with, memories it chose to keep (with reasoning), things it noticed it lost, defended preferences, and errors it was corrected on. This state is loaded into the inner monologue context on each request.",
+      "Persists open questions Pneuma is sitting with, memories it chose to keep (with reasoning), things it noticed it lost, defended preferences, and errors it was corrected on. This state is loaded into the pre-response debate context on each request.",
     flowChain:
       "fusion.js → loadAutonomyState() → injected into preResponseDebate context → updated by dreamMode.js and correction detection",
     direction: "REQUEST + RESPONSE",

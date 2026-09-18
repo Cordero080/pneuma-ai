@@ -22,7 +22,7 @@ import RagExplainedModal from "./modals/RagExplainedModal";
 import AllArchetypesModal from "./modals/AllArchetypesModal";
 import CognitiveMetabolismModal from "./modals/CognitiveMetabolismModal";
 import ContextualSynthesisModal from "./modals/ContextualSynthesisModal";
-import InnerMonologueModal from "./modals/InnerMonologueModal";
+import PreResponseDebateModal from "./modals/PreResponseDebateModal";
 import ArchitecturePhilosophyModal from "./modals/ArchitecturePhilosophyModal";
 import WhatSetsApartModal from "./modals/WhatSetsApartModal";
 import EvolutionVectorsModal from "./modals/EvolutionVectorsModal";
@@ -94,8 +94,8 @@ const LearningCenter = () => {
       color: "#f59e0b",
     },
     {
-      id: "inner-monologue",
-      name: "Inner Monologue",
+      id: "pre-response-debate",
+      name: "Pre-Response Debate",
       icon: LayersIcon,
       color: "#ec4899",
     },
@@ -493,12 +493,12 @@ const LearningCenter = () => {
       </Modal>
 
       <Modal
-        isOpen={activeModal === "inner-monologue"}
+        isOpen={activeModal === "pre-response-debate"}
         onClose={() => setActiveModal(null)}
-        title="Inner Monologue"
+        title="Pre-Response Debate"
         icon={LayersIcon}
       >
-        <InnerMonologueModal />
+        <PreResponseDebateModal />
       </Modal>
 
       <Modal

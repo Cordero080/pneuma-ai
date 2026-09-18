@@ -1434,7 +1434,7 @@ function FeaturesTab() {
             which archetypes are rising vs. receding, forms a hypothesis about
             what you need (vs. what you asked for), sometimes interrupts itself
             with doubt. Never shown — but shapes everything that comes after.
-            Key function: <code>generateInnerMonologue()</code>.
+            Key function: <code>generatePreThinkingFallback()</code>.
           </div>
         </div>
       </div>
@@ -1468,7 +1468,7 @@ function FeaturesTab() {
             Self-directed attention that persists across sessions: open
             questions Pneuma is sitting with, memories it chose to keep (with
             reasoning), things it noticed it lost, defended preferences, errors
-            it was corrected on. Loaded into the inner monologue context on each
+            it was corrected on. Loaded into the pre-response debate context on each
             request. Key function: <code>loadAutonomyState()</code>.
           </div>
         </div>

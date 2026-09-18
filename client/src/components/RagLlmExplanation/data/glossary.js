@@ -18,7 +18,7 @@ export const GLOSSARY = [
     plain:
       "Instructions given to the LLM before the user's message. The LLM reads these first, then reads what the user said.",
     example:
-      "Pneuma's system prompt contains the active archetypes, RAG passages, inner monologue, memory context, and tone. It can be up to 18k tokens in deep mode.",
+      "Pneuma's system prompt contains the active archetypes, RAG passages, pre-response debate, memory context, and tone. It can be up to 18k tokens in deep mode.",
   },
   {
     term: "Embedding / Vector",
@@ -60,7 +60,7 @@ export const GLOSSARY = [
     plain:
       "The collision logic is written into the prompt before the LLM call. The LLM wrestles with the tension inside a single pass.",
     example:
-      "Pneuma: synthesisEngine.js detects the archetype tension, innerMonologue.js writes the argument structure, all of it goes into one prompt.",
+      "Pneuma: synthesisEngine.js detects the archetype tension, preResponseDebate.js writes the argument structure, all of it goes into one prompt.",
   },
   {
     term: "Post-hoc aggregation",
@@ -81,7 +81,7 @@ export const GLOSSARY = [
     plain:
       "A hardcoded sequence of steps written in regular code. The order never changes. The LLM doesn't decide what happens next — your code does.",
     example:
-      "Pneuma's full pipeline (mode detection → archetype selection → RAG → inner monologue → LLM call) is a workflow. Every step is a JS function call in a fixed sequence.",
+      "Pneuma's full pipeline (mode detection → archetype selection → RAG → pre-response debate → LLM call) is a workflow. Every step is a JS function call in a fixed sequence.",
   },
   {
     term: "Fire-and-forget",

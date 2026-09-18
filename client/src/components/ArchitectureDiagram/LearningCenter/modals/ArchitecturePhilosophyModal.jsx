@@ -75,7 +75,7 @@ export default function ArchitecturePhilosophyModal() {
       <ModalSection title="Workflow or Agent?">
         <ModalDesc>
           Pneuma is a <strong>workflow</strong>. Every step — archetype
-          selection, RAG retrieval, inner monologue, tone selection — is
+          selection, RAG retrieval, pre-response debate, tone selection — is
           hardcoded in a fixed sequential order by JavaScript. Claude is never
           given a list of tools and asked to decide what to run next.
         </ModalDesc>

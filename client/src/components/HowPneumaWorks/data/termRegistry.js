@@ -47,7 +47,7 @@ export const TERM_REGISTRY = {
   stigmergy: {
     what: "A coordination mechanism where agents don't communicate directly — instead each leaves marks on a shared environment, and later agents respond to those marks. No central controller; the environment carries the signal.",
     inPneuma:
-      "The inner monologue uses stigmergy. Each archetype reacts to the user's message and leaves its trace in the shared pre-thinking block — a rising voice, a tension, an emerging synthesis seed. The archetypes never 'talk to each other.' The environment (the inner monologue text) carries the signal forward to the next layer. Like ants laying pheromones: individual reactions accumulate into collective intelligence without any direct coordination.",
+      "The pre-response debate uses stigmergy. Each archetype reacts to the user's message and leaves its trace in the shared pre-thinking block — a rising voice, a tension, an emerging synthesis seed. The archetypes never 'talk to each other.' The environment (the pre-response debate text) carries the signal forward to the next layer. Like ants laying pheromones: individual reactions accumulate into collective intelligence without any direct coordination.",
   },
   patternDigest: {
     what: "A cross-session synthesis layer that distills recurring patterns from a user's conversation history into a structured longitudinal summary.",
@@ -152,7 +152,7 @@ export const TERM_REGISTRY = {
   "tier system": {
     what: "A prompt loading strategy where content is organized into tiers of increasing depth and cost — Tier 1 always loads, Tier 2 loads conditionally, Tier 3 only when warranted.",
     inPneuma:
-      "Tier 1 (~2k tokens): core identity, always-active archetypes, user frame, inner monologue. Tier 2 (conditional): tone-specific archetype pool, depth blocks, synthesis directives — loads when intent scores cross thresholds. Tier 3: RAG passages and contrast voices. A casual message stays at ~2k tokens. A deep philosophical question can reach 18k. The tier gates are in buildSystemPrompt() in llm.js.",
+      "Tier 1 (~2k tokens): core identity, always-active archetypes, user frame, pre-response debate. Tier 2 (conditional): tone-specific archetype pool, depth blocks, synthesis directives — loads when intent scores cross thresholds. Tier 3: RAG passages and contrast voices. A casual message stays at ~2k tokens. A deep philosophical question can reach 18k. The tier gates are in buildSystemPrompt() in llm.js.",
   },
   momentum: {
     what: "Time-decaying activation weights that track which archetypes have been recently useful — biasing future selection toward voices that resonated.",

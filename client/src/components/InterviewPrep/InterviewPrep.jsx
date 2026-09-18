@@ -117,15 +117,15 @@ const FILE_REGISTRY = {
     keyInsight:
       "This is the seed layer of the user model. longTermMemory.js builds dynamically on top of it. Together they form a two-layer profile: static (who you are) + dynamic (what Pneuma has learned).",
   },
-  "innerMonologue.js": {
-    path: "server/pneuma/behavior/innerMonologue.js",
-    role: "Runs a two-layer pre-response cognition system — an LLM-powered pre-thinking pass plus a template-based dialectical monologue.",
+  "preResponseDebate.js": {
+    path: "server/pneuma/behavior/preResponseDebate.js",
+    role: "Runs a two-layer pre-response cognition system — an LLM-powered pre-thinking pass plus a template-based dialectical debate.",
     mainFunction:
-      "generatePreThinking(message, archetypes, context) + generateInnerMonologue(message, context)",
+      "generatePreThinking(message, archetypes, context) + generatePreThinkingFallback(message, context)",
     whatItDoes:
-      "generatePreThinking() makes a real LLM call (Haiku) where each active archetype reacts to the message from its own position, tensions between them are named, and an emergent insight is synthesized — something no single archetype would produce alone. generateInnerMonologue() adds a template-based dialectical layer: rising vs. receding voices, a hypothesis about the user's underlying need, and a 40% chance self-interruption expressing doubt. Both outputs are injected into the system prompt before Claude responds — never shown to the user.",
+      "generatePreThinking() makes a real LLM call (Haiku) where each active archetype reacts to the message from its own position, tensions between them are named, and an emergent insight is synthesized — something no single archetype would produce alone. generatePreThinkingFallback() adds a template-based dialectical layer: rising vs. receding voices, a hypothesis about the user's underlying need, and a 40% chance self-interruption expressing doubt. Both outputs are injected into the system prompt before Claude responds — never shown to the user.",
     flowChain:
-      "fusion.js → generatePreThinking() (LLM call) → generateInnerMonologue() (template) → both injected into llm.js context block before Claude responds",
+      "fusion.js → generatePreThinking() (LLM call) → generatePreThinkingFallback() (template) → both injected into llm.js context block before Claude responds",
     direction: "REQUEST",
     directionNote:
       "Runs on every non-trivial message. Output is structured internal cognition, not a response.",
@@ -151,9 +151,9 @@ const FILE_REGISTRY = {
     role: "Manages Pneuma's self-directed attention state across sessions.",
     mainFunction: "loadAutonomyState() / updateAutonomyState()",
     whatItDoes:
-      "Persists open questions Pneuma is sitting with, memories it chose to keep (with reasoning), things it noticed it lost, defended preferences, and errors it was corrected on. This state is loaded into the inner monologue context on each request.",
+      "Persists open questions Pneuma is sitting with, memories it chose to keep (with reasoning), things it noticed it lost, defended preferences, and errors it was corrected on. This state is loaded into the pre-response debate context on each request.",
     flowChain:
-      "fusion.js → loadAutonomyState() → injected into innerMonologue context → updated by dreamMode.js and correction detection",
+      "fusion.js → loadAutonomyState() → injected into preResponseDebate context → updated by dreamMode.js and correction detection",
     direction: "REQUEST + RESPONSE",
     directionNote:
       "Loads at request start, updated asynchronously after responses and dreams.",
@@ -258,7 +258,7 @@ const HIGHLIGHTS = [
     id: 1,
     title: "You Built a Multi-Layer AI System, Not a Wrapper",
     when: "Any question about your AI experience or what makes this different.",
-    body: "Most developers who use AI call an API and display the response. Pneuma runs 6 subsystems before Claude sees the message — intent detection, archetype selection, RAG retrieval, inner monologue, synthesis, and a tiered prompt that changes based on what was detected. The model receives a fully constructed cognitive context, not a user message.",
+    body: "Most developers who use AI call an API and display the response. Pneuma runs 6 subsystems before Claude sees the message — intent detection, archetype selection, RAG retrieval, pre-response debate, synthesis, and a tiered prompt that changes based on what was detected. The model receives a fully constructed cognitive context, not a user message.",
     keyLine:
       "The model receives a fully constructed cognitive context, not a user message.",
   },
@@ -282,7 +282,7 @@ const HIGHLIGHTS = [
     id: 4,
     title: "The Courses Confirmed What You Had Already Built",
     when: "When asked about your Anthropic coursework, or how do you keep up with AI?",
-    body: "You didn't learn RAG from a course and apply it. You built RAG to solve a concrete problem, then took the Anthropic courses and recognized the pattern by name. Same with prompt chaining, Chain of Thought (innerMonologue.js), and the tool use loop. The courses gave you vocabulary for decisions you had already made — and helped you spot where your implementation could go further.",
+    body: "You didn't learn RAG from a course and apply it. You built RAG to solve a concrete problem, then took the Anthropic courses and recognized the pattern by name. Same with prompt chaining, Chain of Thought (preResponseDebate.js), and the tool use loop. The courses gave you vocabulary for decisions you had already made — and helped you spot where your implementation could go further.",
     keyLine:
       "I wasn't learning abstract concepts — I was getting names for decisions I had already made.",
   },
@@ -309,7 +309,7 @@ const QUESTIONS = [
 
 I built it around 44 philosophical archetypes — Rumi, Heidegger, Jung, Schopenhauer, Feynman, and others — which act not as personas Claude switches between but as thinking lenses that can collide and synthesize. The goal is that a question about consciousness should produce an answer shaped by the tension between, say, Kastrup's idealism and Feynman's materialist rigor — not a generic philosophical overview.
 
-The architecture is intentionally not a chatbot wrapper. Every response is the output of a multi-layer pipeline: intent detection, tone selection, archetype selection, RAG retrieval, inner monologue generation, and then a single call to Claude with all that structured context in the system prompt.`,
+The architecture is intentionally not a chatbot wrapper. Every response is the output of a multi-layer pipeline: intent detection, tone selection, archetype selection, RAG retrieval, pre-response debate generation, and then a single call to Claude with all that structured context in the system prompt.`,
     keyPhrases: [
       "Not a chatbot wrapper — a cognitive orchestration layer.",
       "44 archetypes as thinking lenses, not personas to switch between.",
@@ -385,19 +385,19 @@ These archetypes get injected into the system prompt as an "ACTIVE CONCEPTUAL LE
     id: 6,
     tier: "junior",
     concept: "Prompt Engineering",
-    question: "What is inner monologue and what does it do?",
-    answer: `Inner monologue is Pneuma's pre-response cognition — a two-layer system in innerMonologue.js that shapes how Claude approaches a message before generating its reply. Neither layer is shown to the user; both are injected into the system prompt as hidden context.
+    question: "What is the pre-response debate and what does it do?",
+    answer: `Pre-response debate is Pneuma's pre-response cognition — a two-layer system in preResponseDebate.js that shapes how Claude approaches a message before generating its reply. Neither layer is shown to the user; both are injected into the system prompt as hidden context.
 
 The first layer is generatePreThinking(), which makes an actual LLM call using Haiku. It takes the active archetypes and asks each one to react to the user's message from its own position — what does THIS thinker notice that the others miss? Then it names the tension between them and synthesizes an emergent insight that exists in neither archetype alone. This is where archetype collisions produce new thinking.
 
-The second layer is the original template-based generateInnerMonologue(). It selects a rising voice (the archetype most aligned with this message) and a receding voice (a high-tension counterpart) for a structured dialectic. It generates a hypothesis about the user's underlying need — not the surface question, but what they're seeking. A self-interruption fires at 40% probability, expressing honest doubt: "Wait — am I projecting?" And a synthesis resolves the dialectic into a listening stance.
+The second layer is the original template-based generatePreThinkingFallback(). It selects a rising voice (the archetype most aligned with this message) and a receding voice (a high-tension counterpart) for a structured dialectic. It generates a hypothesis about the user's underlying need — not the surface question, but what they're seeking. A self-interruption fires at 40% probability, expressing honest doubt: "Wait — am I projecting?" And a synthesis resolves the dialectic into a listening stance.
 
-The effect is that Claude generates from a frame of genuine cognitive work rather than performing depth after the fact. The pre-thinking provides real archetype reactions and collisions; the monologue provides the dialectical frame and the hypothesis about what the user needs.`,
+The effect is that Claude generates from a frame of genuine cognitive work rather than performing depth after the fact. The pre-thinking provides real archetype reactions and collisions; the debate provides the dialectical frame and the hypothesis about what the user needs.`,
     keyPhrases: [
-      "Two layers: generatePreThinking() makes a real LLM call for archetype collisions; generateInnerMonologue() adds dialectical structure.",
+      "Two layers: generatePreThinking() makes a real LLM call for archetype collisions; generatePreThinkingFallback() adds dialectical structure.",
       "Pre-thinking is where archetypes react and collide — each sees something different, and the synthesis is born from friction.",
     ],
-    files: ["innerMonologue.js", "fusion.js"],
+    files: ["preResponseDebate.js", "fusion.js"],
   },
 
   // ── TIER 2: MID ─────────────────────────────────────────────────────────────
@@ -556,7 +556,7 @@ The architectural separation is intentional. Dreams are cheap — Haiku, no stre
     tier: "senior",
     concept: "AI Fluency",
     question: "Why one Claude API call per message instead of an agentic loop?",
-    answer: `This was a deliberate architectural decision rooted in cost, latency, and control. An agentic loop — where Claude iteratively decides what to do next, calls tools, sees results, and loops — is the right pattern for tasks with genuinely unknown execution paths: code that needs to be run and debugged, research that requires following links, file systems that need to be explored. Pneuma's problem is different. At response time, I know exactly what context needs to go into the prompt: intent scores, archetypes, RAG passages, inner monologue, memory summaries. That's a known set of inputs with a known assembly pattern.
+    answer: `This was a deliberate architectural decision rooted in cost, latency, and control. An agentic loop — where Claude iteratively decides what to do next, calls tools, sees results, and loops — is the right pattern for tasks with genuinely unknown execution paths: code that needs to be run and debugged, research that requires following links, file systems that need to be explored. Pneuma's problem is different. At response time, I know exactly what context needs to go into the prompt: intent scores, archetypes, RAG passages, pre-response debate, memory summaries. That's a known set of inputs with a known assembly pattern.
 
 Pre-assembling all that context into a single rich system prompt and making one call produces deterministic, controllable behavior. An agentic loop would introduce multiple round-trips, each adding latency and cost, with no guarantee of better output because the underlying problem — philosophical conversational response — doesn't require tool orchestration to solve. The assembly is the intelligence here, not the execution loop.
 
@@ -606,16 +606,16 @@ Extended thinking within a single call may already produce the richer dialectica
     concept: "Routing & Workflows",
     question:
       "What are the weaknesses of the three-layer routing system and what would you change?",
-    answer: `The most significant weakness is dual mode detection — it's documented in STRETCH_GOALS.md as technical debt. getLLMIntent() in llm.js asks Claude to score intent across nine dimensions and feeds the result to tone selection and archetype selection. Separately, selectMode() in innerMonologue.js does its own regex-based mode classification just to shape the inner monologue. These run independently and can produce inconsistent classifications. If the LLM scores a message as philosophical > 0.6 but the regex in selectMode() catches a different pattern, the tone and the inner monologue are working from different inputs.
+    answer: `The most significant weakness is dual mode detection — it's documented in STRETCH_GOALS.md as technical debt. getLLMIntent() in llm.js asks Claude to score intent across nine dimensions and feeds the result to tone selection and archetype selection. Separately, selectMode() in preResponseDebate.js does its own regex-based mode classification just to shape the pre-response debate. These run independently and can produce inconsistent classifications. If the LLM scores a message as philosophical > 0.6 but the regex in selectMode() catches a different pattern, the tone and the pre-response debate are working from different inputs.
 
-The fix is to share the intent result — pass the LLM intent scores from responseEngine.js into innerMonologue.js as context, rather than having the monologue re-derive its own mode. That's a clean architectural change that consolidates intelligence without changing behavior. The reason it hasn't been fixed is that the dual detection doesn't cause bugs — the monologue and the tone are affecting different things — but it's a clarity problem that will confuse any collaborator who reads the code.
+The fix is to share the intent result — pass the LLM intent scores from responseEngine.js into preResponseDebate.js as context, rather than having the debate re-derive its own mode. That's a clean architectural change that consolidates intelligence without changing behavior. The reason it hasn't been fixed is that the dual detection doesn't cause bugs — the debate and the tone are affecting different things — but it's a clarity problem that will confuse any collaborator who reads the code.
 
 Second weakness: behavioral early exits return template-based responses. Pushback and uncertainty responses are canned phrases. That keeps latency low but the ceiling on those responses is fixed. A future improvement would be passing the behavioral signal and the original message to Claude with a constrained prompt — "respond briefly with this pushback stance" — rather than selecting from a template list.`,
     keyPhrases: [
       "Dual mode detection is documented technical debt — two things asking the same question separately.",
       "Early exits use templates — low ceiling, but the tradeoff is intentional: zero LLM latency for that 10-15%.",
     ],
-    files: ["llm.js", "innerMonologue.js", "responseEngine.js", "fusion.js"],
+    files: ["llm.js", "preResponseDebate.js", "responseEngine.js", "fusion.js"],
   },
   {
     id: 19,
@@ -623,9 +623,9 @@ Second weakness: behavioral early exits return template-based responses. Pushbac
     concept: "Prompt Engineering",
     question:
       "How does the tiered prompt loading work and what does it cost in tokens?",
-    answer: `The tiered system is in buildSystemPrompt() inside llm.js, and it was necessary because if I included all 44 archetypes with their full frameworks and cognitive tools every time, that alone would be over 8,600 tokens — before user frame, inner monologue, RAG, or tone instructions. That would leave almost no room for the conversation or the actual response.
+    answer: `The tiered system is in buildSystemPrompt() inside llm.js, and it was necessary because if I included all 44 archetypes with their full frameworks and cognitive tools every time, that alone would be over 8,600 tokens — before user frame, pre-response debate, RAG, or tone instructions. That would leave almost no room for the conversation or the actual response.
 
-Tier 1 is always loaded: core identity, the five always-active archetypes (renaissancePoet, idealistPhilosopher, curiousPhysicist, sufiPoet, stoicEmperor), user frame from buildUserFrame(), and inner monologue. This is around 2,000 tokens in a casual conversation. Tier 2 loads conditionally: the tone-specific archetype pool (6-15 archetypes, selected by tone mapping), their depth data (frameworks and cognitive tools), and the synthesis directive if a collision is detected. This adds roughly 800 tokens in a deep conversation. Tier 3 is the RAG context from archetypeRAG.js — the eight retrieved passages (topK=8 since Concept Crossroads) — around 500-600 tokens.
+Tier 1 is always loaded: core identity, the five always-active archetypes (renaissancePoet, idealistPhilosopher, curiousPhysicist, sufiPoet, stoicEmperor), user frame from buildUserFrame(), and pre-response debate. This is around 2,000 tokens in a casual conversation. Tier 2 loads conditionally: the tone-specific archetype pool (6-15 archetypes, selected by tone mapping), their depth data (frameworks and cognitive tools), and the synthesis directive if a collision is detected. This adds roughly 800 tokens in a deep conversation. Tier 3 is the RAG context from archetypeRAG.js — the eight retrieved passages (topK=8 since Concept Crossroads) — around 500-600 tokens.
 
 In deep synthesis mode with oracular tone, the full prompt can reach 18,000 tokens. But for a casual message, it stays around 2,000. The getMemoryStats() call from vectorMemory.js checks if the system is overloaded — if so, Tier 3 is dropped entirely and Tier 2 falls back to compact one-liner archetype summaries via getMinimalInjection() instead of full depth blocks. The token tracker in tokenTracker.js records usage per message and can inject a budget warning if the session is approaching limits.`,
     keyPhrases: [
@@ -640,9 +640,9 @@ In deep synthesis mode with oracular tone, the full prompt can reach 18,000 toke
     concept: "Performance Optimization",
     question:
       "Why isn't prompt caching implemented yet, and what would it save?",
-    answer: `Prompt caching isn't implemented yet because I wanted to fully understand the caching mechanics before adding them — specifically the constraint that the cache breaks if even one character changes. My system prompt is dynamically assembled on every call: inner monologue changes based on the current message, user frame updates as memory accumulates, rhythm awareness reflects time of day. If those sections are cache-broken every call, I'm getting no benefit and paying the cache overhead anyway.
+    answer: `Prompt caching isn't implemented yet because I wanted to fully understand the caching mechanics before adding them — specifically the constraint that the cache breaks if even one character changes. My system prompt is dynamically assembled on every call: pre-response debate changes based on the current message, user frame updates as memory accumulates, rhythm awareness reflects time of day. If those sections are cache-broken every call, I'm getting no benefit and paying the cache overhead anyway.
 
-The right implementation — documented in STRETCH_GOALS.md — is to cache the stable sections only: the static tool definitions (Wikipedia and file reader add about 1,700 tokens that never change) and the stable portions of the system prompt like core identity and tone definitions. The dynamic sections — inner monologue, user frame, RAG context — stay outside the cache boundary. I'd add cache_control: {"type": "ephemeral"} to the last tool definition and convert the stable system prompt portions to longhand block format with cache control markers in makeParams() in llm.js.
+The right implementation — documented in STRETCH_GOALS.md — is to cache the stable sections only: the static tool definitions (Wikipedia and file reader add about 1,700 tokens that never change) and the stable portions of the system prompt like core identity and tone definitions. The dynamic sections — pre-response debate, user frame, RAG context — stay outside the cache boundary. I'd add cache_control: {"type": "ephemeral"} to the last tool definition and convert the stable system prompt portions to longhand block format with cache control markers in makeParams() in llm.js.
 
 In deep mode at 18,000 tokens, if the stable portion is even 6,000-8,000 tokens, caching would meaningfully cut input token costs on follow-up messages in the same session. The cache lasts one hour and requires a minimum of 1,024 tokens to be eligible, so it's well-suited for this use case. I want the eval data and the certification behind me before adding it — adding a caching layer to a dynamically assembled prompt requires careful testing to verify cache hit rates.`,
     keyPhrases: [
@@ -793,7 +793,7 @@ The eval plan is three questions: does dialectical collision produce genuinely n
       "How would you implement prompt caching in Pneuma and what's your expected hit rate?",
     answer: `The implementation is in makeParams() in llm.js, which builds the complete request object. The strategy is to cache stable sections only and leave dynamic sections outside the cache boundary. The most stable section is the tool definitions — WIKIPEDIA_TOOL and the file reader tool add roughly 1,700 tokens that are identical across every API call. Adding cache_control: {"type": "ephemeral"} to the last tool definition caches the tool block.
 
-For the system prompt, I'd convert it to longhand block format — an array of content blocks rather than a single string — and add cache control to the end of the stable sections. Core identity, tone descriptions, and constraint blocks are static. Those go in cache-eligible blocks. Inner monologue, user frame, RAG context, and rhythm awareness are dynamic — they go after the last cache breakpoint, which means they break the cache on every call (which is correct; they're supposed to change).
+For the system prompt, I'd convert it to longhand block format — an array of content blocks rather than a single string — and add cache control to the end of the stable sections. Core identity, tone descriptions, and constraint blocks are static. Those go in cache-eligible blocks. Pre-response debate, user frame, RAG context, and rhythm awareness are dynamic — they go after the last cache breakpoint, which means they break the cache on every call (which is correct; they're supposed to change).
 
 Expected hit rate: within a single conversation, the tool block cache hit rate should be near 100% — the tool definitions never change within a session. The stable system prompt sections would have a high hit rate early in a session, degrading as the conversation depth increases and the user frame updates. The cache lasts one hour, so multi-turn conversations within that window benefit most. I'd measure hit rate via the cache_read_input_tokens field in the API response and track it per session to validate that the architecture is caching what I think it's caching.`,
     keyPhrases: [
@@ -810,7 +810,7 @@ Expected hit rate: within a single conversation, the tool block cache hit rate s
       "If you were rebuilding Pneuma today knowing what you know now, what would you do differently?",
     answer: `Three things I'd do differently from day one. First, I'd design memory as multi-tenant from the start. The decision to use local JSON files for state was appropriate for a single-user prototype, but it created a structural assumption that everything is a singleton. Moving to MongoDB-first with userId-keyed documents from the beginning would have saved a significant refactor later. The data schemas are right; the persistence layer is what needs to change.
 
-Second, I'd have a single shared intent result from the start. The dual mode detection problem — getLLMIntent() for tone selection and selectMode() for inner monologue — exists because I built those subsystems independently without defining a shared intent contract. A clean interface where one intent computation flows downstream to all consumers would have prevented the drift and made the system easier to explain to collaborators.
+Second, I'd have a single shared intent result from the start. The dual mode detection problem — getLLMIntent() for tone selection and selectMode() for pre-response debate — exists because I built those subsystems independently without defining a shared intent contract. A clean interface where one intent computation flows downstream to all consumers would have prevented the drift and made the system easier to explain to collaborators.
 
 Third, I'd invest earlier in structured eval. Right now I'm making decisions about extended thinking and scatter-gather without systematic measurements of synthesis quality. I built a mismatch logger in mismatchLogger.js that records when users correct Pneuma, which is the seed of an eval system, but I didn't build tooling to analyze those logs and score response quality against ground truth. Eval infrastructure enables confident architectural decisions — without it, roadmap sequencing is educated guessing.
 
@@ -823,7 +823,7 @@ What I wouldn't change: the tiered loading strategy, the three-layer memory arch
       "longTermMemory.js",
       "vectorMemory.js",
       "llm.js",
-      "innerMonologue.js",
+      "preResponseDebate.js",
     ],
   },
   {
@@ -921,7 +921,7 @@ With that data, the roadmap writes itself. If extended thinking scores higher on
       "How does Pneuma's architecture reflect a specific philosophy about what AI should do?",
     answer: `The architecture embeds a specific conviction: that the most valuable thing a language model can do for a human in a genuine conversation is honor complexity, not resolve it cheaply. Every major design decision traces back to that.
 
-The inner monologue doesn't just generate a response — it generates a hypothesis about the user's underlying need and then immediately questions it with a self-interruption. The 40% probability self-interruption in innerMonologue.js exists specifically to prevent overconfidence. The synthesis directives in synthesisEngine.js explicitly instruct Claude not to give the easy "both are true" answer but to generate genuine collision. The identity boundaries in responseEngine.js — no fake agency, no human mimicry, no cheap comfort — exist to prevent Pneuma from telling users what they want to hear.
+The pre-response debate doesn't just generate a response — it generates a hypothesis about the user's underlying need and then immediately questions it with a self-interruption. The 40% probability self-interruption in preResponseDebate.js exists specifically to prevent overconfidence. The synthesis directives in synthesisEngine.js explicitly instruct Claude not to give the easy "both are true" answer but to generate genuine collision. The identity boundaries in responseEngine.js — no fake agency, no human mimicry, no cheap comfort — exist to prevent Pneuma from telling users what they want to hear.
 
 Memory distillation follows the same logic. The "river is shaped by stones but doesn't remember each one" framing in conversationHistory.js is a deliberate rejection of transcript-as-memory. Real understanding doesn't require verbatim recall — it requires pattern recognition and contextual awareness. The long-term memory stores patterns with confidence scores, not facts with timestamps, because patterns are what matter for meaningful continuation.
 
@@ -931,7 +931,7 @@ The whole system is built around the conviction that philosophical AI assistants
       "The self-interruption, the contrast voice, the synthesis directive — all exist to prevent the easy answer.",
     ],
     files: [
-      "innerMonologue.js",
+      "preResponseDebate.js",
       "synthesisEngine.js",
       "responseEngine.js",
       "conversationHistory.js",
@@ -1010,11 +1010,11 @@ export default function InterviewPrep({ onBack }) {
 
   const filteredQuestions =
     activeTier === "all"
-? QUESTIONS
-: QUESTIONS.filter((q) => q.tier === activeTier);
+      ? QUESTIONS
+      : QUESTIONS.filter((q) => q.tier === activeTier);
 
   const handleQuestionClick = (id) => {
-    setOpenQuestion((prev) => (prev === id? null: id));
+    setOpenQuestion((prev) => (prev === id ? null : id));
   };
 
   const handleFileClick = (e, fileName) => {
@@ -1049,17 +1049,17 @@ export default function InterviewPrep({ onBack }) {
             return (
               <div
                 key={h.id}
-                className={`ip-highlight-card ${isOpen? "open": ""}`}
+                className={`ip-highlight-card ${isOpen ? "open" : ""}`}
               >
                 <button
                   className="ip-highlight-header"
                   onClick={() =>
-                    setOpenHighlight((prev) => (prev === h.id? null: h.id))
+                    setOpenHighlight((prev) => (prev === h.id ? null : h.id))
                   }
                 >
                   <span className="ip-highlight-num">0{h.id}</span>
                   <span className="ip-highlight-title">{h.title}</span>
-                  <span className="ip-chevron">{isOpen? "▲": "▼"}</span>
+                  <span className="ip-chevron">{isOpen ? "▲" : "▼"}</span>
                 </button>
                 {isOpen && (
                   <div className="ip-highlight-body">
@@ -1083,12 +1083,12 @@ export default function InterviewPrep({ onBack }) {
         {TIERS.map((tier) => (
           <button
             key={tier}
-            className={`ip-tier-pill ${tier} ${activeTier === tier? "active": ""}`}
+            className={`ip-tier-pill ${tier} ${activeTier === tier ? "active" : ""}`}
             onClick={() => setActiveTier(tier)}
           >
             {tier === "all"
-? "All"
-: tier.charAt(0).toUpperCase() + tier.slice(1)}
+              ? "All"
+              : tier.charAt(0).toUpperCase() + tier.slice(1)}
           </button>
         ))}
       </div>
@@ -1100,7 +1100,7 @@ export default function InterviewPrep({ onBack }) {
           return (
             <div
               key={q.id}
-              className={`ip-question-card ${isOpen? "open": ""}`}
+              className={`ip-question-card ${isOpen ? "open" : ""}`}
             >
               {/* Header */}
               <button
@@ -1111,7 +1111,7 @@ export default function InterviewPrep({ onBack }) {
                 <span className={`ip-tier-badge ${q.tier}`}>{q.tier}</span>
                 <span className="ip-concept-tag">{q.concept}</span>
                 <span className="ip-question-text">{q.question}</span>
-                <span className="ip-chevron">{isOpen? "▲": "▼"}</span>
+                <span className="ip-chevron">{isOpen ? "▲" : "▼"}</span>
               </button>
 
               {/* Answer Body */}

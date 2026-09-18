@@ -644,9 +644,9 @@ export const TerminalBreakdownModal = ({ isOpen, onClose, anchorEl }) => (
     </ModalSection>
 
     <ModalSection>
-      <ModalCodeBlock>{`[InnerMonologue] Mode: uncertain, Dialectic: existentialist↑/taoist↓`}</ModalCodeBlock>
+      <ModalCodeBlock>{`[PreThinkingFallback] Mode: uncertain, Dialectic: existentialist↑/taoist↓`}</ModalCodeBlock>
       <ModalDesc>
-        Inner monologue set to "uncertain" mode with dialectical tension: existentialist (assertive, creating meaning) 
+        Pre-response debate set to "uncertain" mode with dialectical tension: existentialist (assertive, creating meaning) 
         vs taoist (receptive, allowing emergence).
       </ModalDesc>
     </ModalSection>
