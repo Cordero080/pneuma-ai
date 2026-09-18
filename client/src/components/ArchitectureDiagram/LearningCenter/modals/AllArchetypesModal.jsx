@@ -503,7 +503,7 @@ export default function AllArchetypesModal() {
     <>
       <ModalSection title="Archetypes vs. Philosophers — the distinction">
         <ModalDesc>
-          <strong>Archetypes</strong> are the 43 cognitive methods in the
+          <strong>Archetypes</strong> are the 44 cognitive methods in the
           system. Each has a codename like <code>sufiPoet</code> or{" "}
           <code>stoicEmperor</code>. They are ways of thinking — not characters,
           not quotes, not masks.

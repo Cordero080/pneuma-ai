@@ -77,7 +77,7 @@ const LearningCenter = () => {
     },
     {
       id: "all-archetypes",
-      name: "43 Archetypes",
+      name: "44 Archetypes",
       icon: GridIcon,
       color: "#a855f7",
     },
@@ -459,7 +459,7 @@ const LearningCenter = () => {
       <Modal
         isOpen={activeModal === "all-archetypes"}
         onClose={() => setActiveModal(null)}
-        title="43 Archetypes"
+        title="44 Archetypes"
         icon={GridIcon}
       >
         <AllArchetypesModal />

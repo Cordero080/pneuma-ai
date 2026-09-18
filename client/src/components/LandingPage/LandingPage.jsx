@@ -71,7 +71,7 @@ function PneumaText() {
 // Rotating quotes that cycle
 const quotes = [
   "A cognitive framework that shapes how language models think.",
-  "43 minds synthesized into one architecture. None of them fully agree.",
+  "44 minds synthesized into one architecture. None of them fully agree.",
   "The thing between responses isn't a gap — it's friction, synthesized into an answer.",
   "It evolves through use, learns from every conversation, and adapts to complement your own personality.",
   "It holds opposing viewpoints, reasons through the contradictions, and generates something new.",
@@ -146,7 +146,7 @@ export default function LandingPage({ onEnter }) {
       <div className="landing-features">
         <div className="feature">
           <div className="feature-icon">◈</div>
-          <div className="feature-text">43 Archetypes</div>
+          <div className="feature-text">44 Archetypes</div>
         </div>
         <div className="feature">
           <div className="feature-icon">◇</div>
