@@ -178,6 +178,19 @@ A real LLM call — not embeddings — scores your message across 10 dimensions:
 
 casual, emotional, philosophical, numinous, conflict, intimacy, humor, confusion, paradox, art
 
+> ### ⚠️ CONFUSION POINT #1 — 10 dimensions scored, but only **4** invite an archetype
+> This is the thing that keeps tripping people up. Of the 10 scored dimensions, **only 4 have an archetype wired to them:**
+> | Dimension | Threshold | Archetype invited |
+> | --- | --- | --- |
+> | `philosophical` | > 0.5 | Jung (`psycheIntegrator`) |
+> | `emotional` | > 0.6 | Beck (`cognitiveSage`) |
+> | `numinous` | > 0.3 | Rumi (`sufiPoet`) |
+> | `paradox` | > 0.4 | Liminal Architect (`liminalArchitect`) |
+>
+> The **other 6** — `casual, conflict, intimacy, humor, confusion, art` — invite **NO archetype**. Their *only* job is to push the **tone lottery** (Job 2 below).
+>
+> So "10 dimensions but only ~4 archetype names" is **not a gap — it's by design**: **4 dimensions steer WHO is in the room; all 10 steer the TONE/register.** (Trickster is a 5th possible add, but it's gated on a 12% roll, not a dedicated dimension.)
+
 These scores do two completely separate jobs:
 
 **Job 1 — Archetype additions:** High scores on certain dimensions add specific archetypes. Exact thresholds from code:
@@ -193,6 +206,15 @@ Could add several. All additions get `.push()`ed onto the same `coreBase` array 
 **⚠ Corrected 2026-08 (commit 9056ad1): these now stack on top of the base 5.** Appended after the base 5, then kept by `.slice(0, 7)` — up to 2 additions survive (5 + 2 = 7). If more than 2 fire, only the first 2 in push order make it; the rest are squeezed out. No longer discarded unconditionally.
 
 **Archetypes added to the final pool: 0, 1, or 2.** (Pushes 1+ candidates onto `coreBase`; up to 2 survive the cap of 7.)
+
+> ### ⚠️ CONFUSION POINT #2 — many get invited, only 2 survive. Who wins the 2 seats?
+> Every candidate gets `.push()`ed onto one array, then `.slice(0, 7)` keeps **base 5 + the first 2 additions in push order**. **The push order IS the priority — a hard-coded VIP line:**
+> 1. **Trickster** (12% roll) — checked **FIRST**, so when it fires it grabs a seat before anyone else.
+> 2. **Tone Boost** (30% roll) — when it fires it almost always takes the other seat.
+> 3. **Intent additions** — Jung / Beck / Liminal.
+> 4. **Semantic match** — appended **LAST**; the first to be squeezed out.
+>
+> **Why only 2, when more "made the cut"?** Because dumping 12 personas into Claude's prompt turns the answer to mush — the cap keeps it sharp. And nothing *good* gets cut, because the strongest voices are pushed first. **Semantic match gets screwed often; Tone Boost rarely does.** That answers "what if the later ones are better?" — they're not; the ordering is deliberate, best-first.
 
 **Job 2 — Tone selection + bonus archetype:**
 

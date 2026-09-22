@@ -211,33 +211,63 @@
 }
 
 /* Toggle button - right side vertical bar */
+/* Collapsed-only: small arrow tab that re-opens the menu (reuses the purple glow) */
 .sidebar-toggle {
   position: fixed;
   right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 16px;
 
-  width: 10px;
-  height: 50px;
+  width: 26px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   background: transparent;
   border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 3px;
+  border-radius: 6px;
   box-shadow: 0 0 6px rgba(168, 85, 247, 0.2);
 
-  cursor: pointer;
-  transition: all 0.3s ease;
-  z-index: 101;
-}
+  color: rgba(168, 85, 247, 0.9);
+  font-size: 1.2rem;
+  line-height: 1;
 
-.sidebar-toggle.collapsed {
-  right: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 101;
 }
 
 .sidebar-toggle:hover {
   border-color: rgba(168, 85, 247, 0.8);
   box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
-  width: 12px;
+}
+
+/* Close arrow — top-right of the panel header. The "cool arrow at the top" that
+   replaces the old obstructive mid-strip. Same purple-glow treatment as the tab. */
+.sidebar-close-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 8px auto; /* own line, right-aligned, ABOVE the title — no overlap */
+
+  background: transparent;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 6px;
+  box-shadow: 0 0 6px rgba(168, 85, 247, 0.2);
+
+  color: rgba(168, 85, 247, 0.9);
+  font-size: 1.1rem;
+  line-height: 1;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar-close-arrow:hover {
+  border-color: rgba(168, 85, 247, 0.8);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
 }
 
 .toggle-icon {

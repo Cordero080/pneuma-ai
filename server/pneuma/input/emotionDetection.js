@@ -1,6 +1,6 @@
 // ============================================================
 // PNEUMA — EMOTION DETECTION SYSTEM
-// Voice input (Whisper) + Emotion analysis (Hume AI)
+// Voice input (Whisper) + text-based emotion analysis
 // Provides real signal beyond text parsing
 // ============================================================
 
@@ -21,11 +21,6 @@ function getOpenAI() {
   }
   return openai;
 }
-
-// Hume AI config (optional — works without it, just less accurate)
-const HUME_API_KEY = process.env.HUME_API_KEY;
-const HUME_SECRET_KEY = process.env.HUME_SECRET_KEY;
-const HUME_ENABLED = !!(HUME_API_KEY && HUME_SECRET_KEY);
 
 // ============================================================
 // WHISPER — Voice to Text
@@ -77,126 +72,10 @@ export async function transcribeAudio(audioInput) {
   }
 }
 
-// ============================================================
-// HUME AI — Emotion Detection from Voice
-// ============================================================
-
-/**
- * Analyze emotions from audio using Hume AI
- * Falls back to text-based analysis if Hume not configured
- * @param {Buffer} audioBuffer - Raw audio data
- * @returns {Promise<EmotionResult>}
- */
-export async function analyzeVoiceEmotion(audioBuffer) {
-  if (!HUME_ENABLED) {
-    console.log("[Emotion] Hume AI not configured — using text-based fallback");
-    return getDefaultEmotions();
-  }
-
-  try {
-    // Hume AI API call with Basic auth (API Key + Secret Key)
-    const authToken = Buffer.from(
-      `${HUME_API_KEY}:${HUME_SECRET_KEY}`,
-    ).toString("base64");
-
-    const formData = new FormData();
-    formData.append("file", new Blob([audioBuffer]), "audio.webm");
-    formData.append("models", JSON.stringify({ prosody: {} }));
-
-    const response = await fetch("https://api.hume.ai/v0/batch/jobs", {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${authToken}`,
-      },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      throw new Error(`Hume API error: ${response.status}`);
-    }
-
-    const result = await response.json();
-
-    // Parse Hume response into our format
-    return parseHumeResponse(result);
-  } catch (error) {
-    console.error("[Emotion] Hume analysis error:", error.message);
-    return getDefaultEmotions();
-  }
-}
-
-/**
- * Parse Hume AI response into normalized emotion scores
- */
-function parseHumeResponse(humeResult) {
-  // Hume returns emotions with scores 0-1
-  // We normalize to our core emotion dimensions
-  const emotions = {
-    joy: 0,
-    sadness: 0,
-    anger: 0,
-    fear: 0,
-    surprise: 0,
-    disgust: 0,
-    contempt: 0,
-    // Higher-order
-    confusion: 0,
-    curiosity: 0,
-    excitement: 0,
-    calm: 0,
-    frustration: 0,
-    vulnerability: 0,
-  };
-
-  // Map Hume emotions to our dimensions
-  // Hume has 48 emotions — we collapse to core dimensions
-  const humeToCore = {
-    Joy: "joy",
-    Happiness: "joy",
-    Amusement: "joy",
-    Contentment: "calm",
-    Sadness: "sadness",
-    Grief: "sadness",
-    Disappointment: "sadness",
-    Anger: "anger",
-    Annoyance: "frustration",
-    Frustration: "frustration",
-    Fear: "fear",
-    Anxiety: "fear",
-    Nervousness: "fear",
-    Surprise: "surprise",
-    Confusion: "confusion",
-    Interest: "curiosity",
-    Curiosity: "curiosity",
-    Excitement: "excitement",
-    Vulnerability: "vulnerability",
-    Contempt: "contempt",
-    Disgust: "disgust",
-  };
-
-  if (humeResult?.predictions?.[0]?.models?.prosody?.grouped_predictions) {
-    const predictions =
-      humeResult.predictions[0].models.prosody.grouped_predictions;
-
-    for (const group of predictions) {
-      for (const pred of group.predictions) {
-        for (const emotion of pred.emotions) {
-          const coreEmotion = humeToCore[emotion.name];
-          if (coreEmotion && emotion.score > emotions[coreEmotion]) {
-            emotions[coreEmotion] = emotion.score;
-          }
-        }
-      }
-    }
-  }
-
-  return emotions;
-}
-
 /**
  * Default emotion state when detection unavailable
  */
-function getDefaultEmotions() {
+export function getDefaultEmotions() {
   return {
     joy: 0,
     sadness: 0,
@@ -439,9 +318,7 @@ export function combineEmotionSignals(text, voiceEmotions = null) {
 
 export default {
   transcribeAudio,
-  analyzeVoiceEmotion,
   analyzeTextEmotion,
   emotionToArchetypeBoost,
   combineEmotionSignals,
-  HUME_ENABLED,
 };

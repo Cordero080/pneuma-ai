@@ -144,12 +144,18 @@ function Sidebar({
 
   return (
     <>
-      {/* Toggle button - vertical control strip */}
-      <button
-        className={`sidebar-toggle ${isCollapsed ? "collapsed" : ""}`}
-        onClick={() => setIsCollapsed(!isCollapsed)}
-        aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-      />
+      {/* Collapsed only: a small arrow tab on the edge to re-open the menu.
+          When the menu is open, the close control lives at the top of the panel
+          header instead (see .sidebar-close-arrow) — no obstructive mid-strip. */}
+      {isCollapsed && (
+        <button
+          className="sidebar-toggle collapsed"
+          onClick={() => setIsCollapsed(false)}
+          aria-label="Expand sidebar"
+        >
+          ›
+        </button>
+      )}
 
       <div
         ref={sidebarRef}
@@ -166,6 +172,15 @@ function Sidebar({
           <>
             {/* Panel Header - Status Section */}
             <div className="panel-header">
+              {/* Close arrow — top of the menu, replaces the old right-side strip */}
+              <button
+                className="sidebar-close-arrow"
+                onClick={() => setIsCollapsed(true)}
+                aria-label="Collapse sidebar"
+                title="Collapse menu"
+              >
+                ‹
+              </button>
               <div className="status-row">
                 <span className="status-light"></span>
                 <span className="status-text">Pneuma</span>

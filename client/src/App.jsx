@@ -27,7 +27,14 @@ function App() {
   const location = useLocation();
 
   // Landing page state - show landing first
-  const [hasEntered, setHasEntered] = useState(false);
+  // Persist entry + honor deep links: once you've entered (or you loaded a
+  // non-root URL directly), a refresh keeps you where you are instead of
+  // bouncing back to the landing page.
+  const [hasEntered, setHasEntered] = useState(
+    () =>
+      localStorage.getItem("pneuma_entered") === "true" ||
+      window.location.pathname !== "/",
+  );
 
   // Conversation history state - starts empty, fetched from backend
   const [conversations, setConversations] = useState([]);
@@ -131,7 +138,14 @@ function App() {
 
   // Show landing page first
   if (!hasEntered) {
-    return <LandingPage onEnter={() => setHasEntered(true)} />;
+    return (
+      <LandingPage
+        onEnter={() => {
+          localStorage.setItem("pneuma_entered", "true");
+          setHasEntered(true);
+        }}
+      />
+    );
   }
 
   return (

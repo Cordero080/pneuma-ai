@@ -256,18 +256,17 @@ export const FILE_REGISTRY = {
   },
   "emotionDetection.js": {
     path: "server/pneuma/input/emotionDetection.js",
-    role: "Voice input processing — transcription, emotion detection, and text fallback.",
-    mainFunction:
-      "processVoiceInput(audioBuffer) / analyzeVoiceEmotion(audioPath)",
+    role: "Voice input processing — transcription and text-based emotion detection.",
+    mainFunction: "transcribeAudio(audioBuffer) / analyzeTextEmotion(text)",
     whatItDoes:
-      "Transcribes audio via OpenAI Whisper, then detects emotional tone via Hume AI prosody model. Falls back to regex-based text emotion detection if Hume is unavailable. Returns transcript + emotion for injection into the chat pipeline.",
+      "Transcribes audio via OpenAI Whisper, then detects emotional tone from the transcript using regex-based text emotion detection. Returns transcript + emotion for injection into the chat pipeline.",
     flowChain:
-      "POST /voice (index.js) → transcribeAudio() → analyzeVoiceEmotion() → emotion + transcript → POST /chat",
+      "POST /voice (index.js) → transcribeAudio() → analyzeTextEmotion() → emotion + transcript → POST /chat",
     direction: "REQUEST",
     directionNote:
       "Only fires on /voice route. Emotion output feeds into intentScores.",
     keyInsight:
-      "Hume detects emotional tone from how you speak, not just what you say. A flat 'I'm fine' with a heavy voice reads differently than a bright one.",
+      "Emotion is read from the words in the transcript — keywords, punctuation, emphasis — and fed into archetype and tone selection.",
   },
   "archetypes.js": {
     path: "server/pneuma/archetypes/archetypes.js",

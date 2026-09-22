@@ -237,11 +237,12 @@ SYNTHESIS_SEED: [One sentence that could only be true if both stances are simult
 // It does not passively assemble; it decides which voices speak for this specific message.
 // ═══════════════════════════════════════════════════════════════
 // 🐉 NAV STOP 6 — archetypeContext.js — PICKS THE ARCHETYPES
-//    DOES: starts with 5 always-on archetypes, stacks more based
-//          on the message, caps the pool, adds shadow pairs.
-//    ⚡ "This picks the archetypes. It starts with 5 always-on,
-//       then adds more depending on what the message is about."
-//    FROM: promptBuilder.js (STOP 5)  —  END OF THE DOWN TRIP; the reply now streams back up.
+//
+// "Picks which thinkers answer. Five always-on, more added by what the message is
+//  about, capped so it doesn't sprawl, plus shadow pairs that disagree. Bottom of
+//  the trip — the reply now streams back up."
+//
+// (END OF THE DOWN TRIP — reply now streams back up through STOPs 4 → 3 → 1)
 // ═══════════════════════════════════════════════════════════════
 export async function buildArchetypeContext(
   tone,

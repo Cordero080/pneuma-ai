@@ -76,6 +76,31 @@ function detectLoop(message, history) {
     };
   }
 
+  // CORRECTIONS mean WE misunderstood — the user isn't looping, they're fixing
+  // our mistake. Repeating a correction is a symptom of our failure, not a
+  // concern to call out. Never push back on a correction; route it to the LLM.
+  const correctionPatterns = [
+    /\byou('?re| are)\b.{0,30}(misunderstand|not understanding|getting.*wrong|wrong)/i,
+    /\b(no|not)\b.{0,30}(what i (said|meant)|understanding)/i,
+    /that('?s| is) not what i (said|meant)/i,
+    /\bi (said|told you|already told|just told|did|didn'?t)\b/i,
+    /once again|again[,.! ]/i,
+    /you keep (saying|repeating|coming back|misunderstanding)/i,
+    /you (forgot|missed|left out|misread|keep)/i,
+    /(getting|are you|you'?re) (dumb|dumber|stupid)/i,
+    /what('?s| is) (wrong with|the issue with|the problem with) (your|you)/i,
+    /do you (understand|get) what i('?m| am) saying/i,
+    /misunderstand/i,
+  ];
+  if (correctionPatterns.some((p) => p.test(message))) {
+    return {
+      detected: false,
+      confidence: 0,
+      suggestion: null,
+      isCorrection: true, // WE failed to understand — engage, don't probe
+    };
+  }
+
   // User is saying the same thing repeatedly
   const recent = history.slice(-5).map((h) => h.user?.toLowerCase() || "");
   const current = message.toLowerCase();

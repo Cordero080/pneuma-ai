@@ -246,12 +246,12 @@ async function streamGeneration(
 }
 
 // ═══════════════════════════════════════════════════════════════
-// 🐉 NAV STOP 4 — llm.js — BUILDS THE PROMPT + CALLS CLAUDE
-//    DOES: builds the full system prompt (via promptBuilder),
-//          then makes the streaming Claude call.
-//    ⚡ "llm.js builds the whole system prompt, then calls
-//       Claude and streams the tokens back."
-//    FROM: responseEngine.js (STOP 3)   NEXT: buildSystemPrompt() → promptBuilder.js (STOP 5)
+// 🐉 NAV STOP 4 — llm.js — TALKS TO CLAUDE
+//
+// "Talks to Claude. Builds the full system prompt (via promptBuilder), makes the
+//  streaming call, and pushes the tokens back up so they reach the browser live."
+//
+// NEXT → buildSystemPrompt()  in  promptBuilder.js  (STOP 5)
 // ═══════════════════════════════════════════════════════════════
 export async function getLLMContent(
   message,

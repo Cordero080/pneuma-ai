@@ -69,6 +69,8 @@ const MessageRow = memo(function MessageRow({
   }, [msg.timestamp]);
 
   const isPlaying = playingMessageIndex === index;
+  // Toggle for the persistent "thought process" dropdown on AI messages
+  const [showThinking, setShowThinking] = useState(false);
 
   return (
     <div className={`message-row ${msg.sender}`}>
@@ -89,29 +91,52 @@ const MessageRow = memo(function MessageRow({
           />
         )}
         {msg.sender === "ai" ? (
-          msg.streaming && !msg.text ? (
-            msg.thinking ? (
-              // Extended thinking is streaming — show it live instead of a blank wait
-              <div className="message-thinking">
-                <span aria-hidden="true">💭 </span>
-                {msg.thinking}
+          <>
+            {/* Persistent thought-process dropdown — appears once the answer is in
+                and there's saved thinking. Collapsed by default; click to read it.
+                Stays available during AND after the response, doesn't vanish. */}
+            {msg.thinking && msg.text && (
+              <div className="thinking-toggle-wrap">
+                <button
+                  type="button"
+                  className="thinking-toggle"
+                  onClick={() => setShowThinking((v) => !v)}
+                  aria-expanded={showThinking}
+                >
+                  <span className="tt-tri" aria-hidden="true">
+                    ▶
+                  </span>
+                  {showThinking ? "Hide" : "Show"} thought process
+                </button>
+                {showThinking && (
+                  <div className="message-thinking">{msg.thinking}</div>
+                )}
               </div>
+            )}
+            {msg.streaming && !msg.text ? (
+              msg.thinking ? (
+                // Extended thinking is streaming — show it live instead of a blank wait
+                <div className="message-thinking">
+                  <span aria-hidden="true">💭 </span>
+                  {msg.thinking}
+                </div>
+              ) : (
+                // Waiting for the first delta — show processing dots, not an empty box
+                <span className="thinking-dots" aria-label="Pneuma is thinking">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </span>
+              )
             ) : (
-              // Waiting for the first delta — show processing dots, not an empty box
-              <span className="thinking-dots" aria-label="Pneuma is thinking">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-              </span>
-            )
-          ) : (
-            <div className="message-text">
-              <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
-                {msg.text}
-              </ReactMarkdown>
-            </div>
-          )
+              <div className="message-text">
+                <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
+                  {msg.text}
+                </ReactMarkdown>
+              </div>
+            )}
+          </>
         ) : (
           <span className="message-text">{msg.text}</span>
         )}
@@ -166,6 +191,11 @@ function ChatBox({
       // Don't wipe messages while a response is streaming
       if (isStreaming.current) return;
 
+      // Keep the outgoing session id synced to the loaded conversation, so
+      // continuing it always sends the right id (never a stale/empty one that
+      // would fork a new, context-less session on the server).
+      sessionIdRef.current = conversationId;
+
       // If it's a new conversation (starts with 'conv-'), try to load it
       // If it doesn't exist on server yet, start fresh
       try {
@@ -209,9 +239,8 @@ function ChatBox({
     setInput: function to update the text box value
   */
   const [input, setInput] = useState("");
-  const { isRecording, startRecording, stopRecording } = useVoiceInput(
-    (transcript) => setInput(transcript),
-  );
+  const { isRecording, startRecording, stopRecording, discardVoice } =
+    useVoiceInput((transcript) => setInput(transcript));
 
   /*
     userColor: selected color theme for user messages
@@ -315,8 +344,12 @@ function ChatBox({
     const textarea = textareaRef.current;
     if (textarea) {
       textarea.style.height = "auto";
-      const maxHeight = 150; // Max ~5 lines
+      // Grow with the content up to ~40% of the viewport (roughly the chat area),
+      // then stop growing and let it scroll internally.
+      const maxHeight = Math.round(window.innerHeight * 0.4);
       textarea.style.height = Math.min(textarea.scrollHeight, maxHeight) + "px";
+      textarea.style.overflowY =
+        textarea.scrollHeight > maxHeight ? "auto" : "hidden";
     }
   };
 
@@ -327,8 +360,15 @@ function ChatBox({
     const textarea = textareaRef.current;
     if (textarea) {
       textarea.style.height = "auto";
+      textarea.style.overflowY = "hidden";
     }
   };
+
+  // Resize the textarea whenever the input changes — covers typing, paste, AND
+  // live voice transcription (all of them flow through `input`).
+  useEffect(() => {
+    autoResizeTextarea();
+  }, [input]);
 
   // Track if scroll should be instant (first render or conversation load)
   const isFirstRender = useRef(true);
@@ -454,6 +494,7 @@ function ChatBox({
     const imageToSend = attachedImage;
     setInput("");
     resetTextareaHeight();
+    discardVoice(); // stop the mic + drop any pending transcript so it can't re-fill the box
     clearAttachedImage();
     userScrolledUp.current = false;
 

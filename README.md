@@ -2,7 +2,7 @@
 
 **A personality architecture for LLMs.**
 
-> Multi-LLM Compound AI System — LLMs calling other LLMs as tools: intent classification (Claude), semantic routing (OpenAI embeddings), emotion detection (Hume AI), and generation (Claude) run as separate model calls within a single agentic pipeline.
+> Multi-LLM Compound AI System — LLMs calling other LLMs as tools: intent classification (Claude), semantic routing (OpenAI embeddings), and generation (Claude) run as separate model calls within a single agentic pipeline, with text-based emotion detection on the transcript.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Category-Multi--LLM_Compound_AI_System-8B5CF6?style=for-the-badge" alt="Multi-LLM Compound AI System" />
@@ -14,7 +14,6 @@
   <img src="https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=three.js&logoColor=white" alt="Three.js" />
   <img src="https://img.shields.io/badge/Anthropic-191919?style=for-the-badge&logo=anthropic&logoColor=white" alt="Claude API" />
   <img src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white" alt="OpenAI Embeddings" />
-  <img src="https://img.shields.io/badge/Hume_AI-FF6B6B?style=for-the-badge&logoColor=white" alt="Hume AI Emotion" />
 </p>
 
 <p align="center">
@@ -34,7 +33,7 @@ A wrapper forwards a prompt to a model almost unchanged and returns the raw outp
 | Layer      | What Pneuma Does                                                                                                                                                                                                                                                                                     |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Reason** | Semantic routing (cosine similarity over 43 archetype embeddings) selects which thinkers respond; dialectical synthesis engine plans the collision before generation                                                                                                                                 |
-| **Act**    | Agentic RAG — semantic routing decides which of 43 archetype knowledge bases to query and whether to query at all, with fallback handling for out-of-scope inputs; four model calls: intent scoring (Claude), archetype routing (OpenAI embeddings), emotion analysis (Hume AI), generation (Claude) |
+| **Act**    | Agentic RAG — semantic routing decides which of 43 archetype knowledge bases to query and whether to query at all, with fallback handling for out-of-scope inputs; three model calls: intent scoring (Claude), archetype routing (OpenAI embeddings), generation (Claude) |
 | **Memory** | Vector memory (semantic recall), long-term pattern memory (cross-session), conversation history (last 6 turns as native API turns)                                                                                                                                                                   |
 
 Archetype routing sits on the sliding scale of autonomy — not fully autonomous (deterministic collision pairing for high-tension pairs), not rigidly programmatic (semantic routing picks the path). Dream mode and the inner monologue pre-thinking layer are the system's "think slow" mechanisms — they plan, break down, and iterate before generation.
@@ -175,7 +174,7 @@ Three hardcoded integrations being extracted to dedicated MCP servers:
 `vectorMemory.js`, `archetypeRAG.js`, and `db.js` each instantiate their own OpenAI client. All MongoDB `$vectorSearch` aggregations and cosine similarity fallback logic is distributed across those files. Will be extracted to a single MCP server: input string → embedding + retrieval → semantic context returned. Core AI loop has no direct knowledge of the database or embedding model.
 
 **3. Sensory / I/O → Custom MCP Server**
-ElevenLabs TTS, Hume AI emotion detection, and OpenAI Whisper transcription are hardcoded fetch calls tied to specific providers. Moving to a dedicated sensory MCP server — provider swaps transparent to the rest of the system.
+ElevenLabs TTS and OpenAI Whisper transcription are hardcoded fetch calls tied to specific providers. Moving to a dedicated sensory MCP server — provider swaps transparent to the rest of the system.
 
 ---
 
@@ -192,7 +191,6 @@ cd client && npm install && npm run dev
 ANTHROPIC_API_KEY=sk-ant-...
 OPENAI_API_KEY=sk-...        # embeddings + archetype routing
 ELEVENLABS_API_KEY=...       # optional, voice
-HUME_API_KEY=...             # optional, emotion detection
 ```
 
 Data stays local by default. See [docs/architecture/data-architecture.md](docs/architecture/data-architecture.md).

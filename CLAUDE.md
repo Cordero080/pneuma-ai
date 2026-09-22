@@ -34,6 +34,18 @@ This is not a spot-fix pass. These five things are entangled — the same mechan
 
 Before editing any of them, read the file's existing structure — its sections, its Q&A format, its registries — and place the update where it actually belongs. Do not bolt content on wherever it fits mechanically. `HowPneumaWorks.jsx` in particular has its own annotation convention (see below) that must be followed, not skipped. Match each file's established format and tone; don't jumble unrelated content together.
 
+## File Discipline (do NOT create new files by reflex)
+
+Before writing anything to a new file, check whether it belongs in a file that already exists — and put it there. There is a home for almost everything:
+
+- A **future improvement, limitation, or "I'd fix it this way"** → it's a **stretch goal**. Add it to `docs/stretch-goals/README.md` in the right tier. Do NOT invent a new notes/roster file.
+- **Interview talking points / flexes / pitches** → an existing file under `docs/interview/` (e.g. `what-i-built.md`, `QA.md`, `presentation.md`) — the one whose format fits.
+- **A completed goal** → move it out of `docs/stretch-goals/` and mark it done (see `docs/milestones/MILESTONES.md`).
+
+**When you touch the stretch-goals file, prune it:** anything already shipped gets marked ✅ Complete or removed, and any stale claim (old file names, "not yet fixed" bugs that are fixed) gets corrected in the same pass. A stretch-goals list full of done items is worse than useless — it hides the real work.
+
+Creating a brand-new file is the exception, not the default. If nothing fits, say so and ask before creating one.
+
 ## Development Commands
 
 **Server (Node.js/Express, runs on port 3001):**

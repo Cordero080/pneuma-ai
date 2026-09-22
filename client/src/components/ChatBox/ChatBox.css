@@ -551,27 +551,8 @@
     ),
     radial-gradient(circle at 70% 70%, rgba(0, 212, 255, 0.05), transparent 50%);
 
-  /* Custom scrollbar */
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 212, 255, 0.3) transparent;
-}
-
-.messages-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.messages-container::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 3px;
-}
-
-.messages-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    rgba(0, 212, 255, 0.5),
-    rgba(138, 43, 226, 0.5)
-  );
-  border-radius: 3px;
+  /* Scrollbar: inherit the global purple scrollbar (src/index.css) so the chat
+     window matches the sidebar exactly — no per-container override. */
 }
 
 /* ============================================
@@ -1288,6 +1269,54 @@
   font-style: italic;
   opacity: 0.55;
   white-space: pre-wrap;
+}
+
+/* Persistent "thought process" dropdown toggle on AI messages.
+   Unobtrusive text button in the same dimmed register as .message-thinking. */
+.thinking-toggle-wrap {
+  display: block;
+  margin-bottom: 8px;
+}
+.thinking-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.7;
+  font-style: italic;
+  font-size: 0.8em;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  padding: 2px 0;
+  transition: opacity 0.2s ease;
+}
+.thinking-toggle:hover {
+  opacity: 1;
+}
+
+/* Green filled triangle that blinks slowly to invite a peek at the thinking.
+   Rotates to point down when open; stops blinking once expanded. */
+.thinking-toggle .tt-tri {
+  display: inline-block;
+  color: #22ffaa;
+  font-size: 0.9em;
+  margin-right: 6px;
+  transition: transform 0.2s ease;
+  animation: ttBlink 2.2s ease-in-out infinite;
+}
+.thinking-toggle[aria-expanded="true"] .tt-tri {
+  transform: rotate(90deg);
+  animation: none;
+}
+@keyframes ttBlink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 /* Processing indicator — trailing dots while Pneuma composes (matches the

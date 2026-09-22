@@ -18,10 +18,8 @@ import { initializeArchetypeEmbeddings } from "./pneuma/intelligence/archetypeSe
 import { initializeArchetypeRAG } from "./pneuma/intelligence/archetypeRAG.js";
 import {
   transcribeAudio,
-  analyzeVoiceEmotion,
   analyzeTextEmotion,
   emotionToArchetypeBoost,
-  combineEmotionSignals,
 } from "./pneuma/input/emotionDetection.js";
 import {
   startSession,
@@ -75,17 +73,29 @@ app.get("/", (req, res) => {
 
 // ═══════════════════════════════════════════════════════════════
 // 🐉 NAV STOP 1 — index.js — THE FRONT DOOR
-//    DOES: catches every message, opens the stream, hands it off.
-//    ⚡ "Every message hits POST /chat here. It opens an SSE (server-sent events)
-//       stream so the reply can flow back to the browser as it's written, then
-//       passes the message into pneumaRespond."
-//    NEXT: pneumaRespond()  →  fusion.js  (STOP 2)
+//
+// "The front door. Any message hits the POST /chat endpoint. It opens a streaming
+//  connection to the browser, so you watch Pneuma type the reply live, in chunks.
+//  It packs the request into a backpack (requestMeta) and hands it to the brain,
+//  pneumaRespond. No thinking here — catch the message, open the stream, pass the ball."
+//
+// THE BACKPACK (requestMeta) — one per request, so two users never mix. Holds:
+//   • sessionId          — which conversation this message belongs to
+//   • currentLanguage    — "en" by default; switches when the user writes another language
+//   • currentUser        — filled in if the system recognizes who's talking
+//   • diagnosticMode     — flag, flipped by "enter diagnostics"
+//   • directMode         — flag, flipped by "drop the quotes"
+//   • lastUsedArchetypes — so it doesn't reuse the same archetypes twice in a row
+//   • imageData          — the attached photo, if there is one
+//
+// NEXT → pneumaRespond()  in  fusion.js  (STOP 2)
 // ═══════════════════════════════════════════════════════════════
 // -------------------------- CHAT ROUTE (SSE STREAMING) -------------
 // ROLE: Primary text conversation handler — streams response word-by-word via SSE
 // INPUT FROM: POST /chat request from frontend with { message } body
 // OUTPUT TO: SSE stream with { type: "chunk"|"done"|"reset"|"error", ... } events
 const imageUpload = multer({
+  // a multer is used for handling multipart/form-data, primarily for uploading files
   storage: multer.memoryStorage(),
   limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => cb(null, file.mimetype.startsWith("image/")),
@@ -168,13 +178,14 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
       boostActiveArchetypes(archetypes);
     }
 
-    // If nothing was streamed (LLM down, guard response, fallback), send the reply as a single chunk
+    // If nothing was streamed (LLM down, guard response, fallback), send the reply as a single chunk using
     if (!chunked && reply) {
       sendEvent({ type: "chunk", text: reply });
     }
 
     // Send final metadata so frontend knows streaming is complete.
     // sessionId is included so the frontend can store it and send it back next request.
+    // mode toggles the colored dot (mood light) that stays lit after the reply. the moodLight reflects the current emotional state.
     sendEvent({
       type: "done",
       moodLight: MODE_TO_MOOD_LIGHT[mode] || null,
@@ -219,11 +230,11 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
 
 // -------------------------- VOICE INPUT ROUTE -----------------------
 // NOTE: Voice route is fully implemented but not yet active in production.
-// Requires Whisper (OpenAI) + Hume AI API keys to enable.
+// Requires an OpenAI key for Whisper transcription.
 // Architecture is complete — enable when ready, no rewrite needed.
 // ROLE: Transcribes audio, detects emotion, then routes to pneumaRespond like /chat
 // INPUT FROM: POST /voice request from frontend with raw audio buffer
-// OUTPUT TO: transcribeAudio(), analyzeVoiceEmotion(), pneumaRespond() in fusion.js; returns { reply, transcription, emotions, moodLight, mode, language } to frontend
+// OUTPUT TO: transcribeAudio(), analyzeTextEmotion(), pneumaRespond() in fusion.js; returns { reply, transcription, emotions, moodLight, mode, language } to frontend
 app.post("/voice", async (req, res) => {
   // Voice body is a raw audio buffer — sessionId comes from a header instead.
   const sessionId = req.headers["x-session-id"] ?? randomUUID();
@@ -257,12 +268,8 @@ app.post("/voice", async (req, res) => {
 
     console.log(`[Voice] Transcribed: "${transcription.text}"`);
 
-    // 2. Analyze emotion from voice (Hume AI) + text
-    const voiceEmotions = await analyzeVoiceEmotion(audioBuffer);
-    const combinedEmotions = combineEmotionSignals(
-      transcription.text,
-      voiceEmotions,
-    );
+    // 2. Analyze emotion from the transcript (text signal).
+    const combinedEmotions = analyzeTextEmotion(transcription.text);
 
     // 3. Get archetype boosts from emotion
     const archetypeBoosts = emotionToArchetypeBoost(combinedEmotions);

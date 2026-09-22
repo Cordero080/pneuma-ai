@@ -234,18 +234,17 @@ const FILE_REGISTRY = {
   },
   "emotionDetection.js": {
     path: "server/pneuma/input/emotionDetection.js",
-    role: "Voice input processing — transcription, emotion detection, and text fallback.",
-    mainFunction:
-      "processVoiceInput(audioBuffer) / analyzeVoiceEmotion(audioPath)",
+    role: "Voice input processing — transcription and text-based emotion detection.",
+    mainFunction: "transcribeAudio(audioBuffer) / analyzeTextEmotion(text)",
     whatItDoes:
-      "Transcribes audio via OpenAI Whisper, then detects emotional tone via Hume AI prosody model. Falls back to regex-based text emotion detection if Hume is unavailable. Returns transcript + emotion for injection into the chat pipeline.",
+      "Transcribes audio via OpenAI Whisper, then detects emotional tone from the transcript using regex-based text emotion detection. Returns transcript + emotion for injection into the chat pipeline.",
     flowChain:
-      "POST /voice (index.js) → transcribeAudio() → analyzeVoiceEmotion() → emotion + transcript → POST /chat",
+      "POST /voice (index.js) → transcribeAudio() → analyzeTextEmotion() → emotion + transcript → POST /chat",
     direction: "REQUEST",
     directionNote:
       "Only fires on /voice route. Emotion output feeds into intentScores.",
     keyInsight:
-      "Hume detects emotional tone from how you speak, not just what you say. A flat 'I'm fine' with a heavy voice reads differently than a bright one.",
+      "Emotion is read from the words in the transcript — keywords, punctuation, emphasis — and fed into archetype and tone selection.",
   },
 };
 
@@ -755,7 +754,7 @@ Third, the OpenAI embedding calls in archetypeRAG.js and vectorMemory.js are cur
 
 The second migration is the Pneuma Cognition MCP Server — a custom server that extracts all vector search logic from vectorMemory.js and archetypeRAG.js, plus the MongoDB connection singleton from db.js. Currently those three files each instantiate their own OpenAI client for embeddings. A cognition server consolidates to one client, decouples the database entirely from the AI loop, and enables the server to be connected to Claude Code via claude mcp add pneuma-cognition for terminal-based RAG testing without opening the browser. The main risk is that archetype_embeddings.json at 51MB must travel with the MCP server, not stay in the client.
 
-The third migration is the Sensory/I/O Server — moving ElevenLabs TTS and Hume AI emotion detection into a dedicated MCP server. This is lowest urgency because tts.js and emotionDetection.js are already well-isolated. The benefit is provider swappability — swap ElevenLabs for a different TTS without touching conversational logic. But those files aren't causing pain right now, so this waits.`,
+The third migration is the Sensory/I/O Server — moving ElevenLabs TTS and the voice transcription/emotion I/O into a dedicated MCP server. This is lowest urgency because tts.js and emotionDetection.js are already well-isolated. The benefit is provider swappability — swap ElevenLabs for a different TTS without touching conversational logic. But those files aren't causing pain right now, so this waits.`,
     keyPhrases: [
       "Wikipedia first — 75 lines deleted, zero architectural risk, highest immediate ROI.",
       "Cognition server is the most valuable custom MCP — consolidates three OpenAI clients and makes RAG testable from Claude Code.",
@@ -849,14 +848,14 @@ For truly long-running users with hundreds of conversations, the architecture wo
     concept: "System Design & Tradeoffs",
     question:
       "How would you add multi-modal input (voice, images) to Pneuma's architecture?",
-    answer: `The groundwork is already partially laid. emotionDetection.js handles Hume AI emotion analysis from voice input, and tts.js handles ElevenLabs text-to-speech output. Those are already isolated modules that don't touch the core conversational pipeline. The planned MCP Sensory/I/O Server in STRETCH_GOALS.md would encapsulate both — moving them into a dedicated server that the main application treats as a tool. That's the right architectural move before adding more modalities.
+    answer: `The groundwork is already partially laid. emotionDetection.js handles Whisper transcription and text-based emotion analysis from voice input, and tts.js handles ElevenLabs text-to-speech output. Those are already isolated modules that don't touch the core conversational pipeline. The planned MCP Sensory/I/O Server in STRETCH_GOALS.md would encapsulate both — moving them into a dedicated server that the main application treats as a tool. That's the right architectural move before adding more modalities.
 
-For voice input specifically, the current flow is audio → Hume AI (emotion detection) → Whisper (transcription) → text → Pneuma's existing pipeline. The emotion scores from Hume could feed directly into the intent scoring in responseEngine.js as additional signals — if the voice analysis detects fear or sadness, that boosts emotional intent before the LLM intent call even runs. That integration is clean and would meaningfully improve tone accuracy for voice conversations.
+For voice input specifically, the current flow is audio → Whisper (transcription) → text-based emotion analysis → Pneuma's existing pipeline. Emotion originally came from a third-party voice-prosody API, but that vendor discontinued the product, so emotion is now read from the transcript text and fed into intent scoring in responseEngine.js — keyword, punctuation, and emphasis cues boost emotional intent before the LLM intent call runs. Restoring true voice-tone emotion (pitch, rhythm) would mean self-hosting an open-source model like wav2vec2, which sidesteps the vendor-shutdown risk entirely.
 
 For image input, Claude already supports vision via the messages API. The architectural change is upstream — the POST /chat endpoint in index.js would need to accept multipart form data instead of JSON, extract any attached image, and pass it as a content block alongside the text in the messages array to getLLMContent(). The system prompt stays the same; only the user message format changes. The more interesting question is whether image content should influence archetype selection — a photograph of a forest might boost the taoist or romantic poet archetypes — which would require a lightweight image classification step before archetype selection runs.`,
     keyPhrases: [
       "Sensory/IO MCP Server is the right container for all modality handling — core pipeline stays text-agnostic.",
-      "Hume emotion scores can feed directly into intent scoring — voice adds signal, not a different pipeline.",
+      "Text-emotion from the transcript feeds intent scoring; true voice-prosody emotion is a self-host stretch goal after the vendor shutdown.",
     ],
     files: ["emotionDetection.js", "tts.js", "responseEngine.js", "llm.js"],
   },

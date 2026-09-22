@@ -1468,8 +1468,8 @@ function FeaturesTab() {
             Self-directed attention that persists across sessions: open
             questions Pneuma is sitting with, memories it chose to keep (with
             reasoning), things it noticed it lost, defended preferences, errors
-            it was corrected on. Loaded into the pre-response debate context on each
-            request. Key function: <code>loadAutonomyState()</code>.
+            it was corrected on. Loaded into the pre-response debate context on
+            each request. Key function: <code>loadAutonomyState()</code>.
           </div>
         </div>
       </div>
@@ -1635,10 +1635,10 @@ function FeaturesTab() {
             <FileRef name="emotionDetection.js" />
           </div>
           <div className="cs-body">
-            Transcribes audio via OpenAI Whisper, detects emotional tone via
-            Hume AI prosody model (falls back to regex if Hume is unavailable).
-            A flat "I'm fine" with a heavy voice reads differently than a bright
-            one. Key function: <code>analyzeVoiceEmotion(audioPath)</code>.
+            Transcribes audio via OpenAI Whisper, then detects emotional tone
+            from the transcript using regex-based text emotion detection. A flat
+            "I'm fine" written flatly reads differently than "I'm fine!!!". Key
+            function: <code>analyzeTextEmotion(text)</code>.
           </div>
         </div>
       </div>

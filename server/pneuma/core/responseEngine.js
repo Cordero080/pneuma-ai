@@ -326,13 +326,13 @@ function enforceIdentityBoundaries(response, identity) {
 // ╚══════════════════════════════════════════════════════════╝
 // This is what fusion.js calls. It receives everything it needs as arguments.
 // ═══════════════════════════════════════════════════════════════
-// 🐉 NAV STOP 3 — responseEngine.js — THE ASSEMBLER
-//    DOES: generate() is the ORCHESTRATOR — runs a 4-layer pipeline:
-//          intent → tone → LLM call → personality/continuity.
-//    ⚡ "generate is the orchestrator of responseEngine. It runs a
-//       4-layer pipeline: detects intent, picks the tone, calls the
-//       LLM, then applies personality and continuity on the way back."
-//    FROM: fusion.js (STOP 2)   NEXT: getLLMContent() → llm.js (STOP 4)
+// 🐉 NAV STOP 3 — responseEngine.js — THE ORCHESTRATOR
+//
+// "The orchestrator. generate() runs the reply through four layers: score the
+//  intent, pick the tone, call the LLM for the words, then add personality and
+//  continuity on the way back."
+//
+// NEXT → getLLMContent()  in  llm.js  (STOP 4)
 // ═══════════════════════════════════════════════════════════════
 export async function generate(
   message, // what the user typed

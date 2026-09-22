@@ -238,13 +238,14 @@ function generateDiagnosticOutput(state, intentScores) {
 // Session-aware fields (diagnosticMode, directMode, language, currentUser) will migrate here
 // as each module is refactored. Today ctx carries: sessionId, lastUsedArchetypes, creatorPresent, currentLLMContent.
 // ═══════════════════════════════════════════════════════════════
-// 🐉 NAV STOP 2 — fusion.js — THE GATHERER + GATE
-//    DOES: runs guards, gathers signals (memory, rhythm,
-//          patternDigest, uncertainty). Can answer simple
-//          messages without the LLM.
-//    ⚡ "fusion gathers all the signals and guards the door.
-//       If it's a real message, it hands everything to generate()."
-//    FROM: index.js (STOP 1)   NEXT: generate() → responseEngine.js (STOP 3)
+// 🐉 NAV STOP 2 — fusion.js — THE GATE + THE GATHERER
+//
+// "The gate. Guards run first: real message, or a command like 'enter diagnostics'
+//  or 'never mind'? Commands are handled here and never reach the LLM. A real
+//  message gets its signals gathered — memory, rhythm, patterns, uncertainty —
+//  then handed to generate()."
+//
+// NEXT → generate()  in  responseEngine.js  (STOP 3)
 // ═══════════════════════════════════════════════════════════════
 export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   // ---- PHASE: SESSION INIT

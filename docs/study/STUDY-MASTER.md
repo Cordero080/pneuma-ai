@@ -183,7 +183,7 @@ Each group fills in something Phase 1 referenced but didn't explain.
 
 | #   | File                                        | Role      | What it does                                                                   |
 | --- | ------------------------------------------- | --------- | ------------------------------------------------------------------------------ |
-| 22  | `server/pneuma/input/emotionDetection.js`   | 🟢 Worker | Whisper (voice→text) + Hume AI (emotion from voice prosody) → archetype boosts |
+| 22  | `server/pneuma/input/emotionDetection.js`   | 🟢 Worker | Whisper (voice→text) + text-based emotion (from transcript) → archetype boosts |
 | 23  | `server/pneuma/input/rhythmIntelligence.js` | 🟢 Worker | Conversation tempo — time of day, message velocity, length trends              |
 
 #### Group H — Personality layer _(called by responseEngine.js to shape the voice)_
@@ -264,7 +264,7 @@ User holds mic in ChatBox.jsx
   → POST /voice with audio buffer
   → index.js /voice route
     → emotionDetection.js transcribeAudio() via Whisper
-    → emotionDetection.js analyzeVoiceEmotion() via Hume AI
+    → emotionDetection.js analyzeTextEmotion() on the transcript
     → emotionDetection.js emotionToArchetypeBoost()
     → fusion.js pneumaRespond(text, { emotions, archetypeBoosts })
       → (same as Flow 1, but with emotion context boosting archetypes)
@@ -356,7 +356,7 @@ pneuma-ai/
 │       │   ├── disagreement.js      🟢 Pushback engine
 │       │   └── reflectionEngine.js  🟢 Emotion + reflection
 │       ├── input/
-│       │   ├── emotionDetection.js  🟢 Whisper + Hume AI
+│       │   ├── emotionDetection.js  🟢 Whisper + text emotion
 │       │   └── rhythmIntelligence.js 🟢 Conversation tempo
 │       ├── personality/
 │       │   └── personality.js       🟢 2600-line voice engine
@@ -418,7 +418,7 @@ MCP is **Pneuma's planned future architecture**. You learned it after building P
 
 | MCP concept                                 | What it means for Pneuma                                                                                                                                                               |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MCP server**                              | Pneuma has 3 planned: Wikipedia (replace 75 lines), Cognition (vectorMemory + archetypeRAG + archetypeSelector), Sensory/IO (ElevenLabs + Hume AI)                                     |
+| **MCP server**                              | Pneuma has 3 planned: Wikipedia (replace 75 lines), Cognition (vectorMemory + archetypeRAG + archetypeSelector), Sensory/IO (ElevenLabs + voice I/O)                                     |
 | **Roots** (security fence for file access)  | The Cognition MCP server needs to own `archetype_embeddings.json` (51MB) — Roots would define exactly what it can access                                                               |
 | **Sampling** (offload AI compute to client) | Dream mode (`dreamMode.js`) already does a form of this — fires Haiku calls in background. MCP Sampling would formalize this pattern                                                   |
 | **SSE / streaming transport**               | Pneuma already streams responses via SSE from Express to React — same transport pattern MCP uses for remote servers                                                                    |
@@ -478,7 +478,7 @@ When Claude (the tutor) shows you a chunk of `innerMonologue.js`, the right answ
 | Frontend  | React 19, Vite, React Router v7, React Three Fiber, Axios                |
 | Backend   | Node.js, Express 5, ES Modules                                           |
 | AI Core   | Anthropic SDK (Claude Sonnet + Haiku), OpenAI SDK (Whisper + embeddings) |
-| TTS/Voice | ElevenLabs (TTS), Hume AI (emotion detection)                            |
+| TTS/Voice | ElevenLabs (TTS), text-based emotion detection                            |
 | Memory    | JSON flat-file vector store (cosine similarity)                          |
 | State     | JSON files in /data — persistent across sessions                         |
 
@@ -835,4 +835,4 @@ _Only use this section when I say "interview prep."_
 6. **RAG with dialectical tension** — Deliberately retrieves OPPOSING thinkers alongside the primary match. The tension forces synthesis.
 7. **Offline cognition (Dream Mode)** — Pneuma generates thoughts between sessions using Claude Haiku. It has things to tell you when you return.
 8. **Separation of brain and mouth** — llm.js produces intelligence. personality.js applies voice. responseEngine.js assembles output. Each layer does exactly one thing.
-9. **Voice as first-class input** — Not just transcription. Whisper text + Hume AI prosody → archetype boosts. System can tell the difference between "I'm fine" said neutral vs. distressed.
+9. **Voice as first-class input** — Whisper transcribes the audio, then text-based emotion analysis on the transcript feeds archetype boosts.

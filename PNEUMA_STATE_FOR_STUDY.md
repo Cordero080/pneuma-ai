@@ -56,7 +56,7 @@ server/pneuma/
 │   └── language.js              215   language detection/switching
 ├── input/
 │   ├── synesthesia.js           632   emotion → sensory dimension mapping
-│   ├── emotionDetection.js      447   Whisper transcribe + Hume voice-emotion (see gaps)
+│   ├── emotionDetection.js      324   Whisper transcribe + text-based emotion
 │   ├── rhythmIntelligence.js    259   conversation-tempo modifiers
 │   └── userContext.js           193   known-user detection + context prompt
 ├── state/
@@ -161,7 +161,7 @@ Server root (outside pneuma/): `index.js` 325 · `routes/{conv,media,dream}Route
 - **Momentum feeds only dreams, not responses.** `archetypeMomentum` is updated after every reply (`boostActiveArchetypes`) and read via `getTopArchetypes` → `getMomentumWeights`, but the only consumer of `getTopArchetypes` is `dreamMode`. So momentum shapes which archetype *leads a between-session dream* — it does **not** influence live archetype selection or the response. (A client doc, `termRegistry.js`, previously overclaimed that momentum feeds `archetypeSelector` scoring — that's stale/false.)
 - **Extended thinking and tools are mutually exclusive.** In `streamGeneration`'s `makeParams`, when `useThinking` is on (philosophical>0.5 / paradox>0.4 / numinous>0.5) the request sets `thinking` and drops `tools` (interleaved-thinking beta would be required). So on deeply philosophical messages the model has **no file/wikipedia access at all** — a deliberate tradeoff worth naming.
 - **Single-process background clocks.** The dream/evolution throttles are in-memory timestamps with no lock — two instances behind a load balancer would double-fire. Fine for single-user scope; the fix is a shared store with a distributed lock or a job queue.
-- **Hume voice-emotion is wired but appears non-functional.** `emotionDetection.js` POSTs to Hume's async `/v0/batch/jobs` and then reads `predictions`, but there's no visible poll-until-COMPLETED loop — so it likely parses the job-creation response (no predictions) and falls back to zeros. Voice route is not in production.
+- **Hume voice-emotion was removed** (vendor discontinued the Expression Measurement API — returns HTTP 403). Emotion now comes from `analyzeTextEmotion()` on the Whisper transcript. Voice route is not in production. Restoring true voice-tone emotion would mean self-hosting an open-source model (wav2vec2).
 - **Retrieval latency isn't measured in isolation.** Timing exists for `getLLMIntent` and `getLLMContent`, but the latter bundles retrieval + selection + assembly + generation. "I haven't measured retrieval alone" is the honest answer.
 - **Client-side Anthropic client duplication.** The 6 extracted modules each construct their own Anthropic client — a shared `anthropicClient.js` is the one small refactor step still pending. Cosmetic, no behavior impact.
 - **The personality micro-engines are a fallback, not a differentiator.** Finite hand-written pools, randomly shuffled, only fire when the LLM is down. Present as graceful degradation, not intelligence — don't oversell.

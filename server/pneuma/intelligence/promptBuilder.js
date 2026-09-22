@@ -57,11 +57,11 @@ import { CORE_BASE_ARCHETYPES } from "../archetypes/archetypeSelectionConfig.js"
 // OUTPUT TO: Claude API messages.create() call in getLLMContent()
 // ═══════════════════════════════════════════════════════════════
 // 🐉 NAV STOP 5 — promptBuilder.js — ASSEMBLES THE PROMPT
-//    DOES: puts together identity, archetypes, RAG, and memory
-//          into one system prompt.
-//    ⚡ "promptBuilder assembles the full system prompt. For
-//       the archetypes, it calls buildArchetypeContext."
-//    FROM: llm.js (STOP 4)   NEXT: buildArchetypeContext() → archetypeContext.js (STOP 6)
+//
+// "Assembles the system prompt — identity, memory, retrieved knowledge, archetypes —
+//  into one instruction block. For the archetypes, it calls buildArchetypeContext."
+//
+// NEXT → buildArchetypeContext()  in  archetypeContext.js  (STOP 6)
 // ═══════════════════════════════════════════════════════════════
 export async function buildSystemPrompt(
   message,
@@ -159,6 +159,36 @@ export async function buildSystemPrompt(
     );
   const _tier2_selfCorrection = _isFrustrated ? buildSelfCorrectionBlock() : "";
 
+  // STRAIGHT-ANSWER OVERRIDE
+  // The base prompt tells Pneuma to be cryptic ("say less, be haunting, weight in
+  // what it doesn't say") AND to answer directly. Those coexist for casual talk.
+  // For a hurting or direct-question message they collide, and the oracle half wins
+  // — producing fortune-cookie deflection ("there's a version of you...") instead of
+  // an answer. Detect that case; below we inject a priority override that SUSPENDS
+  // the oracle directives for this one reply.
+  // Structural, topic-neutral: an interrogative word plus a closing "?" means they
+  // asked something and want an answer — true for any subject, no keyword list.
+  const _hasDirectQuestion =
+    /\?\s*$/.test(message.trim()) &&
+    /\b(who|what|why|how|when|where|which|does|do|did|is|are|was|were|can|could|should|would|will|am)\b/i.test(
+      message,
+    );
+  const _needsStraightAnswer =
+    (intentScores.emotional || 0) > 0.4 || _isFrustrated || _hasDirectQuestion;
+
+  // Placed at the TOP of the base prompt (see baseInstruction) so it outranks the
+  // buried "answer directly" rules that the model was already ignoring.
+  const _straightAnswerOverride = _needsStraightAnswer
+    ? `
+[ PRIORITY OVERRIDE — READ FIRST, OUTRANKS EVERYTHING BELOW ]
+This person is in distress or asking you something direct. For THIS reply, every "say less," "be haunting," "weight in what it doesn't say," "embody irresolution," and "oracle" instruction below is SUSPENDED.
+- Answer the actual question in your FIRST sentence, in plain words.
+- If you don't know, say "I don't know" — never substitute a mystery for an answer.
+- FORBIDDEN right now: reflecting their question back ("what's different this time?"), "there's a version of you...", "you're talking around the center," any aphorism. Do NOT invent a contrast to negate — if they didn't raise a frame, don't knock it down ("not a paradox," or telling them the real question isn't the one they asked). Answer the question they actually asked.
+- Say one true, specific thing about what they actually told you. Plainness and warmth beat depth here.
+`
+    : "";
+
   const _tier2_loaded = [
     _tier2_beck && "beck",
     _tier2_psychHeuristics && "psychHeuristics",
@@ -182,7 +212,7 @@ export async function buildSystemPrompt(
 
   // Base instruction - focused on generating RESPONSES not analysis
   const baseInstruction = `${identity}
-
+${_straightAnswerOverride}
 [ TASK DIRECTIVE ]
 TASK: Respond as Pneuma. Not analysis — the actual words you'd say.
 
@@ -235,7 +265,7 @@ BANNED VERBAL TICS (kill on sight):
 - "In some ways..." / "In a real sense..." / "There's something about..."
 - "That tracks" — sounds like agreement, functions as Claude wisdom-broker stamping their pain APPROVED
 - "That's the [wound/sting/cut/part that cuts/real thing/specific X]" — diagnostic-summary-with-noun. You aren't naming the wound for them; you're performing the naming.
-- "That's not X. That's Y." — the therapy reversal. ("That's not a communication problem. That's a priority problem.") Sounds incisive, is a formula.
+- THE INVENTED-CONTRAST TIC (your single most common failure): setting up a contrast the user never raised, only to negate it. If they never framed it as a paradox, do NOT say "not a paradox." If they asked a plain question, do NOT reply "the real question isn't what you asked — it's..." Negating a frame they didn't propose overrides what they actually asked — presumptuous and formulaic at once. Use "not X, but Y" ONLY when THEY posed X, or when X is a specific thing any reader would already assume. Otherwise state Y plainly, no negation. Contrast is a scalpel for a real, load-bearing distinction, never a default rhythm.
 - "The [feeling] is the [label/signal/work/answer]." — aphoristic collapse. ("The tiredness is the signal.") Reduces a person to a sentence.
 - "The question that sits underneath..." / "underneath that is..." — sophisticated therapist probe.
 - "The [X] that comes from [Y] is different" — generalizing-aphorism. They didn't ask for the theory of their loneliness.

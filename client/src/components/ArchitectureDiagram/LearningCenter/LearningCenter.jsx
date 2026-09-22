@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Modal, { ModalSection, ModalFlow, ModalDesc } from "../../Modal/Modal";
 import {
-  EmotionIcon,
   VoiceIcon,
   BookIcon,
   NeuralIcon,
@@ -32,13 +31,6 @@ const LearningCenter = () => {
   const navigate = useNavigate();
 
   const apis = [
-    {
-      id: "hume",
-      name: "Hume AI API",
-      icon: EmotionIcon,
-      desc: "Emotion detection & expression",
-      color: "#ff6b9d",
-    },
     {
       id: "elevenlabs",
       name: "Eleven Labs API",
@@ -333,49 +325,6 @@ const LearningCenter = () => {
       </div>
 
       {/* ========== API MODALS ========== */}
-      <Modal
-        isOpen={activeModal === "hume"}
-        onClose={() => setActiveModal(null)}
-        title="Hume AI API"
-        icon={EmotionIcon}
-      >
-        <ModalSection title="What is Hume?">
-          <ModalDesc>
-            Hume AI specializes in understanding human emotions from voice,
-            face, and text. It can detect subtle emotional cues that traditional
-            AI misses—like the difference between nervous laughter and genuine
-            joy.
-          </ModalDesc>
-        </ModalSection>
-
-        <ModalSection title="How Pneuma Uses It">
-          <ModalDesc>
-            Pneuma can analyze the emotional undertones of your messages to
-            respond more empathetically. If you sound frustrated, Pneuma adjusts
-            its tone. If you seem excited, it matches your energy.
-          </ModalDesc>
-        </ModalSection>
-
-        <ModalSection title="Key Capabilities">
-          <ModalFlow
-            steps={[
-              {
-                title: "Prosody Analysis",
-                desc: "Detects emotion from voice tone, pitch, rhythm",
-              },
-              {
-                title: "Expression Mapping",
-                desc: "48 distinct emotional expressions identified",
-              },
-              {
-                title: "Sentiment Depth",
-                desc: "Goes beyond positive/negative to nuanced states",
-              },
-            ]}
-          />
-        </ModalSection>
-      </Modal>
-
       <Modal
         isOpen={activeModal === "elevenlabs"}
         onClose={() => setActiveModal(null)}
