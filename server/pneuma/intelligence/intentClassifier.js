@@ -3,34 +3,18 @@
 // conflict, intimacy, humor, confusion, paradox, art).
 //
 // Extracted from llm.js on 2026-08-29 as a pure move (no behavior change).
-// getLLMIntent is self-contained — it calls no other function in llm.js — so it
-// owns its own Anthropic client. (The client setup is duplicated from llm.js for
-// now; a later step can extract a shared client module and remove the dup.)
+// getLLMIntent is self-contained. Its LLM call goes through the provider seam
+// (llmProvider.js) — no local SDK client here.
 
-import Anthropic from "@anthropic-ai/sdk";
 import { MODELS } from "../../config/models.js";
-import { recordUsage } from "../services/tokenTracker.js";
+import { generate } from "../services/llmProvider.js"; // provider seam — no direct SDK
 
-// Same API-key guard as llm.js: the client is null unless a real key is set, and
-// getLLMIntent then returns null so the caller falls back to pattern matching.
-const hasApiKey =
-  process.env.ANTHROPIC_API_KEY &&
-  process.env.ANTHROPIC_API_KEY !== "your-api-key-here" &&
-  process.env.ANTHROPIC_API_KEY.startsWith("sk-");
-
-const anthropic = hasApiKey
-  ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-  : null;
+// Client + key guard now live in the provider seam (llmProvider.js).
 
 // ROLE: Classifies user intent by calling Claude (Haiku) as a scorer.
 // INPUT FROM: detectIntent() in responseEngine.js
 // OUTPUT TO: responseEngine.js — intent scores drive tone + archetype selection.
 export async function getLLMIntent(message) {
-  // Return null if no API key - fallback to pattern matching
-  if (!anthropic) {
-    return null;
-  }
-
   // Fast-path: Skip LLM for obvious casual greetings (save API calls + avoid over-thinking)
   const lower = message.toLowerCase().trim();
   const casualGreeting =
@@ -53,9 +37,9 @@ export async function getLLMIntent(message) {
   }
 
   try {
-    const response = await anthropic.messages.create({
+    const text = await generate({
       model: MODELS.classify,
-      max_tokens: 200,
+      maxTokens: 200,
       temperature: 0.3, // Low temp for classification
       system: `You are an intent classifier. Analyze the user's message and score these intents from 0.0 to 1.0:
 
@@ -80,13 +64,10 @@ Example: {"casual": 0.2, "emotional": 0.7, "philosophical": 0.1, "paradox": 0.8,
       ],
     });
 
-    // Track token usage for intent detection too
-    const inputTokens = response.usage?.input_tokens || 0;
-    const outputTokens = response.usage?.output_tokens || 0;
-    recordUsage(inputTokens, outputTokens);
+    // generate() returns the reply text, or null if there's no key → fall back.
+    if (!text) return null;
 
-    const text = response.content[0].text.trim();
-    // Extract JSON from response (handle markdown code blocks)
+    // Extract JSON from the reply (handle markdown code blocks)
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[0]);
