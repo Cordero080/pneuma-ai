@@ -1,18 +1,14 @@
 // FILE ROLE: Orchestrator for every user message. It does THREE jobs, in order:
 //   1. GATHER — call each subsystem to collect signals (archetypes, momentum,
-//      RAG, memory, rhythm, state, patternDigest, uncertainty, pushback).
+//      RAG, memory, rhythm, state, patternDigest, uncertainty, pushback). from each    subsystem.
 //   2. GENERATE + EDIT THE REPLY — hand the gathered context to generate() in
-//      responseEngine.js (that's where the LLM call happens), then edit the
+//      👀responseEngine.js (that's where the LLM call happens), then edit the
 //      returned reply HERE: prepend mind-change / session-handoff / memory /
 //      rhythm phrases. See "PHASE: REPLY ASSEMBLY" below.
 //   3. PERSIST — save state, long-term memory, and conversation history, and
 //      fire background fact-extraction. See "PHASE: STATE PERSISTENCE" below.
 //
-// HONEST NOTE: an earlier header said "fusion only GATHERS, responseEngine
-// ASSEMBLES." That was never fully true — responseEngine does the raw LLM
-// assembly, but the FINAL reply edits and ALL persistence live in this file.
-// If you're hunting for where the reply gets its opening phrases, or where a
-// conversation gets saved, it's here, not in responseEngine.js.
+// NOTE: final reply edits (opening phrases) + all conversation saving happen HERE, not in responseEngine.js.
 
 // CONNECTION: ← called by index.js via pneumaRespond(). Every import below is a
 // subsystem this file coordinates; it calls them in order and assembles output.
