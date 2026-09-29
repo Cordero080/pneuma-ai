@@ -150,8 +150,10 @@ export default function WhatSetsApartModal() {
         </ModalSection>
 
         <ModalSection title="Where It Lives in the Code">
-          <ModalCodeBlock>{`// server/pneuma/intelligence/llm.js
-// Function: buildSystemPrompt(intentScores, tone, archetypes,...)
+          <ModalCodeBlock>{`// server/pneuma/intelligence/prompt/promptBuilder.js
+// Function: buildSystemPrompt(message, tone, intentScores, context)
+// The TIER 1 text itself lives in prompt/basePrompt.js;
+// the TIER 2 block bodies live in prompt/promptBlocks.js.
 
 // TIER 1 — Always loaded (~2,000 tokens)
 // Core identity, archetype essences, response rules
@@ -327,10 +329,10 @@ something IN neither archetype alone but arising from their friction.`}</ModalCo
               {
                 title:
                   "synthesisExemplars.js → getExampleSynthesis() / getResonanceExemplar()",
-                desc: "Lookup functions for pre-written exemplars. Called in llm.js when a collision or resonance fires — the matching exemplar is appended to the directive so Claude sees what the output should look like.",
+                desc: "Lookup functions for pre-written exemplars. Called in intelligence/prompt/promptBuilder.js when a collision or resonance fires — the matching exemplar is appended to the directive so Claude sees what the output should look like.",
               },
               {
-                title: "llm.js → buildSystemPrompt()",
+                title: "intelligence/prompt/promptBuilder.js → buildSystemPrompt()",
                 desc: "Receives the assembled synthesis context and places it in the prompt as a distinct block Claude reads before responding.",
               },
             ]}
@@ -480,11 +482,11 @@ INVENTOR: SAPER VEDERE — knowing how to see
                 desc: "All 44 archetypes with full 5-layer depth. Not auto-generated — each archetype was read and its methodology encoded by hand.",
               },
               {
-                title: "llm.js → ARCHETYPE_METHODS",
+                title: "archetypes/archetypePromptData.js → ARCHETYPE_METHODS",
                 desc: "Key archetypes carry cognitiveMoves objects with named tools and descriptions.",
               },
               {
-                title: "llm.js → getArchetypeMethods(selectedArchetypes)",
+                title: "intelligence/selection/archetypeContext.js → getArchetypeMethods(selectedArchetypes)",
                 desc: "When archetypes are selected for a response, their cognitive tools are assembled into the injection block shown above.",
               },
               {
@@ -734,7 +736,7 @@ INVENTOR: SAPER VEDERE — knowing how to see
           <ModalFlow
             steps={[
               {
-                title: "llm.js → evalResponse()",
+                title: "intelligence/llm/evalResponse.js → evalResponse()",
                 desc: "Private function. Takes responseText, tone, intentScores, context. Returns {score, issue} or null. Uses MODELS.dream (Haiku), temperature 0.3, max_tokens 120.",
               },
               {

@@ -190,7 +190,7 @@ Mode:        INTIMATE — emotional weight is primary
               desc: "Layer 2 (fallback). Template-based. Reads live state: archetype momentum (state.js), open questions (autonomy.js), dream echo (dreamMode.js), mode selection, self-pattern detection. No LLM call — assembles structured data into the Rising/Receding/Hypothesis/Mode block. Runs when the Layer 1 LLM call yields nothing.",
             },
             {
-              title: "intelligence/llm.js → buildSystemPrompt()",
+              title: "intelligence/prompt/promptBuilder.js → buildSystemPrompt()",
               desc: "Receives both layers as a single assembled block and places it in the system prompt before Claude reads the user message.",
             },
             {

@@ -277,7 +277,7 @@ ARCHETYPE KNOWLEDGE:
         <strong>Anthropic</strong> (Claude) provides the generation (creating the response).<br/><br/>
         They work together: OpenAI finds relevant context, Claude uses it to generate.
       </ModalDesc>
-      <ModalFilePath path="server/pneuma/intelligence/archetypeRAG.js" />
+      <ModalFilePath path="server/pneuma/intelligence/retrieval/archetypeRAG.js" />
     </ModalSection>
   </Modal>
 );

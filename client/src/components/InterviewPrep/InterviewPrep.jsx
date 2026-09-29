@@ -34,7 +34,7 @@ const FILE_REGISTRY = {
       "Also contains detectIntent() — a regex fallback used when the LLM-based intent scoring fails. Has 9 intent categories vs modeSelector's 6 (which is now dead code).",
   },
   "llm.js": {
-    path: "server/pneuma/intelligence/llm.js",
+    path: "server/pneuma/intelligence/llm/llm.js",
     role: "Assembles the full system prompt from all three systems and makes the Claude API call.",
     mainFunction: "getLLMContent(message, context, state,...)",
     whatItDoes:
@@ -48,7 +48,7 @@ const FILE_REGISTRY = {
       "Uses a tiered prompt system: Tier 1 always loads (~2k tokens), Tier 2 loads based on intent scores, Tier 3 is the RAG passages. A deep philosophical question can load up to 18k tokens. Even in casual mode, any of the 44 archetypes can surface a brief observation — casual emergence is configured here and applies across the full library, not just the active core.",
   },
   "archetypeSelector.js": {
-    path: "server/pneuma/intelligence/archetypeSelector.js",
+    path: "server/pneuma/intelligence/selection/archetypeSelector.js",
     role: "Computes a semantic-match archetype candidate — see keyInsight, its output never reaches the pool.",
     mainFunction: "findBestArchetype(message)",
     whatItDoes:
@@ -59,10 +59,10 @@ const FILE_REGISTRY = {
     directionNote:
       "Runs before the Claude call. Computes a candidate; does not currently shape who Claude thinks it is (see keyInsight).",
     keyInsight:
-      "Traced end-to-end 2026-08-03: this result is appended last into buildArchetypeContext()'s candidate list, after the 5 base archetypes and any intent-driven additions. The pool then gets hard-capped with.slice(0, 5) — and since the base 5 are always inserted first and never removed, they always occupy all 5 slots. The semantic match candidate this function computes never survives that cap, on any message, ever. It compares against essence descriptions (short summaries), not passages — that's still the real distinction from archetypeRAG, which searches actual philosophical texts — but 'Router = who to be' is not currently true in practice. RAG = what to think with still holds.",
+      "Traced end-to-end; re-verified 2026-09-28 against archetypeContext.js:416. This result is appended last into buildArchetypeContext()'s candidate list, after the 5 rotated base archetypes and any intent-driven additions. The pool is then capped with .slice(0, 7) — the base 5 plus up to 2 more. Because the semantic candidate is pushed LAST, it survives only when fewer than 2 higher-priority additions (trickster roll, tone boost, intent-mapped archetypes) were made; when those fill both open slots it gets squeezed out. So 'Router = who to be' is true, but the router's own suggestion is the first thing dropped under pressure. It compares against essence descriptions (short summaries), not passages — that's the real distinction from archetypeRAG, which searches actual philosophical texts. RAG = what to think with still holds.",
   },
   "archetypeRAG.js": {
-    path: "server/pneuma/intelligence/archetypeRAG.js",
+    path: "server/pneuma/intelligence/retrieval/archetypeRAG.js",
     role: "Concept Crossroads multi-query RAG — detects philosophical concepts and retrieves passages optimized for dialectical tension.",
     mainFunction: "retrieveArchetypeKnowledge(message, options)",
     whatItDoes:
@@ -161,7 +161,7 @@ const FILE_REGISTRY = {
       "This is what gives Pneuma continuity of self across sessions — not just memory of what you said, but memory of what it was thinking about.",
   },
   "synthesisEngine.js": {
-    path: "server/pneuma/intelligence/synthesisEngine.js",
+    path: "server/pneuma/intelligence/selection/synthesisEngine.js",
     role: "Detects tension across all active archetype pairs and generates an always-fires merged collision block.",
     mainFunction:
       "detectCollisions(archetypes) / generateSynthesis(archetypeA, archetypeB)",

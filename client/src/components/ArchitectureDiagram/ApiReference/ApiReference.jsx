@@ -66,7 +66,7 @@ const ApiReference = () => {
       id: "cat-intelligence",
       name: "Intelligence Layer",
       color: "#00ff96",
-      files: ["core/responseEngine.js", "intelligence/llm.js"],
+      files: ["core/responseEngine.js", "intelligence/llm/llm.js"],
     },
     {
       id: "cat-archetype",
@@ -74,14 +74,14 @@ const ApiReference = () => {
       color: "#b400ff",
       files: [
         "archetypes/archetypeDepth.js",
-        "intelligence/archetypeSelector.js",
+        "intelligence/selection/archetypeSelector.js",
       ],
     },
     {
       id: "cat-synthesis",
       name: "Synthesis Layer",
       color: "#ff6400",
-      files: ["intelligence/synthesisEngine.js"],
+      files: ["intelligence/selection/synthesisEngine.js"],
     },
     {
       id: "cat-memory",
@@ -199,7 +199,7 @@ const ApiReference = () => {
         </ModalSection>
 
         <ModalSection title="Location">
-          <ModalFilePath path="server/pneuma/intelligence/llm.js" />
+          <ModalFilePath path="server/pneuma/intelligence/llm/llm.js" />
         </ModalSection>
 
         <ModalSection title="Configuration">
@@ -265,7 +265,7 @@ const response = await anthropic.messages.create({
         </ModalSection>
 
         <ModalSection title="Location">
-          <ModalFilePath path="server/pneuma/intelligence/archetypeSelector.js" />
+          <ModalFilePath path="server/pneuma/intelligence/selection/archetypeSelector.js" />
           <ModalFilePath path="server/pneuma/memory/vectorMemory.js" />
         </ModalSection>
 
@@ -453,7 +453,7 @@ export default defineConfig({
         </ModalSection>
         <ModalSection title="Key Files">
           <ModalFilePath path="server/pneuma/core/responseEngine.js" />
-          <ModalFilePath path="server/pneuma/intelligence/llm.js" />
+          <ModalFilePath path="server/pneuma/intelligence/llm/llm.js" />
         </ModalSection>
         <ModalSection title="Responsibilities">
           <ModalFlow
@@ -498,7 +498,7 @@ export default defineConfig({
         </ModalSection>
         <ModalSection title="Key Files">
           <ModalFilePath path="server/pneuma/archetypes/archetypeDepth.js" />
-          <ModalFilePath path="server/pneuma/intelligence/archetypeSelector.js" />
+          <ModalFilePath path="server/pneuma/intelligence/selection/archetypeSelector.js" />
         </ModalSection>
         <ModalSection title="Responsibilities">
           <ModalFlow
@@ -538,8 +538,8 @@ export default defineConfig({
           </ModalDesc>
         </ModalSection>
         <ModalSection title="Key Files">
-          <ModalFilePath path="server/pneuma/intelligence/synthesisEngine.js" />
-          <ModalFilePath path="server/pneuma/intelligence/synthesisExemplars.js" />
+          <ModalFilePath path="server/pneuma/intelligence/selection/synthesisEngine.js" />
+          <ModalFilePath path="server/pneuma/intelligence/selection/synthesisExemplars.js" />
         </ModalSection>
         <ModalSection title="Responsibilities">
           <ModalFlow
@@ -713,12 +713,27 @@ export default defineConfig({
 ├── core/
 │   ├── fusion.js         # Main orchestrator
 │   └── responseEngine.js  # Intent, tone, post-process
-├── intelligence/
-│   ├── llm.js            # Claude API integration
-│   ├── archetypeRAG.js    # Knowledge retrieval (46 bases)
-│   ├── archetypeSelector.js  # Vector-based routing (+ evolution bias)
-│   ├── synthesisEngine.js # Collision + resonance detection
-│   └── synthesisExemplars.js # Pre-written collision/resonance exemplars
+├── intelligence/          # four subfolders, one job each
+│   ├── prompt/
+│   │   ├── promptBuilder.js  # Assembles the prompt: stable + dynamic
+│   │   ├── basePrompt.js     # The cached character definition
+│   │   ├── promptBlocks.js   # 12 conditional tier-2 blocks
+│   │   └── systemIdentity.js # Identity + self-description tree
+│   ├── selection/         # routes: picks WHO is in the room
+│   │   ├── archetypeContext.js   # Runs selection, caps pool at 7
+│   │   ├── archetypeSelector.js  # Vector routing vs 39 essences
+│   │   ├── synthesisEngine.js    # Collision + resonance detection
+│   │   └── synthesisExemplars.js # Pre-written exemplars
+│   ├── retrieval/         # retrieves: pulls TEXT into the prompt
+│   │   ├── archetypeRAG.js   # Passage retrieval from source texts
+│   │   └── thinkerDeep.js    # Deep per-thinker knowledge blocks
+│   └── llm/
+│       ├── llm.js            # Claude API integration
+│       ├── intentClassifier.js # Scores 10 intent dimensions
+│       ├── outputParser.js   # Parses the model's reply
+│       ├── evalResponse.js   # Self-scores, can trigger one retry
+│       ├── tools.js          # Tool schemas
+│       └── toolExecutors.js  # Runs tools, sandboxed to pneuma/
 ├── archetypes/
 │   └── archetypeDepth.js  # 5-layer depth data
 ├── memory/

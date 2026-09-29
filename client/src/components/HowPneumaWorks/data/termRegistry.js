@@ -159,4 +159,25 @@ export const TERM_REGISTRY = {
     inPneuma:
       "archetypeMomentum.js updates weights after each exchange. Recently selected archetypes get a boost (+0.02–0.04); all weights decay toward neutral 0.5 (rate 0.01) after 24h of inactivity. IMPORTANT: in the current code the momentum weight map (getMomentumWeights) is NOT read by live archetype selection — its only live consumer is the dream system (getTopArchetypes picks the top-momentum archetype for the between-session dialectic dream). So momentum shapes dreams, not which archetypes answer you.",
   },
+
+  "subpath alias": {
+    what: "A nickname for a folder path, declared once in a config file, so code can import from it without writing out the real location. Node has this built in \u2014 aliases start with a # so they cannot be confused with a package name.",
+    inPneuma:
+      "Declared in the \"imports\" field of server/package.json. #prompt/promptBuilder.js means server/pneuma/intelligence/prompt/promptBuilder.js, and it means the same thing from anywhere in the server \u2014 no counting ../ to figure out where you are. The four aliases are #prompt/*, #selection/*, #retrieval/* and #llm/*. Moving a file means editing one line in package.json instead of every file that imported it.",
+  },
+  "semantic routing": {
+    what: "Using a meaning-based match to decide WHICH code path or resource to activate \u2014 as opposed to retrieval, which uses the same kind of match to fetch TEXT.",
+    inPneuma:
+      "This is the difference between the selection/ folder and the retrieval/ folder. Both compare embeddings. archetypeSelector routes \u2014 it picks which archetypes turn on and injects nothing. archetypeRAG retrieves \u2014 it pulls actual passages into the prompt. Same engine, different output.",
+  },
+  "silent failure": {
+    what: "A bug where something breaks but nothing visibly goes wrong \u2014 no error on screen, no crash. The system keeps running and produces output that looks fine.",
+    inPneuma:
+      "Found one on 2026-09-28. buildSelfCorrectionBlock was called but never defined, so any frustrated message crashed the Claude call. A try/catch caught it and the personality layer produced a canned reply that read like a real answer. It logged CRITICAL to the console and nothing else. A fallback convincing enough to hide a total failure is a monitoring problem, not a safety net.",
+  },
+  "prompt caching": {
+    what: "Sending the unchanging part of a prompt once and having the provider remember it, so later requests re-use it at a fraction of the normal cost instead of re-processing it from scratch.",
+    inPneuma:
+      "The system prompt is sent as two blocks. The stable block \u2014 Pneuma's 303-line character definition from basePrompt.js \u2014 is marked cache_control: ephemeral. The dynamic block (archetypes, memory, RAG) changes every message and is never cached. This is why the identity can be large without being expensive.",
+  },
 };

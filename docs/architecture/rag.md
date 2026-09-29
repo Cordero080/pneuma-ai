@@ -232,8 +232,8 @@ Total: 48 thinker folders, 1,394 passages
 
 | File                                         | Purpose                                       |
 | -------------------------------------------- | --------------------------------------------- |
-| `server/pneuma/intelligence/archetypeRAG.js` | Retrieval logic, embedding, similarity search |
-| `server/pneuma/intelligence/llm.js`          | Injection into system prompt                  |
+| `server/pneuma/intelligence/retrieval/archetypeRAG.js` | Retrieval logic, embedding, similarity search |
+| `server/pneuma/intelligence/llm/llm.js`          | Injection into system prompt                  |
 | `data/archetype_knowledge/*/passages.json`   | Passage storage                               |
 | `data/archetype_embeddings.json`             | Cached embeddings (regenerated on change)     |
 

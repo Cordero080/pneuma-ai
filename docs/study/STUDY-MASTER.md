@@ -65,7 +65,7 @@ _(Update this manually after each session)_
   - [ ] 1. server/index.js
   - [ ] 2. server/pneuma/core/fusion.js
   - [ ] 3. server/pneuma/core/responseEngine.js
-  - [ ] 4. server/pneuma/intelligence/llm.js
+  - [ ] 4. server/pneuma/intelligence/llm/llm.js
   - [ ] 5. server/pneuma/memory/longTermMemory.js
 - [ ] Phase 2: Groups A–J
   - [ ] Group A — Config
@@ -108,7 +108,7 @@ _(Update this manually after each session)_
 | 1   | `server/index.js`                        | 🔴 Entry        | Front door — every request enters here, every route defined here                                                                                                               |
 | 2   | `server/pneuma/core/fusion.js`           | 🟡 Orchestrator | Traffic controller — receives the message, calls every subsystem, builds the final reply                                                                                       |
 | 3   | `server/pneuma/core/responseEngine.js`   | 🟡 Orchestrator | 4-layer pipeline: Intent → Tone → Personality → Continuity                                                                                                                     |
-| 4   | `server/pneuma/intelligence/llm.js`      | 🟢 Worker       | Where Claude actually gets called — system prompt, archetype injection (43 cognitive integrations + signatureMoves), pre-thinking, vector memory, eval loop all assembled here |
+| 4   | `server/pneuma/intelligence/llm/llm.js`      | 🟢 Worker       | Where Claude actually gets called — system prompt, archetype injection (43 cognitive integrations + signatureMoves), pre-thinking, vector memory, eval loop all assembled here |
 | 5   | `server/pneuma/memory/longTermMemory.js` | 🟢 Worker       | Structured cross-session memory — user facts, recurring topics, session emotional handoff                                                                                      |
 
 **Phase 1 gate:** Draw this on paper without looking:
@@ -160,9 +160,9 @@ Each group fills in something Phase 1 referenced but didn't explain.
 
 | #   | File                                              | Role      | What it does                                                                                                                                                                                                                                                                                                                     |
 | --- | ------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 14  | `server/pneuma/intelligence/archetypeSelector.js` | 🟢 Worker | Cosine similarity — finds best archetype match for the user message                                                                                                                                                                                                                                                              |
-| 15  | `server/pneuma/intelligence/archetypeRAG.js`      | 🟢 Worker | Concept Crossroads multi-query RAG — detects ~80 philosophical concepts, fires parallel concept×active-thinker embedding queries, scores passages for relevance + distinctiveness + collision potential, deduplicates into topK=8 passages optimized for dialectic tension; single-query fallback for non-philosophical messages |
-| 16  | `server/pneuma/intelligence/synthesisEngine.js`   | 🟢 Worker | Collision detection — finds when two archetypes create productive tension                                                                                                                                                                                                                                                        |
+| 14  | `server/pneuma/intelligence/selection/archetypeSelector.js` | 🟢 Worker | Cosine similarity — finds best archetype match for the user message                                                                                                                                                                                                                                                              |
+| 15  | `server/pneuma/intelligence/retrieval/archetypeRAG.js`      | 🟢 Worker | Concept Crossroads multi-query RAG — detects ~80 philosophical concepts, fires parallel concept×active-thinker embedding queries, scores passages for relevance + distinctiveness + collision potential, deduplicates into topK=8 passages optimized for dialectic tension; single-query fallback for non-philosophical messages |
+| 16  | `server/pneuma/intelligence/selection/synthesisEngine.js`   | 🟢 Worker | Collision detection — finds when two archetypes create productive tension                                                                                                                                                                                                                                                        |
 
 #### Group E — Memory layer 2 _(the two memory systems Phase 1 didn't cover)_
 
@@ -577,7 +577,7 @@ A complete image-upload-and-memory system was added. These are the actual change
 
 #### 1. Server startup fix (pre-session)
 
-**Files:** `server/index.js`, `server/db.js`, `server/pneuma/memory/vectorMemory.js`, `server/pneuma/input/emotionDetection.js`, `server/pneuma/intelligence/archetypeRAG.js`
+**Files:** `server/index.js`, `server/db.js`, `server/pneuma/memory/vectorMemory.js`, `server/pneuma/input/emotionDetection.js`, `server/pneuma/intelligence/retrieval/archetypeRAG.js`
 
 **Problem:** `new MongoClient(process.env.MONGODB_URI)` and `new OpenAI(...)` were running at module load time, before dotenv had injected env vars → crash on `make s`.
 
@@ -603,7 +603,7 @@ A complete image-upload-and-memory system was added. These are the actual change
 
 #### 3. Image input — Anthropic vision API (LLM layer)
 
-**File:** `server/pneuma/intelligence/llm.js`
+**File:** `server/pneuma/intelligence/llm/llm.js`
 
 **What was added:** In the message-array builder, when `ctx.imageData` is present, the current user turn is replaced with an Anthropic multimodal content block:
 
@@ -642,7 +642,7 @@ A complete image-upload-and-memory system was added. These are the actual change
 
 #### 5. Image memory across turns (MongoDB)
 
-**Files:** `server/pneuma/memory/imageMemory.js` _(new)_, `server/pneuma/core/fusion.js`, `server/pneuma/intelligence/llm.js`
+**Files:** `server/pneuma/memory/imageMemory.js` _(new)_, `server/pneuma/core/fusion.js`, `server/pneuma/intelligence/llm/llm.js`
 
 **Problem:** On follow-up messages ("what do you think of it?"), no image is attached. The 6-turn conversation history stores only text. Claude receives no pixel data and says "I don't see an image."
 

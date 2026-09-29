@@ -137,6 +137,7 @@ const STUDY_SECTIONS = [
           <div className="sg-a">
             For one specific task — scoring intent — your code fires a tiny,
             cheap, fast API call via <code>getLLMIntent()</code> in{" "}
+            <code>intelligence/llm/intentClassifier.js</code>, called from{" "}
             <code>responseEngine.js</code>. It asks Claude: "Score this message
             across 10 categories (casual, emotional, philosophical, numinous,
             conflict, intimacy, humor, confusion, paradox, art) from 0 to 1."
@@ -231,7 +232,7 @@ const STUDY_SECTIONS = [
             <br />
             <strong>Layer 1 — The Switchboard (responseEngine.js)</strong>
             <br />
-            <code>getLLMIntent()</code> in <code>llm.js</code> makes a fast,
+            <code>getLLMIntent()</code> in <code>llm/intentClassifier.js</code> makes a fast,
             cheap Claude call and scores the message across 10 dimensions
             (casual, emotional, philosophical, numinous, conflict, intimacy,
             humor, confusion, paradox, art) from 0–1.{" "}
@@ -594,7 +595,8 @@ const STUDY_SECTIONS = [
           <div className="sg-q">Q: What is shadow pairing?</div>
           <div className="sg-a">
             Before collision detection runs,{" "}
-            <code>buildArchetypeContext()</code> in <code>llm.js</code> calls{" "}
+            <code>buildArchetypeContext()</code> in{" "}
+            <code>intelligence/selection/archetypeContext.js</code> calls{" "}
             <code>getHighTensionPairs()</code> for each archetype in the active
             pool. Each archetype has pre-mapped high-tension counterparts in{" "}
             <code>tensionMap.high</code> inside <code>archetypeDepth.js</code>.
@@ -1733,7 +1735,7 @@ const STUDY_SECTIONS = [
             counterparts. Up to 2 shadows get added deterministically — first
             found, not highest-scoring, no coin flip. If stoicEmperor is active,
             its shadow arrives every time. This runs in{" "}
-            <code>buildArchetypeContext()</code> (`llm.js`), after the base pool
+            <code>buildArchetypeContext()</code> (`selection/archetypeContext.js`), after the base pool
             is assembled.
           </div>
         </div>

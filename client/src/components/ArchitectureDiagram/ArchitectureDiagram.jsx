@@ -691,7 +691,7 @@ function ArchitectureDiagram({ onBack }) {
               ARCHETYPE SELECTION (6-WAY)
             </div>
             <div className="arch-node-file">
-              intelligence/llm.js → buildArchetypeContext()
+              intelligence/llm/llm.js → buildArchetypeContext()
             </div>
             <div className="arch-node-desc">
               Six selection methods pick 3–4 archetypes:
@@ -735,7 +735,7 @@ function ArchitectureDiagram({ onBack }) {
               DIALECTICAL COLLISION ENGINE
             </div>
             <div className="arch-node-file">
-              intelligence/llm.js → buildArchetypeContext()
+              intelligence/llm/llm.js → buildArchetypeContext()
             </div>
             <div className="arch-node-desc">
               Every archetype in the pool deterministically brings its
@@ -838,7 +838,7 @@ function ArchitectureDiagram({ onBack }) {
               SYNTHESIS INJECTION
             </div>
             <div className="arch-node-file">
-              intelligence/synthesisEngine.js
+              intelligence/selection/synthesisEngine.js
             </div>
             <div className="arch-node-desc">
               Always fires — for each high/medium tension pair in the active
@@ -890,7 +890,7 @@ function ArchitectureDiagram({ onBack }) {
               ARCHETYPE RAG RETRIEVAL
             </div>
             <div className="arch-node-file">
-              intelligence/archetypeRAG.js → getArchetypeContext()
+              intelligence/retrieval/archetypeRAG.js → getArchetypeContext()
             </div>
             <div className="arch-node-desc">
               Embeds user message, searches 48 thinker knowledge bases for
@@ -926,7 +926,7 @@ function ArchitectureDiagram({ onBack }) {
               SYSTEM PROMPT ASSEMBLY
             </div>
             <div className="arch-node-file">
-              intelligence/llm.js → buildSystemPrompt()
+              intelligence/prompt/promptBuilder.js → buildSystemPrompt()
             </div>
             <div className="arch-node-desc">
               Assembles everything into Claude's context window:
@@ -961,7 +961,7 @@ function ArchitectureDiagram({ onBack }) {
               CLAUDE API CALL
             </div>
             <div className="arch-node-file">
-              intelligence/llm.js → anthropic.messages.create()
+              intelligence/llm/llm.js → anthropic.messages.create()
             </div>
             <div className="arch-node-desc">
               Claude generates inside the shaped container. Pattern-completion
@@ -1122,7 +1122,7 @@ function ArchitectureDiagram({ onBack }) {
               <div className="process-item">
                 <span className="process-label">② PROMPT ASSEMBLY</span>
                 <span className="process-file">
-                  llm.js → buildSystemPrompt()
+                  promptBuilder.js → buildSystemPrompt()
                 </span>
                 <p>
                   <strong>COMPOSITION</strong> — Assembles ~3770-line system

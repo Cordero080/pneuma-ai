@@ -33,15 +33,15 @@ export default function CognitiveMetabolismModal() {
             },
             {
               title:
-                "llm.js — ARCHETYPE_INTEGRATION (44 entries, all archetypes)",
+                "archetypes/archetypePromptData.js — ARCHETYPE_INTEGRATION (44 entries, all archetypes)",
               desc: "The primary cognitive instruction system. Every archetype has a 3-layer stack: chainOfThought (how to reason before responding), cognitiveOp (the specific thinking move to apply), and constraints (output energy — what to emphasize, what vocabulary resonates). This is what makes 'Rumi is active' different from 'Rumi enters through the wound and holds the longing without resolving it.'",
             },
             {
-              title: "llm.js — ARCHETYPE_METHODS (legacy, select archetypes)",
+              title: "archetypes/archetypePromptData.js — ARCHETYPE_METHODS (legacy, select archetypes)",
               desc: "Earlier system: key archetypes (Leonardo, Rumi, Lao Tzu, Sun Tzu, Camus) carry named cognitiveMoves objects. Still injected alongside ARCHETYPE_INTEGRATION for depth archetypes.",
             },
             {
-              title: "llm.js — Prompt Injection",
+              title: "intelligence/prompt/promptBuilder.js — Prompt Injection",
               desc: 'Both systems assembled and injected: ARCHETYPE_INTEGRATION under "ARCHETYPE INTEGRATION — ACTIVE LENSES" and ARCHETYPE_METHODS under "THINKING METHODS — ways to THINK, not things to say."',
             },
             {

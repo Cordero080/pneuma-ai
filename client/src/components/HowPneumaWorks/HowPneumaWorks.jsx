@@ -1029,6 +1029,81 @@ const CONCEPT_SECTIONS = [
     ),
   },
   {
+    id: "where-code-lives",
+    label: "Where does the code actually live?",
+    content: () => (
+      <div className="sg-qa">
+        <div className="sg-q">
+          Everything above names a file. How are those files organized?
+        </div>
+        <div className="sg-a">
+          One folder used to hold sixteen files doing four unrelated jobs. As of
+          September 2026 it is four folders, each named for its single job:
+          <br />
+          <br />
+          <strong>prompt/</strong> — builds the text sent to Claude.{" "}
+          <FileRef name="promptBuilder.js" /> assembles it,{" "}
+          <FileRef name="basePrompt.js" /> holds the fixed character definition.
+          <br />
+          <strong>selection/</strong> — decides which archetypes turn on.{" "}
+          <FileRef name="archetypeContext.js" /> runs it,{" "}
+          <FileRef name="archetypeSelector.js" /> does the matching.
+          <br />
+          <strong>retrieval/</strong> — fetches text into the prompt.{" "}
+          <FileRef name="archetypeRAG.js" /> pulls the passages.
+          <br />
+          <strong>llm/</strong> — talks to the model. <FileRef name="llm.js" />{" "}
+          makes the call.
+          <br />
+          <br />
+          The split between the middle two is worth holding onto. Both run{" "}
+          <TermRef name="semantic search" />. But selection is{" "}
+          <TermRef name="semantic routing" /> — it picks who is in the room and
+          adds no text. Retrieval pulls real passages in. Same engine, different
+          output.
+          <br />
+          <br />
+          Files refer to each other through a <TermRef name="subpath alias" />,
+          so an import reads <code>#prompt/promptBuilder.js</code> from anywhere
+          in the server instead of a chain of <code>../../</code>.
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "stable-vs-dynamic",
+    label: "Why is the prompt split into two blocks?",
+    content: () => (
+      <div className="sg-qa">
+        <div className="sg-q">
+          <FileRef name="promptBuilder.js" /> returns two separate strings
+          instead of one. Why?
+        </div>
+        <div className="sg-a">
+          Because of cost. The split is decided by one question asked of every
+          piece of text: <em>does this change from message to message?</em>
+          <br />
+          <br />
+          <strong>No</strong> — it goes in the stable block. That is{" "}
+          <FileRef name="basePrompt.js" />: 303 lines of fixed character
+          definition, byte-identical on every single request. Because it never
+          changes, <TermRef name="prompt caching" /> applies and it is paid for
+          roughly once per cache window instead of once per message.
+          <br />
+          <br />
+          <strong>Yes</strong> — it goes in the dynamic block. Archetypes,
+          memory, retrieved passages, tone. Thirty-one slots, most of them empty
+          on any given message. This half cannot be cached, so it is kept as
+          small as possible.
+          <br />
+          <br />
+          That is why Pneuma can afford a long, detailed identity without paying
+          full price for it every time you type.
+        </div>
+      </div>
+    ),
+  },
+  {
     id: "topical-vs-chron",
     label: "Topical memory vs. chronological memory",
     content: () => (

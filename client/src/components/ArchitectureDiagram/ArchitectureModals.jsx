@@ -488,7 +488,7 @@ export const IntentDetectionModal = ({ isOpen, onClose, anchorEl }) => {
             detectIntent() (regex) is the fallback if the LLM call fails.
           </ModalDesc>
 
-          <ModalFilePath path="server/pneuma/intelligence/intentClassifier.js → getLLMIntent()  (fallback: responseEngine.js → detectIntent())" />
+          <ModalFilePath path="server/pneuma/intelligence/llm/intentClassifier.js → getLLMIntent()  (fallback: responseEngine.js → detectIntent())" />
         </ModalSection>
 
         <ModalSection title="The 10 Intent Categories">
@@ -745,7 +745,7 @@ export const ArchetypeSelectionModal = ({ isOpen, onClose, anchorEl }) => {
             response. The combination creates emergent voice.
           </ModalDesc>
 
-          <ModalFilePath path="server/pneuma/intelligence/llm.js → buildArchetypeContext()" />
+          <ModalFilePath path="server/pneuma/intelligence/llm/llm.js → buildArchetypeContext()" />
         </ModalSection>
 
         <ModalSection title="The 6 Selection Methods">
@@ -813,8 +813,8 @@ export const ArchetypeSelectionModal = ({ isOpen, onClose, anchorEl }) => {
   const match = await findBestArchetype(message);
   if (match?.score > 0.7) pool.push(match.archetype);
 
-  // Cap at 5
-  const final = [...new Set(pool)].slice(0, 5);
+  // Cap at 7 — the base 5 plus at most 2 of the additions above
+  const final = [...new Set(pool)].slice(0, 7);
 
   // 6. Shadow pairing — deterministic, no dice roll
   //    Each archetype brings its highest-tension counterpart
@@ -829,19 +829,29 @@ export const ArchetypeSelectionModal = ({ isOpen, onClose, anchorEl }) => {
 }`}</ModalCodeBlock>
           <ModalDesc style={{ marginTop: "12px" }}>
             <strong>
-              Read the "Cap at 5" line carefully — traced end-to-end 2026-08-03.
+              Read the "Cap at 7" line carefully — re-verified 2026-09-28
+              against <code>archetypeContext.js:416</code>.
             </strong>{" "}
-            <code>pool</code> starts as the 5 base archetypes, then steps 2-5
-            all <code>.push()</code> onto that same array — landing at index 5
-            and beyond. <code>.slice(0, 5)</code> keeps only the first 5 entries
-            of the deduped list, and those are always the base 5, since they're
-            inserted first and nothing ever removes them. Steps 2 through 5 —
-            tone boost, every intent-driven addition, and the semantic match —
-            compute a real candidate and then lose to the cap, unconditionally,
-            on every message. Only step 6 (shadow pairing) runs after the cap
-            and reaches the final pool. This isn't a rare edge case; it's the
-            only outcome this code can produce, verified by running it
-            standalone with every optional addition firing at once.
+            <code>pool</code> starts as the 5 rotated base archetypes, then
+            steps 2-5 all <code>.push()</code> onto that same array.{" "}
+            <code>.slice(0, 7)</code> keeps the first 7 entries of the deduped
+            list — the base 5 always occupy the first five slots, which leaves{" "}
+            <strong>two open seats</strong> for everything steps 2 through 5
+            produced. Push order is priority order: the trickster roll goes
+            first, then the tone boost, then intent-mapped archetypes, and the
+            semantic match goes <em>last</em>. So the semantic candidate
+            survives only when fewer than two higher-priority additions fired;
+            when both seats are already taken it is the first thing dropped.
+            Step 6 (shadow pairing) runs after the cap and can push the final
+            pool to 9.
+            <br />
+            <br />
+            <em>
+              Correction history: this modal previously said the cap was 5 and
+              that every addition lost to it unconditionally. That described a
+              real bug, fixed in commit <code>9056ad1</code>. The cap is 7 and
+              additions do survive.
+            </em>
           </ModalDesc>
         </ModalSection>
 
@@ -944,7 +954,7 @@ export const ArchetypeSelectionModal = ({ isOpen, onClose, anchorEl }) => {
           />
         </ModalSection>
 
-        <ModalFilePath path="server/pneuma/intelligence/archetypeSelector.js" />
+        <ModalFilePath path="server/pneuma/intelligence/selection/archetypeSelector.js" />
 
         <ModalCodeBlock>{`async function matchArchetypes(message, topK = 2) {
   // Get message embedding from OpenAI

@@ -47,6 +47,36 @@ If he asks a tangent question mid-sequence, answer it (or explicitly log it as d
 
 ---
 
+## Where the code lives (restructured 2026-09-28)
+
+`server/pneuma/intelligence/` used to be one flat folder of 16 files doing four unrelated jobs. It is now four subfolders, each named for its single job. When this doc names a file, this is where it is:
+
+| Subfolder | Job | Files |
+| --- | --- | --- |
+| `prompt/` | Build the system prompt | `promptBuilder.js`, `basePrompt.js`, `promptBlocks.js`, `systemIdentity.js` |
+| `selection/` | Choose which archetypes are in the room | `archetypeContext.js`, `archetypeSelector.js`, `synthesisEngine.js`, `synthesisExemplars.js` |
+| `retrieval/` | Fetch text into the prompt | `archetypeRAG.js`, `thinkerDeep.js` |
+| `llm/` | Talk to the model | `llm.js`, `intentClassifier.js`, `outputParser.js`, `evalResponse.js`, `tools.js`, `toolExecutors.js` |
+
+**Selection vs retrieval is the distinction worth holding.** Both run semantic search over embeddings. `selection/` decides *who is in the room* and injects no text — it routes. `retrieval/` fetches *actual passages* into the prompt. Same engine, different output: routing vs retrieval.
+
+**Imports use Node subpath aliases**, declared in the `"imports"` field of `server/package.json`:
+
+```json
+"imports": {
+  "#prompt/*":    "./pneuma/intelligence/prompt/*",
+  "#selection/*": "./pneuma/intelligence/selection/*",
+  "#retrieval/*": "./pneuma/intelligence/retrieval/*",
+  "#llm/*":       "./pneuma/intelligence/llm/*"
+}
+```
+
+So `import { buildSystemPrompt } from "#prompt/promptBuilder.js"` resolves identically from anywhere in the server. This is a built-in Node feature — no bundler, no plugin. (Vite config would not help here; Vite only builds the client.)
+
+**`basePrompt.js` (new, 2026-09-28).** The 303 lines of static character-definition text that make up the *stable* half of the prompt were extracted out of `promptBuilder.js`, taking it from 1,024 to 723 lines. It exports one function, `buildBaseInstruction(straightAnswerOverride)` — one parameter, because the straight-answer override is the only part of that block that varies per message. This is the text that gets `cache_control: ephemeral` in Step 7.
+
+---
+
 ## Quick Reference — Settled Facts (verified against actual code)
 
 | Question                                      | Answer                                                                                                                                                                                                                                                                                                                      |
@@ -166,7 +196,7 @@ Message gets converted to a vector — 1,536 numbers representing its meaning. 3
 
 **Files:**
 
-- `server/pneuma/intelligence/archetypeSelector.js` — `findBestArchetype()`, `initializeArchetypeEmbeddings()`
+- `server/pneuma/intelligence/selection/archetypeSelector.js` — `findBestArchetype()`, `initializeArchetypeEmbeddings()`
 - `server/pneuma/archetypes/archetypes.js` — `archetypeEssences` (39 description vectors)
 
 **Archetypes added to the final pool: 0 or 1.** (Qualifies 0 or 1 candidates; survives the cap of 7 if a slot is open.)
@@ -238,7 +268,7 @@ _Note: the autonomous path in Mechanism 4 previously used a syntax gate (checkin
 
 **Files:**
 
-- `server/pneuma/intelligence/intentClassifier.js` — `getLLMIntent()` (the LLM call; extracted from llm.js 2026-08-29); `server/pneuma/intelligence/archetypeContext.js` — `buildArchetypeContext()` (applies scores to pool; extracted from llm.js)
+- `server/pneuma/intelligence/llm/intentClassifier.js` — `getLLMIntent()` (the LLM call; extracted from llm.js 2026-08-29); `server/pneuma/intelligence/selection/archetypeContext.js` — `buildArchetypeContext()` (applies scores to pool; extracted from llm.js)
 - `server/pneuma/core/responseEngine.js` — `selectTone()` (tone selection)
 
 ---
@@ -255,7 +285,7 @@ How shadows are chosen: `getHighTensionPairs(archetype)` looks up each archetype
 **Files:**
 
 - `server/pneuma/archetypes/archetypeDepth.js` — `getHighTensionPairs()`, `tensionMap`
-- `server/pneuma/intelligence/archetypeContext.js` — `buildArchetypeContext()` (shadow injection loop; extracted from llm.js 2026-08-29)
+- `server/pneuma/intelligence/selection/archetypeContext.js` — `buildArchetypeContext()` (shadow injection loop; extracted from llm.js 2026-08-29)
 
 **Archetypes added: 0, 1, or 2 (capped at 2 total — NOT 1 per archetype).**
 
@@ -280,7 +310,7 @@ The 5 base archetypes are stable and somewhat harmonious by design. If you kept 
 
 **Files:**
 
-- `server/pneuma/archetypes/archetypeSelectionConfig.js` — `MAXIMUM_DISTANCE_PAIRS`; `server/pneuma/intelligence/archetypeContext.js` — `getMaxDistancePair()`, `buildArchetypeContext()` (extracted from llm.js 2026-08-29)
+- `server/pneuma/archetypes/archetypeSelectionConfig.js` — `MAXIMUM_DISTANCE_PAIRS`; `server/pneuma/intelligence/selection/archetypeContext.js` — `getMaxDistancePair()`, `buildArchetypeContext()` (extracted from llm.js 2026-08-29)
 
 **Archetypes added: 3 core (pair + Liminal Architect), replaces everything — then the shadow loop still runs on those 3, adding up to 2. Final: 3 to 5.**
 
@@ -358,7 +388,7 @@ Surviving passages go through deduplication (near-identical content, cosine > 0.
 
 **Files:**
 
-- `server/pneuma/intelligence/archetypeRAG.js` — `retrieveArchetypeKnowledge()`, `extractConcepts()`, `_multiQueryRetrieval()`, `_evaluatePassages()`, `_selectBestPassages()`, `_singleQueryFallback()`
+- `server/pneuma/intelligence/retrieval/archetypeRAG.js` — `retrieveArchetypeKnowledge()`, `extractConcepts()`, `_multiQueryRetrieval()`, `_evaluatePassages()`, `_selectBestPassages()`, `_singleQueryFallback()`
 - `data/archetype_knowledge/` — 48 thinker folders, each with `passages.json`
 - `data/archetype_embeddings.json` — pre-computed embeddings cache (~51MB). Passage embeddings are **cached to disk and computed incrementally** — only passages not already in the cache get embedded on startup. (Contrast the 39 archetype _essences_ in `archetypeSelector.js`, which are **recomputed on every server boot** — no disk cache.)
 
@@ -442,7 +472,7 @@ Everything combines into one prompt. Claude reads it and responds via SSE stream
 
 Prompt size scales automatically: ~2k tokens for a casual message, up to ~18k for deep philosophical questions (deep knowledge blocks load conditionally based on intent scores).
 
-**Prompt caching — the token-cost mechanism (separate from tiering).** Tiering controls how many tokens are _assembled_; caching controls what they _cost_. The system prompt is sent to the API as a two-element array (`llm.js:1187`):
+**Prompt caching — the token-cost mechanism (separate from tiering).** Tiering controls how many tokens are _assembled_; caching controls what they _cost_. The system prompt is sent to the API as a two-element array (`llm/llm.js:362`):
 
 ```js
 const systemBlocks = [
@@ -451,11 +481,11 @@ const systemBlocks = [
 ];
 ```
 
-`cache_control: ephemeral` is Anthropic prompt caching with a **5-minute TTL**. The first request _writes_ the cache (~25% surcharge on those tokens); every request within the window _reads_ it at **~10% of normal input cost**. Only the stable identity block is cached — the volatile per-message content (archetypes, RAG, memory, EMERGENT) is Block 1 and never cached, so the cached prefix stays valid turn to turn. On a regeneration (Step 7.5), only Block 1 gets the feedback note appended (`llm.js:1314`), so **Block 0's cache survives the retry.** This is why the identity can be large without being expensive: you pay full price for it roughly once per 5 minutes, not every message.
+`cache_control: ephemeral` is Anthropic prompt caching with a **5-minute TTL**. The first request _writes_ the cache (~25% surcharge on those tokens); every request within the window _reads_ it at **~10% of normal input cost**. Only the stable identity block is cached — the volatile per-message content (archetypes, RAG, memory, EMERGENT) is the dynamic block and is never cached, so the cached prefix stays valid turn to turn. On a regeneration (Step 7.5), only the dynamic block gets the feedback note appended (`llm/llm.js:508`), so **the stable block's cache survives the retry.** This is why the identity can be large without being expensive: you pay full price for it roughly once per 5 minutes, not every message.
 
 **Casual dominant suppression:** When the selected tone is `casual`, all tier 2 knowledge blocks (Beck, Heidegger, Kastrup, Jesus, daVinci, math, reading heuristics, linguistic) are suppressed entirely. This prevents Pneuma from treating a mundane statement ("just got back from a walk") as an invitation to philosophize. Added after eval identified C03 as a behavioral failure (score 2.0 → 3.67 after fix).
 
-**All 10 tier-2 blocks — what each one is and its exact trigger.** These are knowledge/instruction blocks — what Pneuma has available to draw from. Not archetypes, not tone. Multiple can fire on the same message. All suppressed when tone is `casual` (see above), except `selfKnowledge` and `selfCorrection`, which fire regardless of tone.
+**All 12 tier-2 blocks — what each one is and its exact trigger.** (This said 10 until 2026-09-28; the table below has always listed 12.) These are knowledge/instruction blocks — what Pneuma has available to draw from. Not archetypes, not tone. Multiple can fire on the same message. All suppressed when tone is `casual` (see above), except `selfKnowledge` and `selfCorrection`, which fire regardless of tone.
 
 | Block                      | Contains                                        | Trigger (from `llm.js`)                                                                      |
 | -------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -470,7 +500,13 @@ const systemBlocks = [
 | `_tier2_linguistic`        | Etymology, wordplay, register                   | `_isCreativeRequest(message) OR art > 0.25`                                                  |
 | `_tier2_readingHeuristics` | Reading emotional subtext                       | `emotional > 0.25`                                                                           |
 | `_tier2_selfKnowledge`     | Pneuma's own architecture, self-referentially   | Regex match on "your architecture," "how do you work," etc. Fires regardless of tone.        |
-| `_tier2_selfCorrection`    | Self-correction instructions                    | Regex match on user frustration ("you're wrong," "wtf," etc). Fires regardless of tone.      |
+| `_tier2_selfCorrection`    | Self-correction instructions — **see bug note below** | Regex match on user frustration ("not helping," "you're wrong," "wtf," "never mind," "you failed"). Fires regardless of tone. |
+
+> **⚠️ `_tier2_selfCorrection` never actually ran until 2026-09-28.** `buildSelfCorrectionBlock()` was called in `promptBuilder.js` but was never defined or imported anywhere in the codebase. Every message that matched the frustration regex threw a `ReferenceError`, which the try/catch around the model call swallowed — so the entire Claude request failed and the personality layer served a canned fallback that read like a genuine reply. The failure was console-only (`[LLM] CRITICAL — API call failed`); nothing surfaced to the UI. The block now exists in `prompt/promptBlocks.js` and the import is wired. Confirmed working by the log line `[LLM] Tier 2 blocks loaded: selfCorrection`, which had never appeared before.
+>
+> **The block's content:** drop the failed register, name what was wrong in one clause, deliver the thing they wanted in the same reply, be shorter than the last response. Forbidden: apologising past three words, explaining the reasoning, asking a clarifying question instead of retrying, performing contrition, or repeating the same move in different words.
+>
+> **Why this is worth saying out loud in an interview:** a fallback good enough to be indistinguishable from success is an observability bug, not a resilience feature. This one hid a total failure of the main path — and it hid it precisely when the user was already frustrated.
 
 **`_tier2_math` was broken — found and fixed 2026-07-30.** Its trigger checked `intentScores.analytical`. No scoring function in the codebase produces an `analytical` key — not the 10-dimension LLM scorer (`casual, emotional, philosophical, numinous, conflict, intimacy, humor, confusion, paradox, art`), not the regex fallback (`detectIntent()` in `responseEngine.js`, same 9 minus paradox). The field was always `undefined`, `(undefined || 0) > 0.25` was always false — this block could never fire, permanently. Fixed by adding `_isMathRequest(message)` to `promptBlocks.js` — a keyword/regex trigger (calculate, derivative, equation, solve for, physics problem, a bare numeric expression like `47 * 89`, etc.), the same pattern already used for `_isCreativeRequest`. No intent dimension maps cleanly to "math," so a message-level check made more sense than inventing an 11th scored dimension. Verified live: `[LLM] Tier 2 blocks loaded: math` now actually appears in the server log on a real math question.
 
@@ -485,7 +521,7 @@ Both keyed off the same `emotional` score, different thresholds, different syste
 
 **Files:**
 
-- `server/pneuma/intelligence/llm.js` — `getLLMContent()`, `buildSystemPrompt()`, `streamGeneration()`
+- `server/pneuma/intelligence/llm/llm.js` — `getLLMContent()`, `buildSystemPrompt()`, `streamGeneration()`
 - `server/pneuma/core/responseEngine.js` — `generate()`
 
 **Archetypes added: ZERO. Assembly only.**
@@ -511,7 +547,7 @@ Runs immediately after the response is generated, before post-processing. Comple
 
 **Files:**
 
-- `server/pneuma/intelligence/evalResponse.js` — `evalResponse()` (extracted from llm.js 2026-08-29), called inside `getLLMContent()` after response is parsed
+- `server/pneuma/intelligence/llm/evalResponse.js` — `evalResponse()` (extracted from llm.js 2026-08-29), called inside `getLLMContent()` after response is parsed
 
 **Archetypes added: ZERO.**
 
@@ -546,7 +582,7 @@ All three write to `data/pneuma_autonomy.json`. On the next request, `getAutonom
 **Files:**
 
 - `server/pneuma/behavior/autonomy.js` — `analyzeForAutonomy()`, `poseQuestion()`, `chooseToRemember()`, `discoverError()`, `getAutonomyContext()`
-- `server/pneuma/intelligence/llm.js` — autonomy write-back runs in `getLLMContent()`; `getAutonomyContext()` called in `buildSystemPrompt()`
+- `server/pneuma/intelligence/llm/llm.js` — autonomy write-back runs in `getLLMContent()`; `getAutonomyContext()` called in `buildSystemPrompt()`
 - `data/pneuma_autonomy.json` — persisted autonomy state
 
 ---

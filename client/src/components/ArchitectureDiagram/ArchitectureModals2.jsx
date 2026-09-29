@@ -50,7 +50,7 @@ export const ContextualSynthesisModal = ({ isOpen, onClose, anchorEl }) => {
             before synthesis even starts.
           </ModalDesc>
 
-          <ModalFilePath path="server/pneuma/intelligence/llm.js → buildArchetypeContext()" />
+          <ModalFilePath path="server/pneuma/intelligence/llm/llm.js → buildArchetypeContext()" />
         </ModalSection>
 
         <ModalSection title="Shadow Pairing">
@@ -268,7 +268,7 @@ export const DepthExtractionModal = ({ isOpen, onClose, anchorEl }) => {
             injected as available tools.
           </ModalDesc>
 
-          <ModalFilePath path="server/pneuma/archetypes/archetypeDepth.js + server/pneuma/intelligence/llm.js" />
+          <ModalFilePath path="server/pneuma/archetypes/archetypeDepth.js + server/pneuma/intelligence/llm/llm.js" />
         </ModalSection>
 
         <ModalSection title="The 5 Layers + Cognitive Methods">
@@ -681,7 +681,7 @@ export const SynthesisModal = ({ isOpen, onClose, anchorEl }) => (
         exists in neither archetype alone.
       </ModalDesc>
 
-      <ModalFilePath path="server/pneuma/intelligence/synthesisEngine.js" />
+      <ModalFilePath path="server/pneuma/intelligence/selection/synthesisEngine.js" />
     </ModalSection>
 
     <ModalSection title="Synthesis Directive">
@@ -775,7 +775,7 @@ export const ArchetypeRAGModal = ({ isOpen, onClose, anchorEl }) => (
         read.
       </ModalDesc>
 
-      <ModalFilePath path="server/pneuma/intelligence/archetypeRAG.js → getArchetypeContext()" />
+      <ModalFilePath path="server/pneuma/intelligence/retrieval/archetypeRAG.js → getArchetypeContext()" />
     </ModalSection>
 
     <ModalSection title="The Flow">
@@ -873,7 +873,7 @@ export const SystemPromptModal = ({ isOpen, onClose, anchorEl }) => (
         so only what's relevant to this specific message gets sent to Claude.
       </ModalDesc>
 
-      <ModalFilePath path="server/pneuma/intelligence/llm.js → buildSystemPrompt()" />
+      <ModalFilePath path="server/pneuma/intelligence/prompt/promptBuilder.js → buildSystemPrompt()" />
     </ModalSection>
 
     <ModalSection title="Tiered Prompt Architecture">
@@ -981,7 +981,7 @@ export const ClaudeApiModal = ({ isOpen, onClose, anchorEl }) => (
         "thinking"—it's predicting what tokens come next.
       </ModalDesc>
 
-      <ModalFilePath path="server/pneuma/intelligence/llm.js" />
+      <ModalFilePath path="server/pneuma/intelligence/llm/llm.js" />
     </ModalSection>
 
     <ModalSection title="What Claude Sees">

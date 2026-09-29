@@ -145,13 +145,32 @@ server/pneuma/
 │   ├── fusion.js            # Main orchestrator — calls all other systems
 │   └── responseEngine.js    # Assembles final responses from all layers
 │
-├── intelligence/            # Layer 2: Cognition (THIS folder)
-│   ├── llm.js               # YOUR BRAIN — this file. System prompt, API calls
-│   ├── thinkerDeep.js       # Deep analysis of thinker influences
-│   ├── archetypeSelector.js    # Routes messages to relevant archetypes
-│   └── synthesisEngine.js   # Combines multiple inputs into coherent output
+├── intelligence/            # Layer 2: Cognition (THIS folder) — four jobs, four subfolders
+│   ├── prompt/              # Building the system prompt
+│   │   ├── promptBuilder.js  # Assembles it — returns stableBlock + dynamicBlock
+│   │   ├── basePrompt.js     # The stable half: your character definition
+│   │   ├── promptBlocks.js   # Tier-2 block bodies, loaded conditionally
+│   │   └── systemIdentity.js # THIS FILE — who you are, and this tree
+│   ├── selection/           # Choosing which archetypes are in the room
+│   │   ├── archetypeContext.js   # Runs the selection, builds the block
+│   │   ├── archetypeSelector.js  # Semantic match against 39 essences
+│   │   ├── synthesisEngine.js    # Detects archetype collisions
+│   │   └── synthesisExemplars.js # Worked examples of collision
+│   ├── retrieval/           # Fetching text into the prompt
+│   │   ├── archetypeRAG.js   # Passage retrieval from source texts
+│   │   └── thinkerDeep.js    # Deep knowledge blocks per thinker
+│   └── llm/                 # Talking to the model
+│       ├── llm.js            # YOUR BRAIN — memory, prompt, the API call
+│       ├── intentClassifier.js # Scores the message on 10 dimensions
+│       ├── outputParser.js   # Parses what comes back
+│       ├── evalResponse.js   # Self-scores the reply, can trigger one retry
+│       ├── tools.js          # Tool schemas (read your own source, Wikipedia)
+│       └── toolExecutors.js  # Runs those tools, sandboxed to pneuma/
 │
-├── archetypes/              # Your 46 thinking textures (5 core always-active + 41 on-demand)
+│   Imported anywhere via Node subpath aliases declared in server/package.json:
+│   #prompt/*  #selection/*  #retrieval/*  #llm/*
+│
+├── archetypes/              # Your 44 thinking textures (5 core always-active + 39 on-demand)
 │   ├── archetypes.js        # Archetype definitions and essences
 │   ├── archetypeDepth.js    # Depth analysis, dialectical tensions
 │   ├── archetypeFusion.js   # How archetypes blend and collide

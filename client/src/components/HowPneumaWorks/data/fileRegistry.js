@@ -28,7 +28,7 @@ export const FILE_REGISTRY = {
       "Also contains detectIntent() — a regex fallback used when the LLM-based intent scoring fails. Has 9 intent categories vs modeSelector's 6 (which is now dead code).",
   },
   "llm.js": {
-    path: "server/pneuma/intelligence/llm.js",
+    path: "server/pneuma/intelligence/llm/llm.js",
     role: "Assembles the full system prompt from all three systems and makes the Claude API call.",
     mainFunction: "getLLMContent(message, context, state, ...)",
     whatItDoes:
@@ -42,7 +42,7 @@ export const FILE_REGISTRY = {
       "Uses a tiered prompt system: Tier 1 always loads (~2k tokens), Tier 2 loads based on intent scores, Tier 3 is the RAG passages. A deep philosophical question can load up to 18k tokens. Even in casual mode, any of the 44 archetypes can surface a brief observation — casual emergence is configured here and applies across the full library, not just the active core.",
   },
   "archetypeSelector.js": {
-    path: "server/pneuma/intelligence/archetypeSelector.js",
+    path: "server/pneuma/intelligence/selection/archetypeSelector.js",
     role: "Computes a semantic-match archetype candidate — see keyInsight, its output never actually reaches the pool.",
     mainFunction: "findBestArchetype(message)",
     whatItDoes:
@@ -53,10 +53,10 @@ export const FILE_REGISTRY = {
     directionNote:
       "Runs before the Claude call. Computes a candidate; does not currently shape who Claude thinks it is (see keyInsight).",
     keyInsight:
-      "Traced end-to-end 2026-08-03: this result is appended last into buildArchetypeContext()'s candidate list, after the 5 base archetypes and any intent-driven additions. The pool then gets hard-capped with .slice(0, 5) — and since the base 5 are always inserted first and never removed, they always occupy all 5 slots. The semantic match candidate this function computes never survives that cap, on any message, ever. It compares against essence descriptions (short summaries), not passages — that's still the real distinction from archetypeRAG, which searches actual philosophical texts — but 'Router = who to be' is not currently true in practice. RAG = what to think with still holds.",
+      "Traced end-to-end; re-verified 2026-09-28 against archetypeContext.js:416. This result is appended last into buildArchetypeContext()'s candidate list, after the 5 rotated base archetypes and any intent-driven additions. The pool is then capped with .slice(0, 7) — the base 5 plus up to 2 more. Because the semantic candidate is pushed LAST, it survives only when fewer than 2 higher-priority additions (trickster roll, tone boost, intent-mapped archetypes) were made; when those fill both open slots it gets squeezed out. So 'Router = who to be' is true, but the router's own suggestion is the first thing dropped under pressure. It compares against essence descriptions (short summaries), not passages — that's the real distinction from archetypeRAG, which searches actual philosophical texts. RAG = what to think with still holds.",
   },
   "archetypeRAG.js": {
-    path: "server/pneuma/intelligence/archetypeRAG.js",
+    path: "server/pneuma/intelligence/retrieval/archetypeRAG.js",
     role: "Concept Crossroads multi-query RAG — detects philosophical concepts and retrieves passages optimized for dialectical tension.",
     mainFunction: "retrieveArchetypeKnowledge(message, options)",
     whatItDoes:
@@ -155,7 +155,7 @@ export const FILE_REGISTRY = {
       "This is what gives Pneuma continuity of self across sessions — not just memory of what you said, but memory of what it was thinking about.",
   },
   "synthesisExemplars.js": {
-    path: "server/pneuma/intelligence/synthesisExemplars.js",
+    path: "server/pneuma/intelligence/selection/synthesisExemplars.js",
     role: "Pre-computed canonical synthesis insights for known archetype collision pairs.",
     mainFunction: "getExampleSynthesis(a, b)",
     whatItDoes:
@@ -169,7 +169,7 @@ export const FILE_REGISTRY = {
       "This is why Pneuma doesn't just blend archetypes into averaged output. The exemplar shows it what 'emergent' actually means for that specific pair — not 'Schopenhauer and Frankl both have good points' but 'making fire inside the dark.' The examples were written by hand for each pair and are the most intellectually dense content in the codebase.",
   },
   "synthesisEngine.js": {
-    path: "server/pneuma/intelligence/synthesisEngine.js",
+    path: "server/pneuma/intelligence/selection/synthesisEngine.js",
     role: "Detects archetype incompatibility and builds synthesis directives. Pre-computed exemplars live in synthesisExemplars.js.",
     mainFunction:
       "detectCollisions(archetypes) / buildSynthesisContext(synthesis)",
@@ -323,5 +323,48 @@ export const FILE_REGISTRY = {
       "Loaded at the start of every request to set personality weights, updated at the end to record how the conversation shifted them.",
     keyInsight:
       "This is why Pneuma after 50 conversations feels different from Pneuma after 5. The evolution vectors aren't random — they drift toward what resonates with the user. Identity anchors (coreThemes, temperament, boundaries) never change; vectors do.",
+  },
+
+  "promptBuilder.js": {
+    path: "server/pneuma/intelligence/prompt/promptBuilder.js",
+    role: "Assembles the system prompt and splits it into a cached half and a fresh half.",
+    mainFunction: "buildSystemPrompt(message, tone, intentScores, context)",
+    whatItDoes:
+      "Decides which of the 12 tier-2 knowledge blocks load, calls buildArchetypeContext for the archetype block, pulls RAG passages and memory, then returns two strings: stableBlock (never changes) and dynamicBlock (31 slots, changes every message).",
+    flowChain:
+      "llm.js \u2192 buildSystemPrompt() \u2192 [basePrompt + tier-2 gates + archetypeContext + archetypeRAG] \u2192 { stableBlock, dynamicBlock, selectedArchetypes } \u2192 back to llm.js",
+    direction: "REQUEST (assembly)",
+    directionNote:
+      "Everything the model will read is decided here. It builds the prompt; it does not call the model.",
+    keyInsight:
+      "The split is the whole point. Text that never changes goes in stableBlock and gets cached at Anthropic, so it is paid for roughly once per cache window instead of once per message. Text that changes cannot be cached, so it is kept as small as possible. Was 1,024 lines until basePrompt.js was extracted on 2026-09-28; now 723.",
+  },
+  "basePrompt.js": {
+    path: "server/pneuma/intelligence/prompt/basePrompt.js",
+    role: "Holds the 303 lines of fixed character definition \u2014 the cached half of the prompt.",
+    mainFunction: "buildBaseInstruction(straightAnswerOverride)",
+    whatItDoes:
+      "Returns one long string: Pneuma's identity, the task directive, and the rules for how to read a message. Takes exactly one argument, because the straight-answer override is the only part of this block that varies per message.",
+    flowChain:
+      "promptBuilder.js \u2192 buildBaseInstruction() \u2192 stableBlock \u2192 sent with cache_control: ephemeral",
+    direction: "REQUEST (assembly)",
+    directionNote:
+      "Pure text, no logic. It was extracted from the middle of promptBuilder.js on 2026-09-28 so the assembly steps could be read without scrolling past 303 lines of prose.",
+    keyInsight:
+      "This is the text prompt caching applies to. Because it is byte-identical on every request, Anthropic can serve it from cache at a fraction of normal input cost \u2014 which is why Pneuma can afford a large, detailed identity without paying for it on every single message.",
+  },
+  "archetypeContext.js": {
+    path: "server/pneuma/intelligence/selection/archetypeContext.js",
+    role: "Runs archetype selection and builds the block describing who is in the room.",
+    mainFunction: "buildArchetypeContext(message, tone, intentScores, ...)",
+    whatItDoes:
+      "Starts with 5 rotated base archetypes, adds conditionally (trickster roll 12%, tone boost 30%, intent-mapped, then one semantic match), caps the pool at 7, then adds up to 2 shadow counterparts \u2014 final pool up to 9.",
+    flowChain:
+      "promptBuilder.js \u2192 buildArchetypeContext() \u2192 [archetypeSelector + synthesisEngine] \u2192 archetype block \u2192 dynamicBlock",
+    direction: "REQUEST (selection)",
+    directionNote:
+      "This routes \u2014 it decides which archetypes turn on. It injects no philosophical text of its own; that is archetypeRAG's job.",
+    keyInsight:
+      "The cap is .slice(0, 7) at line 416, not 5. Base five take the first five slots, leaving two open seats. Push order is priority order and the semantic match is pushed LAST, so it is the first candidate squeezed out when both seats are already taken.",
   },
 };
