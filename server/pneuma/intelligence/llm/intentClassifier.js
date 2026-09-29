@@ -39,6 +39,7 @@ export async function getLLMIntent(message) {
   try {
     const text = await generate({
       model: MODELS.classify,
+      tier: "classify", // pins this to Haiku — LLM_PROVIDER=gemini must not move intent scoring
       maxTokens: 200,
       temperature: 0.3, // Low temp for classification
       system: `You are an intent classifier. Analyze the user's message and score these intents from 0.0 to 1.0:

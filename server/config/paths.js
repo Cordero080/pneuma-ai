@@ -50,6 +50,12 @@ export const ARCHETYPE_KNOWLEDGE_DIR = path.join(
   "archetype_knowledge"
 );
 
+// Pre-computed passage embeddings (~51MB) used by archetypeRAG.
+export const ARCHETYPE_EMBEDDINGS_FILE = path.join(
+  DATA_DIR,
+  "archetype_embeddings.json"
+);
+
 // ============================================================
 // HELPER: Ensure data directory exists
 // Call this at startup to prevent write errors

@@ -16,6 +16,11 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+import {
+  ARCHETYPE_KNOWLEDGE_DIR,
+  ARCHETYPE_EMBEDDINGS_FILE,
+} from "../../../config/paths.js";
+
 // ============================================================
 // CONTRAST MAP — Dialectic oppositions between thinkers
 // Used to inject creative tension into retrieval
@@ -65,23 +70,13 @@ function getOpenAI() {
   return openai;
 }
 
-// Paths - data folder is at project root (../../.. from intelligence folder)
-const KNOWLEDGE_DIR = path.join(
-  __dirname,
-  "..",
-  "..",
-  "..",
-  "data",
-  "archetype_knowledge",
-);
-const EMBEDDINGS_FILE = path.join(
-  __dirname,
-  "..",
-  "..",
-  "..",
-  "data",
-  "archetype_embeddings.json",
-);
+// Paths come from config/paths.js, which resolves them from one known anchor.
+// They used to be counted as "../../.." from this file's own location, which
+// silently pointed at server/data/ the moment this file moved one folder deeper
+// during the 2026-09-28 split — RAG then loaded zero passages without erroring.
+// Anchored constants cannot break that way.
+const KNOWLEDGE_DIR = ARCHETYPE_KNOWLEDGE_DIR;
+const EMBEDDINGS_FILE = ARCHETYPE_EMBEDDINGS_FILE;
 
 // In-memory store for embedded passages
 let embeddedPassages = [];
