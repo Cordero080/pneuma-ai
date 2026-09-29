@@ -27,5 +27,11 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.1.0"
+  },
+  "imports": {
+    "#prompt/*": "./pneuma/intelligence/prompt/*",
+    "#selection/*": "./pneuma/intelligence/selection/*",
+    "#retrieval/*": "./pneuma/intelligence/retrieval/*",
+    "#llm/*": "./pneuma/intelligence/llm/*"
   }
 }

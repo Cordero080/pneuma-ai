@@ -6,8 +6,8 @@
 // getLLMIntent is self-contained. Its LLM call goes through the provider seam
 // (llmProvider.js) — no local SDK client here.
 
-import { MODELS } from "../../config/models.js";
-import { generate } from "../services/llmProvider.js"; // provider seam — no direct SDK
+import { MODELS } from "../../../config/models.js";
+import { generate } from "../../services/llmProvider.js"; // provider seam — no direct SDK
 
 // Client + key guard now live in the provider seam (llmProvider.js).
 

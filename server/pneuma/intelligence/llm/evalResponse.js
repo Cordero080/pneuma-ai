@@ -8,8 +8,8 @@
 // shared client module and remove the dup.)
 
 import Anthropic from "@anthropic-ai/sdk";
-import { MODELS } from "../../config/models.js";
-import { recordUsage } from "../services/tokenTracker.js";
+import { MODELS } from "../../../config/models.js";
+import { recordUsage } from "../../services/tokenTracker.js";
 
 const hasApiKey =
   process.env.ANTHROPIC_API_KEY &&

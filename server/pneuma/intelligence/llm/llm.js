@@ -1,26 +1,26 @@
 // FILE ROLE: Claude API integration layer — selects and injects archetypes, builds the system prompt, calls the Claude API, parses the response, and returns structured content for the personality layer.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { MODELS } from "../../config/models.js";
-import { evalResponse } from "./evalResponse.js";
-import { parseLLMOutput } from "./outputParser.js";
-import { runToolLoop } from "./toolExecutors.js";
-import { buildSystemPrompt } from "./promptBuilder.js";
+import { MODELS } from "../../../config/models.js";
+import { evalResponse } from "#llm/evalResponse.js";
+import { parseLLMOutput } from "#llm/outputParser.js";
+import { runToolLoop } from "#llm/toolExecutors.js";
+import { buildSystemPrompt } from "#prompt/promptBuilder.js";
 import {
   recordUsage,
   formatWarningForPneuma,
-} from "../services/tokenTracker.js";
-import { saveEmbedding, retrieveMemories } from "../memory/vectorMemory.js";
+} from "../../services/tokenTracker.js";
+import { saveEmbedding, retrieveMemories } from "../../memory/vectorMemory.js";
 import {
   analyzeForAutonomy,
   poseQuestion,
   chooseToRemember,
   discoverError,
-} from "../behavior/autonomy.js";
-import { loadMemory } from "../memory/longTermMemory.js";
-import { getCurrentExchanges } from "../memory/conversationHistory.js";
-import { loadImageDescription } from "../memory/imageMemory.js";
-import { PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL } from "./tools.js";
+} from "../../behavior/autonomy.js";
+import { loadMemory } from "../../memory/longTermMemory.js";
+import { getCurrentExchanges } from "../../memory/conversationHistory.js";
+import { loadImageDescription } from "../../memory/imageMemory.js";
+import { PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL } from "#llm/tools.js";
 
 // ============================================================
 // DYNAMIC ARCHETYPE INJECTION
@@ -246,13 +246,27 @@ async function streamGeneration(
 }
 
 // ═══════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════
 // 🐉 NAV STOP 4 — llm.js — TALKS TO CLAUDE
 //
-// "Talks to Claude. Builds the full system prompt (via promptBuilder), makes the
-//  streaming call, and pushes the tokens back up so they reach the browser live."
+// "getLLMContent() does three things, in order."
 //
+//   1. MEMORY  — pull everything Claude should know
+//                • 6 full turns       — the conversation itself, word for word
+//                • 4 short stubs      — DEDUPE ONLY. Not the conversation.
+//                • matching old turns — vectorMemory, only if close to this message
+//                • long-term memory   — what it knows about you across sessions
+//                • the image          — if you sent one
+//
+//   2. PROMPT  — hand it all to buildSystemPrompt(), get back one big string
+//
+//   3. CALL    — send it to Claude, get the reply back
+//
+//  It does not write the prompt. Step 2 hands that off.
+//
+// FROM ← generate()  in  responseEngine.js  (STOP 3)
 // NEXT → buildSystemPrompt()  in  promptBuilder.js  (STOP 5)
-// ═══════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════
 export async function getLLMContent(
   message,
   tone,
@@ -269,7 +283,9 @@ export async function getLLMContent(
 
   try {
     // ---- PHASE: CONTEXT ASSEMBLY
-    // Recent turns: always included regardless of semantic score
+    // THE 4 ARE FOR DEDUPE. They are not the conversation — the conversation is the
+    // 6 full turns further down. These 4 are a "don't repeat these" checklist, so
+    // vectorMemory cannot hand back an exchange the user just had.
     const recentExchanges = getCurrentExchanges(4, ctx.sessionId);
     const recentMemories = recentExchanges.map((ex) => ({
       text: `User: ${ex.user}\nPneuma: ${ex.pneuma}`,
@@ -313,6 +329,13 @@ export async function getLLMContent(
       context._imageDescription = imageDesc;
     }
 
+    // 🛑── JOB 2: BUILD THE PROMPT → handoff to STOP 5 (promptBuilder.js) ──
+    // Three things come back:
+    //   • stableBlock        — the part that never changes. Cached at Anthropic,
+    //                          so we do not pay full price to resend it every message.
+    //   • dynamicBlock       — the part that changes every message. Never cached.
+    //   • selectedArchetypes — which thinkers are in the room for this reply.
+    // llm.js builds none of this. promptBuilder.js does.
     const { stableBlock, dynamicBlock, selectedArchetypes } =
       await buildSystemPrompt(message, tone, intentScores, context);
 
@@ -341,6 +364,14 @@ Do NOT ask the user what they want or need before answering — that is deflecti
       { type: "text", text: finalDynamicBlock },
     ];
     // Build messages array: last 6 exchanges as alternating turns, then current message.
+    //
+    // WHY ONLY 6: verbatim turns are expensive in the prompt — every
+    // one is resent on every message. 6 covers the live thread. Older material arrives by cheaper routes- only load when relevant:
+    //   • vectorMemory   — old exchanges, fetched only if relevant
+    //   • longTermMemory — durable facts about user, across all sessions
+    //   • patternDigest  — one-paragraph portrait built from 150 recent entries
+    // Recent stays exact; old stays searchable.
+    //
     // Source the turns DIRECTLY from the hydrated session on disk (getCurrentExchanges),
     // NOT from context.conversationHistory — that threadMemory chain silently goes empty
     // when stale in-memory state blocks the restore, which made Pneuma say "no prior
@@ -383,6 +414,9 @@ Do NOT ask the user what they want or need before answering — that is deflecti
     }
 
     // ---- PHASE: API CALL WITH TOOL LOOP
+    // onChunk = the streaming destination. /chat has one (open SSE stream), so it
+    // passes a function. /voice has none — its HTTP response is a single JSON
+    // object, so no chunks can be sent incrementally — and it passes null.
     let toolMessages = [...historyMessages];
     let finalText, usage;
 
@@ -610,7 +644,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
 // OUTPUT TO: detectIntent() as an intent score object; falls back to pattern matching on failure
 // getLLMIntent moved to ./intentClassifier.js on 2026-08-29 (self-contained
 // intent scorer). Re-exported here so responseEngine.js's import path is unchanged.
-export { getLLMIntent } from "./intentClassifier.js";
+export { getLLMIntent } from "#llm/intentClassifier.js";
 
 // evalResponse moved to ./evalResponse.js on 2026-08-29 (self-contained response
 // self-eval). Imported at the top of this file; used inside getLLMContent().

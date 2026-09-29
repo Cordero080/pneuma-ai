@@ -5,8 +5,8 @@
 // Output: The most semantically relevant archetype
 // ============================================================
 
-import { archetypeEssences } from "../archetypes/archetypes.js";
-import { getEmbedding, cosineSimilarity } from "../memory/vectorMemory.js";
+import { archetypeEssences } from "../../archetypes/archetypes.js";
+import { getEmbedding, cosineSimilarity } from "../../memory/vectorMemory.js";
 
 // Cache for archetype embeddings
 // Format: { [archetypeKey]: number[] }

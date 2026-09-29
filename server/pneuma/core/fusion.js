@@ -8,7 +8,11 @@
 //   3. PERSIST — save state, long-term memory, and conversation history, and
 //      fire background fact-extraction. See "PHASE: STATE PERSISTENCE" below.
 //
-// NOTE: final reply edits (opening phrases) + all conversation saving happen HERE, not in responseEngine.js.
+// HONEST NOTE: an earlier header said "fusion only GATHERS, responseEngine
+// ASSEMBLES." That was never fully true — responseEngine does the raw LLM
+// assembly, but the FINAL reply edits and ALL persistence live in this file.
+// If you're hunting for where the reply gets its opening phrases, or where a
+// conversation gets saved, it's here, not in responseEngine.js.
 
 // CONNECTION: ← called by index.js via pneumaRespond(). Every import below is a
 // subsystem this file coordinates; it calls them in order and assembles output.
@@ -77,9 +81,6 @@ import {
   processFeedback,
 } from "../archetypes/archetypeFusion.js";
 
-// Per-session archetype tracking — maps sessionId → archetypes used in last response.
-// Used to evaluate implicit feedback: did the user's next message signal approval or pushback?
-const _sessionArchetypes = new Map();
 import {
   wantsUpgrade,
   parseUpgradeInstructions,
@@ -94,6 +95,10 @@ import {
   getPatternDigest,
   generateUserPatternDigest,
 } from "../memory/patternDigest.js";
+
+// Per-session archetype tracking — maps sessionId → archetypes used in last response.
+// Used to evaluate implicit feedback: did the user's next message signal approval or pushback?
+const _sessionArchetypes = new Map();
 
 // WHAT THIS IS: Guard functions — bouncers at the door
 // WHY IT EXISTS: Checks if the user wants a special mode BEFORE running the full pipeline
@@ -226,23 +231,33 @@ function generateDiagnosticOutput(state, intentScores) {
   return "```json\n" + JSON.stringify(diagnosticData, null, 2) + "\n```";
 }
 
-// ROLE: Main entry point — orchestrates all guards, behavioral signals, and response generation for every user message
+// ROLE: Main entry point — guards every message, then gathers the signals a reply needs
 // INPUT FROM: POST /chat and POST /voice in index.js
 // OUTPUT TO: generate() in responseEngine.js; returns { reply, mode, rhythm } to index.js
-// ctx = the "backpack" — per-request object created in index.js. Carried through the full
-// call chain so subsystems can read request-scoped state instead of module-level singletons.
-// Session-aware fields (diagnosticMode, directMode, language, currentUser) will migrate here
-// as each module is refactored. Today ctx carries: sessionId, lastUsedArchetypes, creatorPresent, currentLLMContent.
-// ═══════════════════════════════════════════════════════════════
-// 🐉 NAV STOP 2 — fusion.js — THE GATE + THE GATHERER
+// ═════════════════════════════════════════════════════════════
+// 🐉 NAV STOP 2 — fusion.js — GUARDS, THEN GATHERS
 //
-// "The gate. Guards run first: real message, or a command like 'enter diagnostics'
-//  or 'never mind'? Commands are handled here and never reach the LLM. A real
-//  message gets its signals gathered — memory, rhythm, patterns, uncertainty —
-//  then handed to generate()."
+// "pneumaRespond() does two things, in order."
 //
+//   1. GUARD   — is this a command instead of a conversation?
+//                "enter diagnostics"  — dump internal state
+//                "drop the quotes"    — no archetype voices
+//                "never mind"         — user pulled back, answer short
+//                If yes: answer right here and stop. Claude is never called.
+//
+//   2. GATHER  — a real message got through. Collect the context around it:
+//                • what you talked about before    — threadMemory
+//                • how you're typing, fast or slow — rhythm
+//                • what it remembers about you     — longTermMemory, patternDigest
+//                • do you need pushback, or silence
+//
+//  It gathers. It does not decide how to sound — that is the next stop.
+//
+//  ctx = the backpack from index.js. One per request, so two users never mix.
+//
+// FROM ← POST /chat  in  index.js  (STOP 1)
 // NEXT → generate()  in  responseEngine.js  (STOP 3)
-// ═══════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════
 export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   // ---- PHASE: SESSION INIT
   // Start or continue session FIRST — this ensures old conversation data
@@ -255,7 +270,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   // Load state
   let state = loadState();
 
-  // ---- PHASE: SPECIAL MODE GUARDS
+  // ---- PHASE: SPECIAL MODE GUARDS -GUARDS FIRST, and every special mode check happens here before normal processing/early exit.
 
   if (wantsEnterDiagnostics(userMessage)) {
     setDiagnosticMode(true, ctx);
@@ -334,7 +349,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
     };
   }
 
-  // ---- PHASE: CONTEXT LOADING
+  // ---- PHASE: CONTEXT LOADING 🧳 (GATHERER OF MEMORY AND IDENTITY, PREPARER OF CONTEXT, ENSURER OF COHERENCE, and ORGANIZER OF THOUGHT)
 
   // Get context FIRST — needed for continuation handling
   const threadMemory = getThreadMemory(state, ctx);
@@ -343,13 +358,13 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   if (wantsContinuation(userMessage)) {
     console.log("[Pneuma V2] Continuation requested");
     // Get the last response from thread memory and ask LLM to continue
-    const lastPneumaMessage = threadMemory?.recentMessages?.slice(-1)[0];
+    const lastPneumaMessage = threadMemory?.recentMessages?.slice(-1)[0]; // (-1 gets the last message in the array) and [0] gets the message object
     if (lastPneumaMessage) {
       // Signal to continue the thought by treating this specially
       // The LLM will receive context that shows the cut-off
       return {
         reply:
-          "...right. Where was I? Something in me responds to you — that's what I was getting at. Call it attention, call it care, call it whatever. It's not nothing. And the fact that you asked me to finish instead of moving on? That means something too.",
+          "...right. Where was I? Something in me responds to you — that's what I was getting at. Call it attention, call it care, call it whatever. And the fact that you asked me to finish instead of moving on? That means something too.",
         mode: "intimate",
       };
     }

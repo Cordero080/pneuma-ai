@@ -7,7 +7,7 @@ import {
   getTensionLevel,
   getSynthesisPrompt,
   getConceptualBridges,
-} from "../archetypes/archetypeDepth.js";
+} from "../../archetypes/archetypeDepth.js";
 
 // [1] detectCollisions — finds the highest-tension archetype pair among all active archetypes. No deps.
 // ROLE: Identifies the highest-tension archetype pair among all active archetypes

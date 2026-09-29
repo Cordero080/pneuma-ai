@@ -10,26 +10,26 @@
 // step extracts a shared client).
 
 import Anthropic from "@anthropic-ai/sdk";
-import { MODELS } from "../../config/models.js";
-import { archetypes } from "../archetypes/archetypes.js";
+import { MODELS } from "../../../config/models.js";
+import { archetypes } from "../../archetypes/archetypes.js";
 import {
   archetypeDepth,
   getSynthesisPrompt,
   getHighTensionPairs,
-} from "../archetypes/archetypeDepth.js";
-import { detectCollisions } from "./synthesisEngine.js";
+} from "../../archetypes/archetypeDepth.js";
+import { detectCollisions } from "#selection/synthesisEngine.js";
 import {
   getCollisionExemplar,
   getResonanceExemplar,
-} from "./synthesisExemplars.js";
-import { findBestArchetype } from "./archetypeSelector.js";
-import { _isMathRequest } from "./promptBlocks.js";
+} from "#selection/synthesisExemplars.js";
+import { findBestArchetype } from "#selection/archetypeSelector.js";
+import { _isMathRequest } from "#prompt/promptBlocks.js";
 import {
   ARCHETYPE_DESCRIPTIONS,
   ARCHETYPE_INTEGRATION,
   ARCHETYPE_METHODS,
   TONE_ARCHETYPE_MAP,
-} from "../archetypes/archetypePromptData.js";
+} from "../../archetypes/archetypePromptData.js";
 import {
   CORE_BASE_ARCHETYPES,
   ON_DEMAND_LIBRARY,
@@ -37,7 +37,7 @@ import {
   BASE_MYSTIC_SEAT,
   BASE_MYSTIC_ROTATION,
   BASE_MYSTIC_ROTATION_TURNS,
-} from "../archetypes/archetypeSelectionConfig.js";
+} from "../../archetypes/archetypeSelectionConfig.js";
 
 // Picks which mystic holds the base "mystic seat" this turn. Deterministic on
 // conversationLength: turns 0-2 → Rumi, 3-5 → Yeshua, 6-8 → Rumi, … (every

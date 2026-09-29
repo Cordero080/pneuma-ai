@@ -6,15 +6,15 @@
 // group is self-contained; only runToolLoop is used outside it (by the streaming
 // and buffered generation paths in llm.js), so only it is exported.
 //
-// SANDBOX NOTE: __pneumaDir resolves to the pneuma/ directory relative to THIS
-// file. Because this file sits in pneuma/intelligence/ (same as llm.js did),
-// `..` resolves to pneuma/ exactly as before — the sandbox boundary is unchanged.
+// SANDBOX NOTE: __pneumaDir must resolve to the pneuma/ directory. This file sits
+// in pneuma/intelligence/llm/, so it climbs TWO levels. If this file ever moves,
+// this depth must move with it or the sandbox silently shrinks.
 
 import { readFile } from "fs/promises";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 
-const __pneumaDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const __pneumaDir = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 // ROLE: Sandboxed file reader for Pneuma's self-navigation tool
 // INPUT FROM: runToolLoop() when Claude invokes read_pneuma_file

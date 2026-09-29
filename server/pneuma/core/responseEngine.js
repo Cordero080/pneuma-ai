@@ -24,7 +24,7 @@ import {
   getLLMContent,
   getLLMIntent,
   isLLMAvailable,
-} from "../intelligence/llm.js";
+} from "#llm/llm.js";
 import {
   detectToneFlip,
   boostEmergentAwareness,
@@ -319,21 +319,21 @@ function enforceIdentityBoundaries(response, identity) {
   return response;
 }
 
-// ╔══════════════════════════════════════════════════════════╗
-// ║  MAIN EXPORT: generate() ORCHESTRATOR of responseEngine                        ║
-// ║  This is what fusion.js calls to run the full pipeline  ║
-// ║  Steps: Layer 1 → Layer 2 → LLM content → Layer 3 → 4  ║
-// ╚══════════════════════════════════════════════════════════╝
-// This is what fusion.js calls. It receives everything it needs as arguments.
-// ═══════════════════════════════════════════════════════════════
-// 🐉 NAV STOP 3 — responseEngine.js — THE ORCHESTRATOR
+// ═════════════════════════════════════════════════════════════
+// 🐉 NAV STOP 3 — responseEngine.js — PICKS HOW TO SOUND
 //
-// "The orchestrator. generate() runs the reply through four layers: score the
-//  intent, pick the tone, call the LLM for the words, then add personality and
-//  continuity on the way back."
+// "generate() does four things, in order."
 //
+//   1. SCORE  — what kind of message is this? → 10 numbers
+//   2. TONE   — pick one voice out of six
+//   3. WORDS  — call Claude, get the reply text
+//   4. DRESS  — add personality + continuity on the way back
+//
+//  It never writes words itself. Step 3 hands that off.
+//
+// FROM ← pneumaRespond()  in  fusion.js  (STOP 2)
 // NEXT → getLLMContent()  in  llm.js  (STOP 4)
-// ═══════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════
 export async function generate(
   message, // what the user typed
   state, // Pneuma's current state (weights, evolution, etc.)
@@ -367,7 +367,7 @@ export async function generate(
   // LLM intent call. Skipping it saves a whole Claude round-trip before the reply —
   // the regex scorer (detectIntent) already handles these, and they always land casual.
   const isTrivialGreeting =
-    /^\s*(hi|hey|hello|yo|sup|hiya|howdy|hola)( there| pneuma)?[\s!.,?]*$/i.test(
+    /^\s*(hi|hey|hello|yo|sup|hiya|howdy|sup|hola)( there| pneuma)?[\s!.,?]*$/i.test(
       message,
     ) ||
     /^\s*good (morning|afternoon|evening|night)( pneuma)?[\s!.,?]*$/i.test(

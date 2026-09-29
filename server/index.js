@@ -14,8 +14,8 @@ import { sse } from "./lib/sse.js"; // SSE stream helper (used by /chat)
 import mediaRouter from "./routes/mediaRoutes.js"; // /tts, /transcribe
 import dreamRouter from "./routes/dreamRoutes.js"; // /dreams, /dreams/trigger, /momentum
 import { connectDB } from "./db.js";
-import { initializeArchetypeEmbeddings } from "./pneuma/intelligence/archetypeSelector.js";
-import { initializeArchetypeRAG } from "./pneuma/intelligence/archetypeRAG.js";
+import { initializeArchetypeEmbeddings } from "#selection/archetypeSelector.js";
+import { initializeArchetypeRAG } from "#retrieval/archetypeRAG.js";
 import {
   transcribeAudio,
   analyzeTextEmotion,
@@ -292,7 +292,7 @@ app.post("/voice", async (req, res) => {
 
     const { reply, mode, archetypes } = await pneumaRespond(
       transcription.text,
-      null,
+      null, // null because simply put there is no streaming destination for the voice route due to the nature of the HTTP response being a single JSON object, so no chunks can be sent incrementally.
       requestMeta,
     );
 
