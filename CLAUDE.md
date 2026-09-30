@@ -4,15 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Before Working on Architecture, Stretch Goals, or "What to Build Next"
 
-Read `PNEUMA_VISION.md` first. It contains:
+Read these two first (`PNEUMA_VISION.md` no longer exists — its content lives here now):
 
-- The north star for what Pneuma is trying to become
-- Why each category of stretch goal exists
-- The prioritization logic (different-in-kind vs. better-in-degree)
-- Current state of every major system
-- Key decisions made in prior sessions that must not be lost
+- **`docs/PNEUMA.md`** — the north star: what Pneuma is, why it isn't an LLM wrapper, and the Pneuma 2.0 end goal.
+- **`docs/stretch-goals/README.md`** — the prioritization logic (different-in-kind vs. better-in-degree), current top priorities, and the status of every pending goal.
 
-Completed stretch goals live in `docs/milestones/MILESTONES.md`.
+For the current state of a system, prefer the code and `docs/pipeline/PIPELINE.md` over any prose doc.
+
+Completed stretch goals live in `docs/growth/MILESTONES.md`.
 Active stretch goals live in `docs/stretch-goals/README.md`.
 
 ## Commit Message Rules
@@ -40,7 +39,7 @@ Before writing anything to a new file, check whether it belongs in a file that a
 
 - A **future improvement, limitation, or "I'd fix it this way"** → it's a **stretch goal**. Add it to `docs/stretch-goals/README.md` in the right tier. Do NOT invent a new notes/roster file.
 - **Interview talking points / flexes / pitches** → an existing file under `docs/interview/` (e.g. `what-i-built.md`, `QA.md`, `presentation.md`) — the one whose format fits.
-- **A completed goal** → move it out of `docs/stretch-goals/` and mark it done (see `docs/milestones/MILESTONES.md`).
+- **A completed goal** → move it out of `docs/stretch-goals/` and mark it done (see `docs/growth/MILESTONES.md`).
 
 **When you touch the stretch-goals file, prune it:** anything already shipped gets marked ✅ Complete or removed, and any stale claim (old file names, "not yet fixed" bugs that are fixed) gets corrected in the same pass. A stretch-goals list full of done items is worse than useless — it hides the real work.
 
