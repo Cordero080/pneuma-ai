@@ -617,6 +617,21 @@ Do NOT ask the user what they want or need before answering — that is deflecti
       );
       return { answer: brokeMsg };
     }
+      // A ReferenceError or TypeError means OUR code is broken — a misspelled
+      // name, a missing import, calling something that isn't a function. The API
+      // was never reached, so reporting it as an API failure sends you to the
+      // wrong place. Name it as a code bug and print the stack.
+      if (error instanceof ReferenceError || error instanceof TypeError) {
+        console.error(
+          `[LLM] CODE BUG - prompt assembly threw before any API call: ${error.message}`,
+        );
+        // .stack lists the file and line numbers that led here.
+        console.error(error.stack);
+        console.error(
+          "[LLM] This is not an outage. Fix the code - replies are whack until you do."
+        );
+        return null;
+      }
     console.error(
       `[LLM] CRITICAL — API call failed (status: ${status}, model: ${MODELS.main}): ${error.message}`,
     );

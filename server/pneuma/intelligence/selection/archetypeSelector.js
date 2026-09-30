@@ -229,3 +229,12 @@ export async function findBestArchetype(message, evolutionVectors = {}, minScore
     score: highestScore,
   };
 }
+  // Reports how many archetypes loaded into memory.
+  // archetypeEmbeddings (line 13) is an object: { rumi: [...], jung: [...] }.
+  // Objects have no .length. Object.keys() takes that object and returns an
+  // array of its key names — ["rumi", "jung"] — and an array does have .length.
+export function getSelectorStats() {
+  return {
+    total: Object.keys(archetypeEmbeddings).length,
+  };
+}

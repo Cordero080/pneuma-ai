@@ -16,6 +16,7 @@ import dreamRouter from "./routes/dreamRoutes.js"; // /dreams, /dreams/trigger, 
 import { connectDB } from "./db.js";
 import { initializeArchetypeEmbeddings } from "#selection/archetypeSelector.js";
 import { initializeArchetypeRAG } from "#retrieval/archetypeRAG.js";
+import { runStartupChecks } from "./lib/startupChecks.js";
 import {
   transcribeAudio,
   analyzeTextEmotion,
@@ -332,4 +333,6 @@ app.listen(PORT, async () => {
   await initializeArchetypeEmbeddings();
   // Initialize Archetype RAG (deep knowledge retrieval)
   await initializeArchetypeRAG();
+  
+  runStartupChecks();
 });

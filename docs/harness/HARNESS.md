@@ -21,14 +21,14 @@ Once you say it that way, the six jobs are not a list to memorize. They fall out
 
 Same six, in the order they happen on one message:
 
-| # | Job | Question it answers |
-| --- | --- | --- |
-| 1 | **Guard** | Should we even call the model? |
-| 2 | **Prompt** | What does the model see? |
-| 3 | **Call** | Which vendor, which model, how much? |
-| 4 | **Tools** | What is it allowed to do? |
-| 5 | **Check** | Is the answer good enough? |
-| 6 | **Deliver** | How does it reach the user? |
+| #   | Job         | Question it answers                  |
+| --- | ----------- | ------------------------------------ |
+| 1   | **Guard**   | Should we even call the model?       |
+| 2   | **Prompt**  | What does the model see?             |
+| 3   | **Call**    | Which vendor, which model, how much? |
+| 4   | **Tools**   | What is it allowed to do?            |
+| 5   | **Check**   | Is the answer good enough?           |
+| 6   | **Deliver** | How does it reach the user?          |
 
 Your own answer had all six in it. This doc just puts them in order and names your files.
 
@@ -56,13 +56,14 @@ There is one more in `core/responseEngine.js:369`: a plain "hi" skips the intent
 
 **Files:** `intelligence/prompt/`
 
-| File | Holds |
-| --- | --- |
-| `promptBuilder.js` | The assembler. Returns two blocks. |
-| `basePrompt.js` | 303 fixed lines. Never changes. |
-| `promptBlocks.js` | 12 blocks that load only when an intent score crosses a threshold. |
+| File               | Holds                                                              |
+| ------------------ | ------------------------------------------------------------------ |
+| `promptBuilder.js` | The assembler. Returns two blocks.                                 |
+| `basePrompt.js`    | 303 fixed lines. Never changes.                                    |
+| `promptBlocks.js`  | 12 blocks that load only when an intent score crosses a threshold. |
 
 Two other folders feed it:
+
 - `intelligence/selection/` decides **who is in the room** (archetypes)
 - `intelligence/retrieval/` fetches **passages** from source texts
 
@@ -92,7 +93,7 @@ Pneuma has two tools: read its own source, and search Wikipedia.
 
 Reading its own source is dangerous without a limit — it could read `.env` and your API keys. So `toolExecutors.js:17` sets a **sandbox**: a fence. Resolve the path; if it lands outside `pneuma/`, refuse.
 
-**The point:** the fence *is* the harness. Same feature without it is a security hole.
+**The point:** the fence _is_ the harness. Same feature without it is a security hole.
 
 ---
 
@@ -126,7 +127,11 @@ Four honest gaps:
 
 1. **The seam isn't finished.** Only two files call `generate()`. Eight still import the Anthropic SDK directly, including `llm.js`. Switching vendors app-wide is not yet one flag.
 2. **No output contract.** `parseLLMOutput()` is string parsing. A malformed reply degrades quietly instead of failing loudly.
-3. **Failures can hide.** Two proven this month — `buildSelfCorrectionBlock` was undefined for weeks, and RAG loaded zero passages after a folder move. Neither crashed. Both just made answers worse.
+3. **Failures can hide** — partly fixed 2026-09-29. Two silent failures this month: `buildSelfCorrectionBlock` was undefined for weeks, and `archetypeRAG` loaded zero passages after a folder move. Neither crashed; both just made answers worse. Two guards added:
+   - `server/lib/startupChecks.js` runs at boot, counts the archetype embeddings and the RAG passages, and calls `process.exit(1)` if either is zero. The RAG bug would now stop the server instead of serving empty-handed all day.
+   - `intelligence/llm/llm.js` now separates a `ReferenceError`/`TypeError` from a real API failure. A broken prompt used to log "API call failed" and send you hunting an outage that never happened; it now says CODE BUG and prints the stack.
+   
+   Still uncovered: anything that fails *quietly but non-zero* — RAG loading 3 passages instead of 1,394 passes the check.
 4. **No spend ceiling.** `recordUsage()` records. Nothing refuses a call for being too expensive.
 
 **The lesson under all four:** a fallback good enough to look like success is a harness defect, not a safety feature.
