@@ -161,12 +161,30 @@
       "selectedMode": "intimate",
       "userCorrection": "Last time you told me something that turned out to be completely wrong. Why should I trust your analysis?",
       "correctionType": "factual"
+    },
+    {
+      "timestamp": "2026-09-18T01:55:46.233Z",
+      "originalMessage": "I just got back from a long walk. Nothing in particular happened.",
+      "detectedIntent": "casual",
+      "detectedEmotion": "neutral",
+      "selectedMode": "casual",
+      "userCorrection": "Damn when you said that I dont get to experience hger becoming, I feel like I'm missing an important part, and because I am not present, she may conclude that I am not right for her. Finances were an issue with me, but thats why i built you, to have a good project on my resume since I don't have A CS degree in software engineering and Am a bootcamp grad..",
+      "correctionType": "factual"
+    },
+    {
+      "timestamp": "2026-09-19T00:41:46.468Z",
+      "originalMessage": "I just got back from a long walk. Nothing in particular happened.",
+      "detectedIntent": "casual",
+      "detectedEmotion": "neutral",
+      "selectedMode": "casual",
+      "userCorrection": "Jesus Christ you keep on repeating it that I'm not reading it again it's in the fucking fridge I read it every morning you're aggravating me I don't know what's wrong with your programming should I reprogram you what floor may you have that you're misunderstanding me",
+      "correctionType": "factual"
     }
   ],
   "stats": {
-    "totalMismatches": 18,
+    "totalMismatches": 20,
     "byType": {
-      "factual": 17,
+      "factual": 19,
       "misunderstood": 1
     }
   }
