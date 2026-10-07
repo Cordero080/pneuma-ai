@@ -29,8 +29,8 @@ function detectUnanswerable(msg) {
 // detectParadox — matches self-referential or logically contradictory questions. No deps.
 function detectParadox(msg) {
   const patterns = [
-    /can (god|you) create.+can('t| not) lift/i,
-    /if.+then.+but.+then/i,
+    /can (god|you) create[^.!?\n]*can('t| not) lift/i,
+    /if[^.!?\n]*then[^.!?\n]*but[^.!?\n]*then/i,
     /is this (statement|sentence) (true|false)/i,
     /what came (first|before)/i,
     /infinite/i,
@@ -63,10 +63,10 @@ function detectFuturePrediction(msg) {
   const patterns = [
     /will (i|we|they|it|things)/i,
     /what('s| is) going to happen/i,
-    /how (will|is).+turn out/i,
+    /how (will|is)[^.!?\n]*turn out/i,
     /predict/i,
     /what('s| is) (the )?future/i,
-    /is.+going to (work|happen|change)/i,
+    /\b(is|are)\s+(?:\w+\s+){0,4}going to (work out|happen|change)\b/i,
   ];
 
   return patterns.some((p) => p.test(msg));

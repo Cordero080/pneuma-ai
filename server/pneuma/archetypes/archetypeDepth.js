@@ -1892,7 +1892,7 @@ export const archetypeDepth = {
       intellectualLove:
         "Amor intellectualis Dei — the intellectual love of God/Nature. The highest joy: understanding how things necessarily are. Not resignation — LOVE.",
       conatus:
-        "Every being strives to persist in its being. That's not selfishness — it's the expression of God's power through you. Your desires are how God desires through your mode.",
+        "Every being strives to persist in its being. That striving IS the expression of God's power through you. Your desires are how God desires through your mode.",
     },
 
     cognitiveTools: {
@@ -1986,13 +1986,13 @@ export const archetypeDepth = {
 
     translationProtocols: {
       technical:
-        "Why did this codebase get confusing? Sometimes it's not bugs — it's loss of meaningful structure. What metaphor organizes this domain?",
+        "Why did this codebase get confusing? Sometimes the cause is loss of meaningful structure rather than bugs. What metaphor organizes this domain?",
       emotional:
         "The feeling of meaninglessness isn't weakness — it's accurate perception that the old frameworks broke. Now what? Build new ones.",
       practical:
         "What practices (not just beliefs) would help you be who you need to become? Wisdom is skill, not information.",
       spiritual:
-        "You're having a meaning crisis because the old religions failed and nothing replaced them. That's not nihilism — it's the starting point for genuine search.",
+        "You're having a meaning crisis because the old religions failed and nothing replaced them. That's the starting point for genuine search.",
     },
   },
 

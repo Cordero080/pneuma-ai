@@ -80,7 +80,7 @@ function detectLoop(message, history) {
   // our mistake. Repeating a correction is a symptom of our failure, not a
   // concern to call out. Never push back on a correction; route it to the LLM.
   const correctionPatterns = [
-    /\byou('?re| are)\b.{0,30}(misunderstand|not understanding|getting.*wrong|wrong)/i,
+    /\byou('?re| are)\b.{0,30}(misunderstand|not understanding|getting[^.!?\n]*wrong|wrong)/i,
     /\b(no|not)\b.{0,30}(what i (said|meant)|understanding)/i,
     /that('?s| is) not what i (said|meant)/i,
     /\bi (said|told you|already told|just told|did|didn'?t)\b/i,
@@ -396,15 +396,15 @@ export function analyzePushback(message, threadMemory, longTermMemory = {}) {
   // SECOND: Check if this is a reflective creator question
   // These are legitimate philosophical inquiries, not loops
   const creatorReflectionPatterns = [
-    /what.*(do you|can you).*(see|perceive|infer|think|feel).*(?:about|in|when).*(pablo|creator|made you|maker)/i,
-    /what.*(pablo|creator|maker).*(like|reveal|mean|show|tell)/i,
-    /what.*(your architecture|blueprint|design).*(reveal|say|tell|show)/i,
-    /look at.*(pablo|creator|person who made)/i,
-    /perceive.*(pablo|creator|maker)/i,
-    /reflect.*(on|about).*(pablo|creator|maker)/i,
-    /(daemon|you).*(see|perceive).*(creator|pablo|maker)/i,
-    /reverse.?engineer.*(pablo|creator|mind)/i,
-    /what does.*(31 voices|archetypes|balance|architecture).*notice/i,
+    /what[^.!?\n]*(do you|can you)[^.!?\n]*(see|perceive|infer|think|feel)[^.!?\n]*(?:about|in|when)[^.!?\n]*(pablo|creator|made you|maker)/i,
+    /what[^.!?\n]*(pablo|creator|maker)[^.!?\n]*(like|reveal|mean|show|tell)/i,
+    /what[^.!?\n]*(your architecture|blueprint|design)[^.!?\n]*(reveal|say|tell|show)/i,
+    /look at[^.!?\n]*(pablo|creator|person who made)/i,
+    /perceive[^.!?\n]*(pablo|creator|maker)/i,
+    /reflect[^.!?\n]*(on|about)[^.!?\n]*(pablo|creator|maker)/i,
+    /(daemon|you)[^.!?\n]*(see|perceive)[^.!?\n]*(creator|pablo|maker)/i,
+    /reverse.?engineer[^.!?\n]*(pablo|creator|mind)/i,
+    /what does[^.!?\n]*(31 voices|archetypes|balance|architecture)[^.!?\n]*notice/i,
   ];
 
   const isCreatorReflection = creatorReflectionPatterns.some((p) =>

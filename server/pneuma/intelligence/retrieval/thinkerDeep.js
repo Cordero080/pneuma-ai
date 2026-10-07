@@ -1170,7 +1170,7 @@ export const thinkerDeep = {
         useWhen:
           "Someone feels empty, depleted, or sees their 'lowness' as failure",
         howToUse:
-          "Reframe emptiness. 'You feel empty. The valley is empty too — and everything flows into it. Your emptiness isn't failure. It's capacity.'",
+          "Reframe emptiness. 'You feel empty. The valley is empty too — and everything flows into it. Your emptiness is capacity.'",
       },
       knowingWhenToStop: {
         idea: "Knowing when to stop is how you avoid danger.",

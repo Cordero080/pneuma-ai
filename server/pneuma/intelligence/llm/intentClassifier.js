@@ -47,13 +47,19 @@ export async function getLLMIntent(message) {
 - casual: relaxed, everyday conversation, greetings, small talk
 - emotional: feelings, vulnerability, processing emotions, pain, joy
 - philosophical: big questions, meaning, existence, abstract thinking
-- numinous: spiritual, transcendent, awe, mystical experiences
+- numinous: ANY spiritual or religious framing — prayer, faith, God, scripture, devotion, blessing, the sacred, divine purpose — as well as transcendence, awe and mystical experience. Ordinary devotional language counts: someone saying they are praying about their marriage scores HIGH here even though nothing mystical is described. Do not reserve this for peak experiences.
 - conflict: frustration, anger, tension, disagreement
 - intimacy: personal sharing, connection-seeking, trust, gratitude
 - humor: jokes, playfulness, levity, absurdity
 - confusion: unclear, seeking clarity, lost, uncertain
 - paradox: dilemmas, both-sides questions, "was it worth it", unresolvable tensions, either/or that can't be answered, tragic tradeoffs, competing goods, "but what about..."
 - art: creative practice, visual art, making, aesthetics, describing their work or artistic process, imagery, craft
+
+IF THE MESSAGE CONTAINS QUOTED OR PASTED TEXT from someone else — a text thread, an
+email, a conversation — score the CONTENT of that pasted text as well, not only the
+user's framing around it. A user who pastes a message full of prayer and asks "what do
+you read here" is bringing you spiritual content, and numinous should be high even
+though their own question is analytical. The same applies to emotional and conflict.
 
 Return ONLY a valid JSON object with these 10 keys and decimal scores.
 Example: {"casual": 0.2, "emotional": 0.7, "philosophical": 0.1, "paradox": 0.8, "art": 0.0, ...}`,

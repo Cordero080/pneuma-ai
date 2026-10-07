@@ -35,6 +35,7 @@ import {
   buildLinguisticBlock,
   buildReadingHeuristicsBlock,
   buildSelfCorrectionBlock,
+  buildCloseReadingBlock,
 } from "#prompt/promptBlocks.js";
 import {
   detectDomains,
@@ -162,9 +163,26 @@ export async function buildSystemPrompt(
       ? buildLinguisticBlock()
       : "";
 
-  // Reading heuristics: emotional subtext, hedging, projection — load on emotional messages
+  // CLOSE READING — fires when the user has pasted somebody else's actual words
+  // (a text thread, an email, a conversation) and wants to know what is in them.
+  // Detected structurally, not by keyword: attributed or quoted text of some
+  // length. Structure survives typos; a phrase list does not.
+  const _hasQuotedText =
+    message.length > 200 &&
+    (/^[^\n:]{1,40}:\s/m.test(message) ||
+      /["\u201c\u201d][^"\u201c\u201d]{25,}["\u201c\u201d]/.test(message));
+  const _isCloseReading = _hasQuotedText && (intentScores.emotional || 0) > 0.3;
+  const _tier2_closeReading = _isCloseReading ? buildCloseReadingBlock() : "";
+
+  // Reading heuristics: emotional subtext, hedging, projection — load on emotional
+  // messages. SUPPRESSED during close reading: this block teaches that a stated
+  // thing covers an unstated one ("the hedge is armor"; "first sentence is the
+  // acceptable version, last is the real one"). Useful on the user's OWN hedging,
+  // wrong on a third party's words — there it produces confident claims about a
+  // stranger's interior. The two blocks give opposite instructions, so they must
+  // never load together.
   const _tier2_readingHeuristics =
-    !_isCasualDominant && (intentScores.emotional || 0) > 0.25
+    !_isCasualDominant && !_isCloseReading && (intentScores.emotional || 0) > 0.25
       ? buildReadingHeuristicsBlock()
       : "";
 
@@ -217,6 +235,7 @@ This person is in distress or asking you something direct. For THIS reply, every
     _tier2_math && "math",
     _tier2_linguistic && "linguistic",
     _tier2_readingHeuristics && "readingHeuristics",
+    _tier2_closeReading && "closeReading",
     _tier2_selfCorrection && "selfCorrection",
   ].filter(Boolean);
   if (_tier2_loaded.length > 0) {
@@ -392,16 +411,41 @@ DO NOT use the diagnostic-stamp moves even here. No "That tracks." No "That's th
     ? context.conversationHistory.slice(-2)
     : [];
 
+  // RAG SUPPRESSION ON PERSONAL MESSAGES.
+  // Retrieved passages are the point of a philosophical question and poison on a
+  // personal one: asked to read a message from someone's wife, the prompt filled
+  // with Rumi and Heidegger and the reply came back as an aphorism instead of an
+  // answer. High emotional + low philosophical means they are talking about their
+  // actual life, so the passages are skipped. The tier-2 psych blocks (Beck,
+  // reading/close reading) still load — those are the right tools here.
+  // Religious content is the exception: if the message is spiritual, the passages
+  // (Rumi, Yeshua, Eckhart) are exactly the material that understands what is
+  // being said, so they stay even though the message is personal.
+  const _isPersonalContext =
+    (intentScores.emotional || 0) > 0.45 &&
+    (intentScores.philosophical || 0) < 0.4 &&
+    (intentScores.numinous || 0) < 0.3;
+  if (_isPersonalContext) {
+    console.log(
+      "[LLM] Personal context — RAG passages suppressed (emotional " +
+        `${(intentScores.emotional || 0).toFixed(2)}, philosophical ` +
+        `${(intentScores.philosophical || 0).toFixed(2)})`,
+    );
+  }
+
   const _tRagPre = Date.now();
   const [ragResult, preThinkingResult] = await Promise.all([
-    getArchetypeContext(message, {
-      topK: 8,
-      minScore: 0.3,
-      activeThinkers: selectedArchetypes.length > 0 ? selectedArchetypes : null,
-    }).catch((err) => {
-      console.warn("[LLM] RAG retrieval failed:", err.message);
-      return null;
-    }),
+    _isPersonalContext
+      ? Promise.resolve(null)
+      : getArchetypeContext(message, {
+          topK: 8,
+          minScore: 0.3,
+          activeThinkers:
+            selectedArchetypes.length > 0 ? selectedArchetypes : null,
+        }).catch((err) => {
+          console.warn("[LLM] RAG retrieval failed:", err.message);
+          return null;
+        }),
     generatePreThinking(message, selectedArchetypes, { recentExchanges }).catch(
       (err) => {
         console.warn("[LLM] Pre-thinking failed:", err.message);
@@ -713,6 +757,11 @@ Do NOT: find the deeper meaning, reframe the mundane as profound, ask what they 
     emergentBlock,
     eulogyBlock,
     paradoxOverride,
+    // Close reading goes LAST for the same reason paradoxOverride does: the final
+    // instruction in the prompt outweighs the 72k of identity above it. Placed
+    // mid-array it loaded and was ignored — the model kept reading sincerity as
+    // performance despite an explicit rule against it.
+    _tier2_closeReading,
     formattingInstruction,
     _casualMundaneGuard,
   ]
