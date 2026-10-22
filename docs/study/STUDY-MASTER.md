@@ -13,7 +13,7 @@
    - archetypes = camera lenses, not costumes — they change HOW Pneuma sees, not WHO it is
    - vectorMemory = a library where books are shelved by meaning, not title
    - archetypeMomentum = a leaderboard that resets slowly — winners keep winning unless challenged
-   - innerMonologue = kitchen prep before food reaches the table
+   - preResponseDebate = kitchen prep before food reaches the table
    - RAG = looking up the recipe when needed instead of memorizing the cookbook
 6. Note ONE cross-file connection per chunk — who calls this? what does this feed?
 7. Never assume knowledge — ask before moving on
@@ -138,7 +138,7 @@ Each group fills in something Phase 1 referenced but didn't explain.
 
 | #   | File                                       | Role      | What it does                                                                                                         |
 | --- | ------------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------- |
-| 8   | `server/pneuma/behavior/innerMonologue.js` | 🟢 Worker | Real LLM pre-thinking — archetypes react to the message, identify tension, produce emergent insight via Claude Haiku |
+| 8   | `server/pneuma/behavior/preResponseDebate.js` | 🟢 Worker | Real LLM pre-thinking — archetypes react to the message, identify tension, produce emergent insight via Claude Haiku |
 | 9   | `server/pneuma/behavior/autonomy.js`       | 🟢 Worker | Self-directed agency — poses own questions, chooses what to remember, notices own errors                             |
 
 #### Group C — Archetype system _(the data and logic that feeds llm.js)_
@@ -237,7 +237,7 @@ User types message
     → uncertainty.js shouldBeQuiet()
     → responseEngine.js generate()
       → llm.js getLLMContent()
-        → innerMonologue.js generatePreThinking() [real Claude Haiku call — archetypes react, tensions surface]
+        → preResponseDebate.js generatePreThinking() [real Claude Haiku call — archetypes react, tensions surface]
         → archetypeSelector.js findBestArchetype()
         → archetypeRAG.js getArchetypeContext()
         → synthesisEngine.js detectCollisions()
@@ -349,7 +349,7 @@ pneuma-ai/
 │       │   ├── longTermMemory.js    🟢 Cross-session structured memory
 │       │   └── conversationHistory.js 🟢 Full convo persistence
 │       ├── behavior/
-│       │   ├── innerMonologue.js    🟢 Pre-thinking via Claude Haiku LLM call
+│       │   ├── preResponseDebate.js    🟢 Pre-thinking via Claude Haiku LLM call
 │       │   ├── autonomy.js          🟢 Self-directed agency
 │       │   ├── dreamMode.js         🟢 Between-session synthesis
 │       │   ├── uncertainty.js       🟢 Quiet mode, not-knowing
@@ -436,7 +436,7 @@ This is your strongest interview angle. Use it.
 | Named pattern                   | What you built independently                                                                                        | Where                    |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | **Prompt Chaining**             | intent → archetype selection → RAG → synthesis → generation — each output feeds the next                            | `fusion.js` pipeline     |
-| **Chain of Thought**            | Pre-response LLM pre-thinking — archetypes react, tensions identified, emergent insight generated via Haiku call    | `innerMonologue.js`      |
+| **Chain of Thought**            | Pre-response LLM pre-thinking — archetypes react, tensions identified, emergent insight generated via Haiku call    | `preResponseDebate.js`      |
 | **RAG + Eval Pipeline**         | Concept detection → parallel concept×thinker queries → score relevance + distinctiveness + collision bonus → topK=8 | `archetypeRAG.js`        |
 | **Tool Use / Function Calling** | `while (stop_reason === "tool_use")` loop — halt, execute, return result                                            | `llm.js:getLLMContent()` |
 | **Eval Loop**                   | After generating, score with cheap model, regenerate if below threshold                                             | `llm.js:evalResponse()`  |
@@ -454,7 +454,7 @@ Every concept from the Anthropic courses exists in Pneuma. This table maps the a
 | --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **XML tagging**                         | `llm.js:buildSystemPrompt()`                    | Context blocks wrapped in structured delimiters to prevent Claude confusing instructions with data                                                                                                     |
 | **System prompt vs user prompt divide** | `llm.js` tiered loading                         | Base ~2k tokens (stable identity) vs deep blocks (conditional, loaded by intent) — the cache anchor IS the system prompt                                                                               |
-| **Chain of Thought / scratchpad**       | `innerMonologue.js`                             | Real LLM pre-thinking step — Claude Haiku is called with the active archetypes to react, find tension, and produce emergent insight BEFORE the main response. This IS CoT — but with a separate model. |
+| **Chain of Thought / scratchpad**       | `preResponseDebate.js`                             | Real LLM pre-thinking step — Claude Haiku is called with the active archetypes to react, find tension, and produce emergent insight BEFORE the main response. This IS CoT — but with a separate model. |
 | **Prompt chaining**                     | The full pipeline in `fusion.js`                | intent detection → archetype selection → RAG retrieval → synthesis → generation. Each step's output feeds the next.                                                                                    |
 | **Prefilling responses**                | `llm.js` structured outputs                     | Forcing structured JSON from Claude by providing the start of the assistant turn                                                                                                                       |
 | **Negative constraints**                | `responseEngine.js:enforceIdentityBoundaries()` | Strips phrases violating identity rules — no fake agency, no human mimicry. These ARE negative constraints.                                                                                            |
@@ -463,7 +463,7 @@ Every concept from the Anthropic courses exists in Pneuma. This table maps the a
 
 ### What this means for studying
 
-When Claude (the tutor) shows you a chunk of `innerMonologue.js`, the right answer to "what Anthropic technique is this?" is: **Chain of Thought**. When you see the tool loop in `llm.js`, the right answer is: **function calling pattern**. Make this mapping automatic.
+When Claude (the tutor) shows you a chunk of `preResponseDebate.js`, the right answer to "what Anthropic technique is this?" is: **Chain of Thought**. When you see the tool loop in `llm.js`, the right answer is: **function calling pattern**. Make this mapping automatic.
 
 ### The one concept Pneuma doesn't fully use yet
 
@@ -498,7 +498,7 @@ When Claude (the tutor) shows you a chunk of `innerMonologue.js`, the right answ
 | Archetype collision / synthesis | synthesisEngine.js                    | Two opposing archetypes both active → force them to produce something new                                                                                                                                                |
 | Archetype momentum              | archetypeMomentum.js                  | Weight decay — personality that actually changes over time                                                                                                                                                               |
 | Crystallized blends             | archetypeFusion.js                    | Proven combos get reinforced → emerge as a "default voice"                                                                                                                                                               |
-| Pre-thinking (inner monologue)  | innerMonologue.js                     | Real LLM call: archetypes react, tensions identified, emergent insight — shapes main response                                                                                                                            |
+| Pre-thinking (pre-response debate) | preResponseDebate.js                     | Real LLM call: archetypes react, tensions identified, emergent insight — shapes main response                                                                                                                            |
 | Session handoff                 | longTermMemory.js                     | Remembers emotional state from last session to continue naturally                                                                                                                                                        |
 | Quiet mode                      | uncertainty.js                        | Sometimes presence beats words — Pneuma knows when to say less                                                                                                                                                           |
 | Dialectical tension             | archetypeDepth.js                     | Holding two opposing ideas until they produce a third (Hegel without jargon)                                                                                                                                             |
@@ -520,7 +520,7 @@ Every other AI personality system uses "personas" — tone-of-voice templates. P
 
 ### U2 — Pre-Thinking Is a Real LLM Call, Not Templates
 
-**Where you'll see it:** Group B (innerMonologue.js), llm.js chunk 5
+**Where you'll see it:** Group B (preResponseDebate.js), llm.js chunk 5
 `generatePreThinking()` calls Claude Haiku with the active archetypes and the user's message. Each archetype reacts, a core tension is identified, and an emergent insight forms — BEFORE the main Claude call. Most CoT implementations are either extended thinking (inside one call) or template strings. Pneuma runs a separate cheap model to think first, then feeds that thinking into the expensive model. Two-model cognitive pipeline.
 
 ### U3 — Archetype Collisions Produce Emergent Insight
@@ -823,7 +823,7 @@ _Only use this section when I say "interview prep."_
 - **Why flat-file vector store instead of ChromaDB?** No Docker dependency; cosine similarity on ~1000 entries is fast enough for single user
 - **Why fusion.js separate from index.js?** Separation of concerns — index.js is Express plumbing, fusion.js is AI logic
 - **What is archetype momentum?** Personality that evolves — archetypes decay without use, grow with success. The "default voice" is the weighted emergent result.
-- **What makes this different from a ChatGPT wrapper?** The entire personality architecture runs before the API call: inner monologue, semantic routing, RAG retrieval, collision detection — Claude receives a fully-constructed cognitive context, not just a user message.
+- **What makes this different from a ChatGPT wrapper?** The entire personality architecture runs before the API call: the pre-response debate, semantic routing, RAG retrieval, collision detection — Claude receives a fully-constructed cognitive context, not just a user message.
 
 ### What makes Pneuma architecturally interesting:
 

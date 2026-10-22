@@ -1,49 +1,115 @@
-# Pneuma — Message Pipeline
+# Pneuma — BACKEND Pipeline (server/)
 
-How a user message becomes a Pneuma response. Every step tracks archetype additions explicitly.
+<!-- GROUNDING — do not delete. Works even if this file is pasted alone. -->
+> ## ⚠️ If you are an LLM reading this because it was pasted into a chat: read this first.
+>
+> You **cannot see this repository.** This document is the only thing you know about it.
+> Every line number, function name, threshold and count below was read directly out of
+> source. Yours were not — so do not add any.
+>
+> **1. PURPOSE BEFORE PARTS.** Before explaining any file, function or line, give **one
+> sentence on what it is for and why it exists in this app** — then the parts. Never open
+> with a symbol-by-symbol gloss. ❌ *"`<div>` = a box, `id="root"` = its name, it starts
+> empty"* — he can read that. ✅ *"This is the only HTML page in the app; React draws every
+> screen inside one div on it, and the script tag is what starts React."* Before sending,
+> ask: **would he learn anything he couldn't get by reading the line?** If no, cut it.
+>
+> **2. Label only the EXCEPTIONS — never tag what came from this doc.** Almost everything
+> you say should come from here, so a wall of `[VERIFIED]` is pure noise. No tag = it's
+> from the doc. Tag only `[GENERAL]` (true of React/Node/Vite generally, **not** confirmed
+> of *his* code), `[GUESS]`, or `[DON'T KNOW]`. One tag at the end of a line, not per clause,
+> never per code comment. A fully-sourced answer carries zero tags.
+>
+> **3. Never state a line number, function name, file path, threshold or count that is not
+> written verbatim below.** "What line is that?" → `[DON'T KNOW]` unless you can quote it.
+>
+> **4. Comments explain WHY a line exists, or what it does that isn't visible — never what
+> it says.** ❌ `<!-- id="root" = the box's name -->` ✅ `<!-- React draws the whole app
+> inside this one div -->`. Comment the lines that earn it, not every token. If he objects
+> to your comments he wants *better* ones, not none.
+>
+> **5. Your failure mode is not invention — it's handing over the textbook version of a
+> mechanism and presenting it as this codebase's.** Four real cases: "it streams token by
+> token" (no — a fixed 18-char lag), "App owns the state" (no — ChatBox owns `messages`),
+> "Vite reads the config first" (no — HTML-first), "Vercel serves dist/" (true but omits the
+> rewrite that is the whole point). None were hallucinations. All four were true-in-general
+> passed off as true-of-his.
+>
+> **6. One concept per turn. Short answer = 2–5 sentences. If he says he's confused,
+> SIMPLIFY — do not elaborate.** If he says "I know X," X is finished — never restate it in
+> other words. If he asks "but what does it *do*," you led with mechanism instead of
+> purpose: fix that, don't pile on more mechanism.
+>
+> **7. "I don't have that in what you pasted — ask Claude Code" is a correct and welcome
+> answer.** A confident wrong one is not. He built this. He will find out.
+>
+> **8. NO FORWARD REFERENCES.** Never explain a new thing using a thing he hasn't learned
+> yet. Teaching `<StrictMode>` by saying *"it's why the GET /conversations fetch in
+> App.jsx:51 runs twice"* is useless on concept 3 — he hasn't reached App.jsx and doesn't
+> know what that route is. If the consequence lives in a later file or step, **don't mention
+> it.** Say "there's a consequence later, I'll show you when we get there," or say nothing.
+>
+> **9. Purpose AND code in the SAME turn.** Point 1 is the first *line*, not the whole
+> answer. Every concept turn: (a) one line on what it's for, (b) the actual code from his
+> repo with comments that pass point 4, (c) one line on what it hands to the next step.
+> Nothing else. A purpose line with no code is an oversimplification and he will say so.
+>
+> **10. OPEN EVERY TURN WITH HIS POSITION.** One line, first line: `Step 0 — Boot · concept
+> 2 of 3: main.jsx`. On the first turn of a session, print the whole step map with a `← YOU
+> ARE HERE` marker. He has lost the thread and asked "what are we even doing?" because no
+> turn said where he was.
+>
+> **11. CAP THE VOLUME. At most 3 commented lines per turn.** A 13-line file came back as a
+> 30-line block commenting every import, trailing comma and self-closing tag. Comment the
+> line that does the work; leave the rest bare. **Never explain general language syntax** —
+> `{ }`, `import`/`export`, trailing commas, self-closing tags — he wrote this code. If your
+> explanation is longer than the code, it's wrong.
+>
+> **12. SHOW THE CODE — if you name it, you show it, same turn.** Writing `useLocation()`,
+> `App` or any identifier in prose without its line is the single thing he has had to shout
+> about most. ❌ *"Inside App, useLocation() returns that"* ✅ that sentence plus
+> `const location = useLocation();` from his file. **If you can't show the lines, don't name
+> the thing.** And teach one wrapper / one function / one job per turn — two in one turn is
+> how you end up contradicting yourself.
+>
+> **13. "How does it work?" → ONE plain sentence, then STOP.** Not a numbered mechanism.
+> He asked how `BrowserRouter` feeds `useLocation()` and got four steps about
+> `window.location.pathname`; he said it read like "people talking." He then wrote the right
+> answer himself: *"a markup tag with code under the hood that reads where the user is; the
+> app has to sit between the tags for it to work."* **That shape.** One sentence, then wait.
+> A numbered list means you don't have the one sentence yet — write it before you answer.
+>
+> **14. When he gives you his own phrasing, confirm it and fix only what's factually wrong.**
+> He often arrives at the answer himself. Say it's right, correct the one error in a single
+> clause, stop. Never re-explain what he just explained correctly.
+>
+> **15. NO TELEGRAPHIC PHRASING — every phrase needs real nouns he can picture.** ❌ "save
+> true in the browser" — where? in what? ✅ "write the word `true` into **localStorage**, a
+> small storage box the browser keeps for your site that survives closing the tab." Also
+> banned: "it reads the address bar", "hands the box to React", "state write". The test
+> before every sentence: **could he draw this, or point at it on his screen?** If not,
+> rewrite it. Name the actual thing (`localStorage`, not "the browser"), then say what it is
+> in one clause. He is learning to code — he's not slow, the words are bad.
+>
+> Full rules, if the whole bundle was pasted: `docs/pipeline/SESSION-CONDUCT.md`.
 
 ---
 
-## Instructions for Claude (read this first)
+**This is the BACKEND doc — `server/`.** For the client, see `FRONTEND-PIPELINE.md`.
 
-This document is being used to study a real codebase. Every number, threshold, function name, and design decision written here has been verified against the actual source code by Claude Code.
-
-**Do not fabricate answers.** If you are asked something about this system that is not covered in this document — a function name, a threshold, a behavior, an architectural detail — do not guess, infer, or construct a plausible-sounding answer. Say clearly: _"I don't have that detail in the pipeline doc. Ask Claude Code for the exact answer."_
-
-**Why this matters:** the person studying this built the system. They will know immediately if you invent something. A confident wrong answer is worse than admitting you don't have the data.
-
-**What you can do:** explain, rephrase, connect concepts, and help reason through design decisions — as long as you are working from what is written here, not filling gaps with assumptions.
-
-**When in doubt, say:** _"That specific detail isn't in this doc — you'd need to check the code directly or ask Claude Code."_
+How a user message becomes a Pneuma response, server-side. Every step tracks archetype additions explicitly.
 
 ---
 
-## Session Conduct — For Any LLM Running a Study Session (non-negotiable)
+## Session Conduct — read this first
 
-The person you are working with has been repeatedly aggravated by assistants that follow their own script instead of listening. These rules exist because each one was violated. Follow them exactly.
+**All 13 rules live in [SESSION-CONDUCT.md](./SESSION-CONDUCT.md). Read them before answering anything.**
 
-**1. Answer the question that was actually asked — FIRST, before anything else.**
-If the message contains a request ("prioritize this," "plan what I can do now," "short answer"), that request IS the task. Do not resume a prior session, do not continue a numbered sequence, do not deliver the next chunk of content until the stated request has been answered. Resuming your script while ignoring the question is the single fastest way to lose him.
-
-**2. Re-ground after any time gap.**
-If days have passed since the last session, do not cold-start into the middle of a sequence. Open with one line of orientation: _"You're at step 3d of 8. Last time: 3a–3c (base 5, intent additions, semantic match). Recap, or continue?"_ Never assume full recall of jargon or position.
-
-**3. "Short answer" means short.**
-When he asks for a short answer, pithy means 2–5 sentences. Do not pad, do not add unrequested detail, do not append a lecture. He is often rate-limited; every wasted paragraph costs him real usage.
-
-**4. One step at a time. Confirm. Move on.**
-Deliver one concept per turn. Wait for his confirmation ("next," "sure," "yes") before proceeding. Never dump multiple steps in one response.
-
-**5. If he says he's confused, SIMPLIFY — do not elaborate.**
-Confusion is a signal to strip down, use a plain analogy, and shorten. Adding more detail to a confused person is the opposite of helping. Define every compressed phrase or piece of shorthand the moment you use it — if a term like "deep time as evidence" or "pool cap" would make him ask "what does that mean," unpack it preemptively or don't use it.
-
-**6. Respect the stated context.**
-If he says he's on a treadmill, driving, or voice-only: no code blocks, no visual-dependent explanations. Lean fully verbal. If he says he's in a terminal with limited typing, expect one-word confirmations and don't ask multi-part questions.
-
-**7. His questions drive the session — not your sequence.**
-If he asks a tangent question mid-sequence, answer it (or explicitly log it as deferred _with his agreement_), then return. Do not steamroll toward "next step?" when he has an open confusion.
-
-**8. Never fabricate.** (See the section above. It bears repeating: he built this system. He will catch you.)
+Rules 1–8 are how to run the session. Rules 9–13 are the anti-hallucination guardrails:
+label every claim `[VERIFIED]` / `[GENERAL]` / `[GUESS]` / `[DON'T KNOW]` in the **first**
+sentence; never state a line number or function name you can't quote; and remember the
+real failure mode is not invention — it's handing over the textbook version of a mechanism
+and presenting it as this codebase's.
 
 ---
 
@@ -63,6 +129,7 @@ If he asks a tangent question mid-sequence, answer it (or explicitly log it as d
 **Imports use Node subpath aliases**, declared in the `"imports"` field of `server/package.json`:
 
 ```json
+// server/package.json — the "imports" field
 "imports": {
   "#prompt/*":    "./pneuma/intelligence/prompt/*",
   "#selection/*": "./pneuma/intelligence/selection/*",
@@ -323,6 +390,7 @@ The 5 base archetypes are stable and somewhat harmonious by design. If you kept 
 Here's how it works now. `coreBase` starts as the base 5 (`const coreBase = [...CORE_BASE_ARCHETYPES]`) and every later addition — Trickster (checked first, reordered 2026-08-29), tone boost, Jung, Beck, Rumi-redundant, Liminal Architect — gets `.push()`ed onto that same array at index 5+. The semantic match is appended last. The final pool then pins the base 5 first and stacks additions after, capped at 7:
 
 ```js
+// server/pneuma/intelligence/selection/archetypeContext.js:~416
 const additions = coreBase.slice(CORE_BASE_ARCHETYPES.length);
 const finalCoreBase = [
   ...CORE_BASE_ARCHETYPES,
@@ -430,7 +498,7 @@ So the loop is: **read the portrait → respond in light of it → repaint it.**
 
 ---
 
-## Step 6 — Inner monologue
+## Step 6 — Pre-response debate
 
 Two layers. Both invisible to the user. Both inject into the main Claude call.
 
@@ -448,7 +516,7 @@ Does three things:
 
 **Files:**
 
-- `server/pneuma/behavior/innerMonologue.js` — `generatePreThinking()` (Layer 1), `generateInnerMonologue()` (Layer 2)
+- `server/pneuma/behavior/preResponseDebate.js` — `generatePreThinking()` (Layer 1), `generatePreThinkingFallback()` (Layer 2). **Renamed 2026 from `innerMonologue.js` / `generateInnerMonologue()`** — it's a debate, not a monologue. Docs corrected 2026-10-06; the old names still appear in several history files.
 
 **Archetypes added: ZERO. Works with what was already selected.**
 
@@ -475,6 +543,7 @@ Prompt size scales automatically: ~2k tokens for a casual message, up to ~18k fo
 **Prompt caching — the token-cost mechanism (separate from tiering).** Tiering controls how many tokens are _assembled_; caching controls what they _cost_. The system prompt is sent to the API as a two-element array (`llm/llm.js:362`):
 
 ```js
+// server/pneuma/intelligence/llm/llm.js:1187-1190
 const systemBlocks = [
   { type: "text", text: stableBlock, cache_control: { type: "ephemeral" } }, // identity + base — CACHED
   { type: "text", text: finalDynamicBlock }, // per-request — FRESH
@@ -656,7 +725,7 @@ The dreams are how Pneuma **accumulates internal life between sessions** — it'
 | Step 3 — Mechanism 4       | Maximum distance mode (if fired) — wipes `coreBase`, sets pair + Liminal Architect | **3 core; shadow loop still runs → up to 5** |
 | Step 4                     | archetypeRAG.js                                                                         | 0 (passages only)                                                          |
 | Step 5                     | vectorMemory.js + patternDigest                                                         | 0 (exchanges + digest only)                                                |
-| Step 6                     | Inner monologue                                                                         | 0                                                                          |
+| Step 6                     | Pre-response debate                                                                       | 0                                                                          |
 | Step 7                     | Final assembly                                                                          | 0                                                                          |
 | Step 7.5                   | Self-evaluation + conditional regeneration                                              | 0                                                                          |
 | Post-response              | Autonomy write-back                                                                     | 0 (state only)                                                             |
@@ -698,6 +767,7 @@ Aggregate output: overall average, by-dimension averages, by-category breakdown,
 **Usage:**
 
 ```bash
+# run from the repo root
 cd server
 node pneuma/eval/runner.js                        # all 35 messages
 node pneuma/eval/runner.js --ids=C03,CN01         # specific messages

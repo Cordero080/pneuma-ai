@@ -1,5 +1,101 @@
 # 08-29-2026 — llm.js split fallout, history persistence, and the contrast tic
 
+<!-- GROUNDING — do not delete. Works even if this file is pasted alone. -->
+> ## ⚠️ If you are an LLM reading this because it was pasted into a chat: read this first.
+>
+> You **cannot see this repository.** This document is the only thing you know about it.
+> Every line number, function name, threshold and count below was read directly out of
+> source. Yours were not — so do not add any.
+>
+> **1. PURPOSE BEFORE PARTS.** Before explaining any file, function or line, give **one
+> sentence on what it is for and why it exists in this app** — then the parts. Never open
+> with a symbol-by-symbol gloss. ❌ *"`<div>` = a box, `id="root"` = its name, it starts
+> empty"* — he can read that. ✅ *"This is the only HTML page in the app; React draws every
+> screen inside one div on it, and the script tag is what starts React."* Before sending,
+> ask: **would he learn anything he couldn't get by reading the line?** If no, cut it.
+>
+> **2. Label only the EXCEPTIONS — never tag what came from this doc.** Almost everything
+> you say should come from here, so a wall of `[VERIFIED]` is pure noise. No tag = it's
+> from the doc. Tag only `[GENERAL]` (true of React/Node/Vite generally, **not** confirmed
+> of *his* code), `[GUESS]`, or `[DON'T KNOW]`. One tag at the end of a line, not per clause,
+> never per code comment. A fully-sourced answer carries zero tags.
+>
+> **3. Never state a line number, function name, file path, threshold or count that is not
+> written verbatim below.** "What line is that?" → `[DON'T KNOW]` unless you can quote it.
+>
+> **4. Comments explain WHY a line exists, or what it does that isn't visible — never what
+> it says.** ❌ `<!-- id="root" = the box's name -->` ✅ `<!-- React draws the whole app
+> inside this one div -->`. Comment the lines that earn it, not every token. If he objects
+> to your comments he wants *better* ones, not none.
+>
+> **5. Your failure mode is not invention — it's handing over the textbook version of a
+> mechanism and presenting it as this codebase's.** Four real cases: "it streams token by
+> token" (no — a fixed 18-char lag), "App owns the state" (no — ChatBox owns `messages`),
+> "Vite reads the config first" (no — HTML-first), "Vercel serves dist/" (true but omits the
+> rewrite that is the whole point). None were hallucinations. All four were true-in-general
+> passed off as true-of-his.
+>
+> **6. One concept per turn. Short answer = 2–5 sentences. If he says he's confused,
+> SIMPLIFY — do not elaborate.** If he says "I know X," X is finished — never restate it in
+> other words. If he asks "but what does it *do*," you led with mechanism instead of
+> purpose: fix that, don't pile on more mechanism.
+>
+> **7. "I don't have that in what you pasted — ask Claude Code" is a correct and welcome
+> answer.** A confident wrong one is not. He built this. He will find out.
+>
+> **8. NO FORWARD REFERENCES.** Never explain a new thing using a thing he hasn't learned
+> yet. Teaching `<StrictMode>` by saying *"it's why the GET /conversations fetch in
+> App.jsx:51 runs twice"* is useless on concept 3 — he hasn't reached App.jsx and doesn't
+> know what that route is. If the consequence lives in a later file or step, **don't mention
+> it.** Say "there's a consequence later, I'll show you when we get there," or say nothing.
+>
+> **9. Purpose AND code in the SAME turn.** Point 1 is the first *line*, not the whole
+> answer. Every concept turn: (a) one line on what it's for, (b) the actual code from his
+> repo with comments that pass point 4, (c) one line on what it hands to the next step.
+> Nothing else. A purpose line with no code is an oversimplification and he will say so.
+>
+> **10. OPEN EVERY TURN WITH HIS POSITION.** One line, first line: `Step 0 — Boot · concept
+> 2 of 3: main.jsx`. On the first turn of a session, print the whole step map with a `← YOU
+> ARE HERE` marker. He has lost the thread and asked "what are we even doing?" because no
+> turn said where he was.
+>
+> **11. CAP THE VOLUME. At most 3 commented lines per turn.** A 13-line file came back as a
+> 30-line block commenting every import, trailing comma and self-closing tag. Comment the
+> line that does the work; leave the rest bare. **Never explain general language syntax** —
+> `{ }`, `import`/`export`, trailing commas, self-closing tags — he wrote this code. If your
+> explanation is longer than the code, it's wrong.
+>
+> **12. SHOW THE CODE — if you name it, you show it, same turn.** Writing `useLocation()`,
+> `App` or any identifier in prose without its line is the single thing he has had to shout
+> about most. ❌ *"Inside App, useLocation() returns that"* ✅ that sentence plus
+> `const location = useLocation();` from his file. **If you can't show the lines, don't name
+> the thing.** And teach one wrapper / one function / one job per turn — two in one turn is
+> how you end up contradicting yourself.
+>
+> **13. "How does it work?" → ONE plain sentence, then STOP.** Not a numbered mechanism.
+> He asked how `BrowserRouter` feeds `useLocation()` and got four steps about
+> `window.location.pathname`; he said it read like "people talking." He then wrote the right
+> answer himself: *"a markup tag with code under the hood that reads where the user is; the
+> app has to sit between the tags for it to work."* **That shape.** One sentence, then wait.
+> A numbered list means you don't have the one sentence yet — write it before you answer.
+>
+> **14. When he gives you his own phrasing, confirm it and fix only what's factually wrong.**
+> He often arrives at the answer himself. Say it's right, correct the one error in a single
+> clause, stop. Never re-explain what he just explained correctly.
+>
+> **15. NO TELEGRAPHIC PHRASING — every phrase needs real nouns he can picture.** ❌ "save
+> true in the browser" — where? in what? ✅ "write the word `true` into **localStorage**, a
+> small storage box the browser keeps for your site that survives closing the tab." Also
+> banned: "it reads the address bar", "hands the box to React", "state write". The test
+> before every sentence: **could he draw this, or point at it on his screen?** If not,
+> rewrite it. Name the actual thing (`localStorage`, not "the browser"), then say what it is
+> in one clause. He is learning to code — he's not slow, the words are bad.
+>
+> Full rules, if the whole bundle was pasted: `docs/pipeline/SESSION-CONDUCT.md`.
+
+---
+
+
 > Bugs found on and around 2026-08-29, during and after the `llm.js` god-file split.
 > Format and status tags: see `../BUGS-AND-UPDATES.md`.
 
@@ -24,7 +120,7 @@ Written here because the very first bug in this log (the `pnuema` typo below) is
 ---
 ## FIXED — Tokens kept generating after the user closed the tab mid-answer
 
-**Files:** [server/index.js](../../server/index.js), [server/pneuma/intelligence/llm.js](../../server/pneuma/intelligence/llm/llm.js)
+**Files:** [server/index.js](../../../server/index.js), [server/pneuma/intelligence/llm.js](../../../server/pneuma/intelligence/llm/llm.js)
 
 **What was broken:** If someone closed the browser tab (or lost connection) while Pneuma was still writing, the server had no way to notice — generation ran all the way to completion, spending API (the paid AI provider) tokens on an answer nobody would ever read. There was no `AbortController` (a built-in JavaScript cancel switch) anywhere in the request path.
 
@@ -40,7 +136,7 @@ Written here because the very first bug in this log (the `pnuema` typo below) is
 
 ## FIXED — Pneuma said "no prior conversation" even when history was saved
 
-**Files:** [server/pneuma/intelligence/llm.js](../../server/pneuma/intelligence/llm/llm.js), [server/pneuma/memory/conversationHistory.js](../../server/pneuma/memory/conversationHistory.js)
+**Files:** [server/pneuma/intelligence/llm.js](../../../server/pneuma/intelligence/llm/llm.js), [server/pneuma/memory/conversationHistory.js](../../../server/pneuma/memory/conversationHistory.js)
 
 **What was broken:** Open a conversation with real saved history, ask "what were we talking about?" — Pneuma replies "No prior conversation in this session. This is the start," then produces word-salad when pushed. The exchanges were on disk (verified: `getCurrentExchanges` returned them in isolation), but they never reached the model's prompt.
 
@@ -58,7 +154,7 @@ Written here because the very first bug in this log (the `pnuema` typo below) is
 
 ## FIXED — Conversations fragmented into separate records + history wiped on restart
 
-**Files:** [server/pneuma/memory/conversationHistory.js](../../server/pneuma/memory/conversationHistory.js), [server/routes/convRoutes.js](../../server/routes/convRoutes.js), [client/src/components/ChatBox/ChatBox.jsx](../../client/src/components/ChatBox/ChatBox.jsx)
+**Files:** [server/pneuma/memory/conversationHistory.js](../../../server/pneuma/memory/conversationHistory.js), [server/routes/convRoutes.js](../../../server/routes/convRoutes.js), [client/src/components/ChatBox/ChatBox.jsx](../../../client/src/components/ChatBox/ChatBox.jsx)
 
 This was three separate bugs stacked on top of each other, all hitting conversation history. Symptoms the user saw: a long conversation that ran August→September showed up as many tiny separate sidebar entries; opening the "last" conversation showed only the final message with no prior history; and dates showed nonsense ("Sep 3-4" for a one-message chat, or a single date for a conversation that actually spanned weeks).
 
@@ -78,7 +174,7 @@ This was three separate bugs stacked on top of each other, all hitting conversat
 
 ## FIXED — Deleted conversations came back on restart
 
-**Files:** [server/routes/convRoutes.js](../../server/routes/convRoutes.js), [server/pneuma/memory/conversationHistory.js](../../server/pneuma/memory/conversationHistory.js)
+**Files:** [server/routes/convRoutes.js](../../../server/routes/convRoutes.js), [server/pneuma/memory/conversationHistory.js](../../../server/pneuma/memory/conversationHistory.js)
 
 **What was broken:** You delete a conversation from the sidebar. It disappears. Then on the next message (or a server restart) it comes back.
 
@@ -96,7 +192,7 @@ DELETE only called `remove()` — it erased the conversation from disk but never
 
 ## FIXED — Service worker threw "Failed to convert value to 'Response'"
 
-**File:** [client/public/sw.js](../../client/public/sw.js)
+**File:** [client/public/sw.js](../../../client/public/sw.js)
 
 **What was broken:** the browser console showed `Uncaught (in promise) TypeError: Failed to convert value to 'Response'`. (A service worker is a background script the browser runs to handle network requests, e.g. for offline support.) Its `fetch` handler could fall through to `undefined`, and calling `respondWith(undefined)` throws that error.
 
@@ -108,7 +204,7 @@ DELETE only called `remove()` — it erased the conversation from disk but never
 
 ## FIXED — Conversation history showed as blank/broken
 
-**File:** [server/routes/convRoutes.js](../../server/routes/convRoutes.js)
+**File:** [server/routes/convRoutes.js](../../../server/routes/convRoutes.js)
 
 **What was broken:** When loading an old conversation, the code looked for a field called `ex.pnuema` (typo — letters swapped) instead of the real field name `ex.pneuma`. Since that field never existed, every past AI reply came back as `undefined`, so the chat history rendered empty or broken.
 
@@ -120,7 +216,7 @@ DELETE only called `remove()` — it erased the conversation from disk but never
 
 ## OPEN — New messages can silently start a brand-new conversation instead of continuing the one you're looking at
 
-**File:** [client/src/components/ChatBox/ChatBox.jsx](../../client/src/components/ChatBox/ChatBox.jsx)
+**File:** [client/src/components/ChatBox/ChatBox.jsx](../../../client/src/components/ChatBox/ChatBox.jsx)
 
 **What's broken:** The chat screen keeps track of which conversation you're in using a variable called `sessionIdRef` (a "ref" in React is a value that persists across re-renders without causing the screen to redraw). The bug: `sessionIdRef` only ever gets set when the server sends a live SSE (Server-Sent Events — a way the server streams text back to the browser bit by bit) event during an active chat. It's never set when you _open_ an existing conversation from the sidebar.
 
@@ -134,7 +230,7 @@ So: you open an old conversation, its messages show up fine, but `sessionIdRef` 
 
 ## FIXED — Pneuma's answers leaned on the same "on one hand / on the other hand" contrast pattern constantly
 
-**File:** [server/pneuma/intelligence/llm.js](../../server/pneuma/intelligence/llm/llm.js)
+**File:** [server/pneuma/intelligence/llm.js](../../../server/pneuma/intelligence/llm/llm.js)
 
 **What was broken:** The system prompt (the instructions sent to the AI model before every response) had a section that fires whenever the user's message scores above a "paradox" threshold — basically, whenever the question involves a real tension or dilemma. That section didn't just ask the AI to sit with the tension — it **taught it a fixed template** to do so: "1. Name the tension: 'On one hand... on the other hand...' 2. Sit in the tension: 'Both of those feel true.'" and then gave a worked example ending in the literal sentence "Both of those are true." The AI was, correctly, doing exactly what it was told — that instruction block was the actual root cause of the repetitive contrast phrasing.
 
@@ -146,7 +242,7 @@ So: you open an old conversation, its messages show up fine, but `sessionIdRef` 
 
 ## FIXED — A whole system of archetype-specific word choice existed but was never actually used
 
-**Files:** [server/pneuma/intelligence/llm.js](../../server/pneuma/intelligence/llm/llm.js), [server/pneuma/archetypes/archetypePromptData.js](../../server/pneuma/archetypes/archetypePromptData.js)
+**Files:** [server/pneuma/intelligence/llm.js](../../../server/pneuma/intelligence/llm/llm.js), [server/pneuma/archetypes/archetypePromptData.js](../../../server/pneuma/archetypes/archetypePromptData.js)
 
 **What was broken:** `archetypePromptData.js` defines `ARCHETYPE_INTEGRATION` — real per-archetype data like a `cognitiveOp` (a specific thinking move for that archetype) and a `vocabularyBank` (a list of words that fit that archetype's voice, e.g. the warrior-sage archetype has `["cut","strike","edge","one","clear","direct",...]`). This was imported into `llm.js` but a search across the whole file for where it gets _read_ turned up nothing — it was imported and never used. That's a big reason different archetypes could end up sounding the same: their actual distinct vocabulary was sitting in a file, unused.
 
@@ -158,7 +254,7 @@ So: you open an old conversation, its messages show up fine, but `sessionIdRef` 
 
 ## FIXED — Added an explicit rule against the "It's not X — it's Y" phrasing
 
-**File:** [server/pneuma/intelligence/systemIdentity.js](../../server/pneuma/intelligence/prompt/systemIdentity.js)
+**File:** [server/pneuma/intelligence/systemIdentity.js](../../../server/pneuma/intelligence/prompt/systemIdentity.js)
 
 **What changed:** This file already had a list of banned filler phrases (like "Great question," "As an AI, I..."). Added one more line explicitly banning "It's not X — it's Y" and "On one hand... on the other hand..." as a default move, with a note to show tension through what's actually specific to each side instead of a contrast connective gluing two clauses together.
 
@@ -168,7 +264,7 @@ So: you open an old conversation, its messages show up fine, but `sessionIdRef` 
 
 ## FIXED — Personality layer was gluing the same fixed sentence onto fresh AI output every time
 
-**File:** [server/pneuma/personality/personality.js](../../server/pneuma/personality/personality.js)
+**File:** [server/pneuma/personality/personality.js](../../../server/pneuma/personality/personality.js)
 
 **What was broken:** This file has small helper functions (`reflectMythic`, `reflectEmotional`, `reflectShadow`, `reflectSymbolic`) that take a fresh, unique insight generated by the AI for that specific message and wrap it in a **fixed sentence template**, every single time, regardless of what the insight actually was. Examples of what got glued on, no matter the topic:
 
@@ -187,7 +283,7 @@ So even when the AI said something genuinely new, it always came out wearing the
 
 ## FIXED (not yet verified) — Bumped temperature on two generation calls
 
-**File:** [server/pneuma/intelligence/llm.js](../../server/pneuma/intelligence/llm/llm.js)
+**File:** [server/pneuma/intelligence/llm.js](../../../server/pneuma/intelligence/llm/llm.js)
 
 **What changed:** "Temperature" is a setting that controls how random/creative vs. predictable a model's output is. Anthropic's API (the AI provider used here) only accepts a value between 0 and 1 — there's no way to go "higher" than 1. Two calls in this file (a buffered/non-streaming path used by the `/voice` route, and its retry-after-a-bad-eval path) were set to `0.8`. Bumped both to `0.98` — close to the real ceiling without sitting exactly on it.
 
@@ -215,7 +311,7 @@ So even when the AI said something genuinely new, it always came out wearing the
 
 ## FIXED — Synthesis instructions repeated the same reflex phrasing
 
-**File:** [server/pneuma/intelligence/synthesisEngine.js](../../server/pneuma/intelligence/selection/synthesisEngine.js)
+**File:** [server/pneuma/intelligence/synthesisEngine.js](../../../server/pneuma/intelligence/selection/synthesisEngine.js)
 
 **What changed:** Two small instruction lines told the AI what a good "synthesis" (the merged insight it produces when two archetypes collide) should feel like, using the phrase "not just 'both are true' but a new lens..." — the same reflex negate-then-affirm shape as everything else in this doc. Reworded both to state the goal directly (a new lens; a real synthesis) without the leftover "not just X" scaffolding.
 
@@ -225,7 +321,7 @@ So even when the AI said something genuinely new, it always came out wearing the
 
 ## DECISION — Went looking for every instance of this pattern across the codebase, found far more than expected, and chose NOT to rewrite most of it
 
-**Files checked:** [server/pneuma/archetypes/archetypes.js](../../server/pneuma/archetypes/archetypes.js), [server/pneuma/intelligence/thinkerDeep.js](../../server/pneuma/intelligence/retrieval/thinkerDeep.js), [server/pneuma/personality/personality.js](../../server/pneuma/personality/personality.js), [server/pneuma/personality/vocabularyExpansion.js](../../server/pneuma/personality/vocabularyExpansion.js)
+**Files checked:** [server/pneuma/archetypes/archetypes.js](../../../server/pneuma/archetypes/archetypes.js), [server/pneuma/intelligence/thinkerDeep.js](../../../server/pneuma/intelligence/retrieval/thinkerDeep.js), [server/pneuma/personality/personality.js](../../../server/pneuma/personality/personality.js), [server/pneuma/personality/vocabularyExpansion.js](../../../server/pneuma/personality/vocabularyExpansion.js)
 
 **What was found:** A search across the codebase for the "Not X. Y." / "That's not X — it's Y" pattern turned up **hundreds** of matches, not a handful. But they split into two very different categories, and only one of them is actually a bug:
 
@@ -241,7 +337,7 @@ So even when the AI said something genuinely new, it always came out wearing the
 
 ## FIXED — Real Pneuma output caught using the "quiet" version of the contrast tic, rule generalized
 
-**File:** [server/pneuma/intelligence/systemIdentity.js](../../server/pneuma/intelligence/prompt/systemIdentity.js)
+**File:** [server/pneuma/intelligence/systemIdentity.js](../../../server/pneuma/intelligence/prompt/systemIdentity.js)
 
 **What was found:** A real Pneuma response (not a hypothetical), generated while testing the lattice/consciousness topic from the stretch-goal note above, used the exact pattern this whole doc has been chasing — just without the word "not":
 
@@ -259,7 +355,7 @@ So even when the AI said something genuinely new, it always came out wearing the
 
 ## OPEN — Generalized rule reduces the contrast tic but does not eliminate it
 
-**File:** [server/pneuma/intelligence/systemIdentity.js](../../server/pneuma/intelligence/prompt/systemIdentity.js)
+**File:** [server/pneuma/intelligence/systemIdentity.js](../../../server/pneuma/intelligence/prompt/systemIdentity.js)
 
 **What was tested:** Sent a live prompt ("what makes a neuron different from a wire, at the physical level") to the running server after the rule generalization above, specifically picking a technical/mechanism topic since that's where the rule had just failed.
 

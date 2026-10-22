@@ -7,8 +7,8 @@ Read this before opening anything. Each folder has one job.
 | I want to… | Read |
 |---|---|
 | Understand what Pneuma is | `PNEUMA.md` |
-| Trace what happens to a message | `pipeline/PIPELINE.md` (backend) · `pipeline/FRONTEND-PIPELINE.md` (client) |
-| Walk the code live (screen-share) | the 🐉 NAV STOP banners in the code, then `pipeline/NAVIGATION.md` · `pipeline/FRONTEND-NAVIGATION.md` |
+| Trace what happens to a message | `pipeline/BACKEND-PIPELINE.md` (backend) · `pipeline/FRONTEND-PIPELINE.md` (client) |
+| Walk the code live (screen-share) | the 🐉 NAV STOP banners in the code, then `pipeline/BACKEND-NAVIGATION.md` · `pipeline/FRONTEND-NAVIGATION.md` |
 | Hand the docs to another LLM to study with | `bash scripts/build-study-bundle.sh` — see `development/SCRIPTS.md` |
 | See the folder structure | `project-tree/PROJECT-TREE.md` |
 | Know what wraps the model | `harness/HARNESS.md` |
@@ -20,7 +20,7 @@ Read this before opening anything. Each folder has one job.
 
 | Folder | Holds | Trust it? |
 |---|---|---|
-| `pipeline/` | PIPELINE.md + NAVIGATION.md (backend), FRONTEND-PIPELINE.md + FRONTEND-NAVIGATION.md (client), SESSION-CONDUCT.md, DREAMS.md | **Yes** — kept in sync |
+| `pipeline/` | BACKEND-PIPELINE.md + BACKEND-NAVIGATION.md (backend), FRONTEND-PIPELINE.md + FRONTEND-NAVIGATION.md (client), SESSION-CONDUCT.md, DREAMS.md | **Yes** — kept in sync |
 | `project-tree/` | The file tree with each file's job | **Yes** |
 | `harness/` | What an LLM harness is, mapped to these files | **Yes** |
 | `development/` | `bugs/` (dated bug log, one file per investigation), BUGS-AND-UPDATES.md (index), SCRIPTS.md, contributing.md | **Yes** |
@@ -43,14 +43,14 @@ Read this before opening anything. Each folder has one job.
 Four files describe the same pipeline from different angles. When they disagree, believe them in this order:
 
 1. **The code**
-2. `pipeline/PIPELINE.md`
+2. `pipeline/BACKEND-PIPELINE.md`
 3. `project-tree/PROJECT-TREE.md`
 4. `architecture/overview.md` and `study/STUDY-MASTER.md`
 
 ## The rule when you change code
 
-`CLAUDE.md` requires it: any added or removed function, trigger, threshold, or feature means revising `pipeline/PIPELINE.md` **and** the four client learning components (`ArchitectureDiagram/`, `HowPneumaWorks/`, `InterviewPrep/`, `RagLlmExplanation/`) in the same pass.
+`CLAUDE.md` requires it: any added or removed function, trigger, threshold, or feature means revising `pipeline/BACKEND-PIPELINE.md` **and** the four client learning components (`ArchitectureDiagram/`, `HowPneumaWorks/`, `InterviewPrep/`, `RagLlmExplanation/`) in the same pass.
 
 ## Note on version control
 
-Most of `docs/` is gitignored. Only `pipeline/PIPELINE.md`, `architecture/rag.md`, `study/STUDY-MASTER.md` and `harness/HARNESS.md` are tracked. **Everything else exists on one machine with no backup — including `pipeline/NAVIGATION.md`, the two new `FRONTEND-*` docs, `pipeline/SESSION-CONDUCT.md`, and all of `interview/`.**
+Most of `docs/` is gitignored. Only `pipeline/BACKEND-PIPELINE.md`, `architecture/rag.md`, `study/STUDY-MASTER.md` and `harness/HARNESS.md` are tracked. **Everything else exists on one machine with no backup — including `pipeline/BACKEND-NAVIGATION.md`, the two new `FRONTEND-*` docs, `pipeline/SESSION-CONDUCT.md`, and all of `interview/`.**

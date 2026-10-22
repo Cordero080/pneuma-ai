@@ -9,7 +9,7 @@ Read these two first (`PNEUMA_VISION.md` no longer exists — its content lives 
 - **`docs/PNEUMA.md`** — the north star: what Pneuma is, why it isn't an LLM wrapper, and the Pneuma 2.0 end goal.
 - **`docs/stretch-goals/README.md`** — the prioritization logic (different-in-kind vs. better-in-degree), current top priorities, and the status of every pending goal.
 
-For the current state of a system, prefer the code and `docs/pipeline/PIPELINE.md` over any prose doc.
+For the current state of a system, prefer the code and `docs/pipeline/BACKEND-PIPELINE.md` over any prose doc.
 
 Completed stretch goals live in `docs/growth/MILESTONES.md`.
 Active stretch goals live in `docs/stretch-goals/README.md`.
@@ -22,7 +22,7 @@ Active stretch goals live in `docs/stretch-goals/README.md`.
 
 ## Pipeline Doc Sync Rule (non-negotiable)
 
-Any addition or removal of anything in this project — a function, a trigger condition, a threshold, a whole feature — requires revising `docs/pipeline/PIPELINE.md` **and** these four client components, in the same pass, not as an afterthought:
+Any addition or removal of anything in this project — a function, a trigger condition, a threshold, a whole feature — requires revising `docs/pipeline/BACKEND-PIPELINE.md` **and** these four client components, in the same pass, not as an afterthought:
 
 - `client/src/components/ArchitectureDiagram/` (including `LearningCenter/` modals)
 - `client/src/components/HowPneumaWorks/`
@@ -85,7 +85,7 @@ POST /chat (index.js)
       ├─ responseEngine.js           # intent scoring (getLLMIntent) & tone selection via weighted lottery
       ├─ archetypeSelector.js           # selects archetypes by embedding similarity
       ├─ archetypeRAG.js             # retrieves relevant passages from knowledge base
-      ├─ innerMonologue.js           # pre-response dialectical cognition
+      ├─ preResponseDebate.js        # pre-response dialectical cognition
       ├─ synthesisEngine.js          # detects archetype collisions → synthesis
       └─ llm.js                      # builds tiered system prompt
   → responseEngine.js:generate()     # assembles context + calls Claude API
@@ -121,7 +121,7 @@ POST /chat (index.js)
 
 **`server/pneuma/behavior/`** — Personality dynamics:
 
-- `innerMonologue.js` — Dialectical thinking before responding
+- `preResponseDebate.js` — Dialectical thinking before responding (renamed from `innerMonologue.js`)
 - `dreamMode.js` — Autonomous inter-archetype dialogue that fires between sessions (fire-and-forget)
 - `autonomy.js`, `disagreement.js`, `uncertainty.js` — Self-direction, pushback, and epistemic humility
 
