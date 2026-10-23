@@ -284,7 +284,7 @@ app.post("/voice", async (req, res) => {
     );
 
     // 4. Send to Pneuma. onChunk is null (this route returns one JSON response,
-    // not a stream) — emotion data goes on requestMeta (ctx), not the onChunk
+    // not a stream) — emotion data goes on requestMeta (requestMeta), not the onChunk
     // slot, which is what pneumaRespond's second parameter actually is.
     requestMeta.voiceEmotions = combinedEmotions;
     requestMeta.archetypeBoosts = archetypeBoosts;

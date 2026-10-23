@@ -17,7 +17,7 @@ const statePath = PNEUMA_STATE_FILE;
 // IN-MEMORY TRACKING
 // ============================================================
 let recentInputs = [];
-// Fallbacks for any caller without ctx. Remove once all callers thread ctx through.
+// Fallbacks for any caller without requestMeta. Remove once all callers thread requestMeta through.
 let diagnosticMode = false;
 let directMode = false;
 
@@ -27,15 +27,15 @@ let directMode = false;
 // ============================================================
 
 // [15] setDirectMode — toggles archetype-quote suppression. No deps.
-export function setDirectMode(value, ctx = null) {
-  if (ctx) ctx.directMode = value;
+export function setDirectMode(value, requestMeta = null) {
+  if (requestMeta) requestMeta.directMode = value;
   else directMode = value;
   console.log(`[State] Direct mode: ${value ? "ON" : "OFF"}`);
 }
 
 // [16] isDirectMode — returns current direct mode flag. No deps.
-export function isDirectMode(ctx = null) {
-  return ctx ? ctx.directMode : directMode;
+export function isDirectMode(requestMeta = null) {
+  return requestMeta ? requestMeta.directMode : directMode;
 }
 
 // ============================================================
@@ -494,7 +494,7 @@ export function updateThreadMemory(
 // ============================================================
 // [8] getThreadMemory — returns thread memory; hydrates from restored session if empty.
 //     Waits for: [7] updateThreadMemory (to have data) or conversationHistory.js restore.
-export function getThreadMemory(state, ctx = {}) {
+export function getThreadMemory(state, requestMeta = {}) {
   let tm = state.threadMemory || {
     lastTones: [],
     lastIntents: [],
@@ -503,9 +503,9 @@ export function getThreadMemory(state, ctx = {}) {
   };
 
   // Scope conversationHistory to the current session — prevents cross-session loop detection
-  if (ctx.sessionId && tm.conversationHistory?.length > 0) {
+  if (requestMeta.sessionId && tm.conversationHistory?.length > 0) {
     const scoped = tm.conversationHistory.filter(
-      (e) => !e.sessionId || e.sessionId === ctx.sessionId,
+      (e) => !e.sessionId || e.sessionId === requestMeta.sessionId,
     );
     tm = { ...tm, conversationHistory: scoped };
   }
@@ -513,9 +513,9 @@ export function getThreadMemory(state, ctx = {}) {
   // If thread memory is empty but we have restored conversation history, populate it
   if (
     (!tm.conversationHistory || tm.conversationHistory.length === 0) &&
-    hasRestoredHistory(ctx.sessionId)
+    hasRestoredHistory(requestMeta.sessionId)
   ) {
-    const restoredExchanges = getCurrentExchanges(5, ctx.sessionId);
+    const restoredExchanges = getCurrentExchanges(5, requestMeta.sessionId);
     if (restoredExchanges.length > 0) {
       tm = { ...tm, conversationHistory: restoredExchanges };
       console.log(
@@ -580,12 +580,12 @@ export function boostEmergentAwareness(state, amount = 0.15) {
 // DIAGNOSTIC MODE
 // ============================================================
 // [17] setDiagnosticMode — toggles diagnostic JSON dump mode. No deps.
-export function setDiagnosticMode(enabled, ctx = null) {
-  if (ctx) ctx.diagnosticMode = enabled;
+export function setDiagnosticMode(enabled, requestMeta = null) {
+  if (requestMeta) requestMeta.diagnosticMode = enabled;
   else diagnosticMode = enabled;
 }
 
 // [18] isDiagnosticMode — returns current diagnostic flag. No deps.
-export function isDiagnosticMode(ctx = null) {
-  return ctx ? ctx.diagnosticMode : diagnosticMode;
+export function isDiagnosticMode(requestMeta = null) {
+  return requestMeta ? requestMeta.diagnosticMode : diagnosticMode;
 }

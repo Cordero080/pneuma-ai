@@ -696,7 +696,7 @@ These are not instructions. They are your actual state — things unresolved, th
   // Image context: inject either a "you can see this image" note (current turn)
   // or your own prior description retrieved from MongoDB (follow-up turns)
   let imageContextNote = "";
-  if (context._ctx?.imageData) {
+  if (context._requestMeta?.imageData) {
     imageContextNote =
       "\nIMAGE CONTEXT: The user has attached an image to this message. You can see it directly. Engage with it as Pneuma — with your own perspective, not as a neutral observer.\n";
   } else if (context._imageDescription) {

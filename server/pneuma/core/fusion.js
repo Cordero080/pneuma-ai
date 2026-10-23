@@ -253,16 +253,16 @@ function generateDiagnosticOutput(state, intentScores) {
 //
 //  It gathers. It does not decide how to sound — that is the next stop.
 //
-//  ctx = the backpack from index.js. One per request, so two users never mix.
+//  requestMeta = the backpack from index.js. One per request, so two users never mix.
 //
 // FROM ← POST /chat  in  index.js  (STOP 1)
 // NEXT → generate()  in  responseEngine.js  (STOP 3)
 // ═════════════════════════════════════════════════════════════
-export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
+export async function pneumaRespond(userMessage, onChunk = null, requestMeta = {}) {
   // ---- PHASE: SESSION INIT
   // Start or continue session FIRST — this ensures old conversation data
   // is finalized if this is a new session, preventing stale context
-  startOrContinueSession(ctx.sessionId);
+  startOrContinueSession(requestMeta.sessionId);
 
   // Track input
   trackInput(userMessage);
@@ -273,7 +273,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   // ---- PHASE: SPECIAL MODE GUARDS -GUARDS FIRST, and every special mode check happens here before normal processing/early exit.
 
   if (wantsEnterDiagnostics(userMessage)) {
-    setDiagnosticMode(true, ctx);
+    setDiagnosticMode(true, requestMeta);
     console.log("[Pneuma V2] ENTERING DIAGNOSTIC MODE");
     const output = generateDiagnosticOutput(state, {});
     return {
@@ -283,7 +283,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   }
 
   if (wantsExitDiagnostics(userMessage)) {
-    setDiagnosticMode(false, ctx);
+    setDiagnosticMode(false, requestMeta);
     console.log("[Pneuma V2] EXITING DIAGNOSTIC MODE");
     return {
       reply: "Diagnostic mode disabled. Returning to normal operation.",
@@ -291,7 +291,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
     };
   }
 
-  if (isDiagnosticMode(ctx)) {
+  if (isDiagnosticMode(requestMeta)) {
     const intentScores = detectIntent(userMessage);
     const output = generateDiagnosticOutput(state, intentScores);
     return {
@@ -313,7 +313,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   }
 
   if (wantsDirectMode(userMessage)) {
-    setDirectMode(true, ctx);
+    setDirectMode(true, requestMeta);
     console.log("[Pneuma V2] ENTERING DIRECT MODE — no archetype quotes");
     return {
       reply:
@@ -323,7 +323,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   }
 
   if (wantsExitDirectMode(userMessage)) {
-    setDirectMode(false, ctx);
+    setDirectMode(false, requestMeta);
     console.log("[Pneuma V2] EXITING DIRECT MODE");
     return {
       reply:
@@ -352,7 +352,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   // ---- PHASE: CONTEXT LOADING 🧳 (GATHERER OF MEMORY AND IDENTITY, PREPARER OF CONTEXT, ENSURER OF COHERENCE, and ORGANIZER OF THOUGHT)
 
   // Get context FIRST — needed for continuation handling
-  const threadMemory = getThreadMemory(state, ctx);
+  const threadMemory = getThreadMemory(state, requestMeta);
   const identity = getIdentity(state);
 
   if (wantsContinuation(userMessage)) {
@@ -455,7 +455,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
       "shadow",
       intentScores,
       pushbackReply,
-      ctx.sessionId,
+      requestMeta.sessionId,
     );
     saveState(state);
 
@@ -496,7 +496,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
       "intimate",
       intentScores,
       quietReply,
-      ctx.sessionId,
+      requestMeta.sessionId,
     );
     saveState(state);
 
@@ -520,7 +520,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
       "oracular",
       intentScores,
       uncertainReply,
-      ctx.sessionId,
+      requestMeta.sessionId,
     );
     saveState(state);
 
@@ -534,7 +534,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
   // ---- PHASE: FUSION FEEDBACK
   // Evaluate the user's message as implicit feedback on the PREVIOUS response.
   // If they said "yes exactly" or "that's wrong", the previous blend gets reinforced or penalized.
-  const _prevArchetypes = _sessionArchetypes.get(ctx.sessionId) || [];
+  const _prevArchetypes = _sessionArchetypes.get(requestMeta.sessionId) || [];
   if (_prevArchetypes.length >= 2) {
     processFeedback(userMessage, _prevArchetypes);
   }
@@ -549,7 +549,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
     state,
     threadMemory,
     identity,
-    { rhythm, rhythmModifiers, uncertainty, patternDigest, onChunk, ctx },
+    { rhythm, rhythmModifiers, uncertainty, patternDigest, onChunk, requestMeta },
   );
 
   // Store metadata for mismatch logging on next message
@@ -575,7 +575,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
     recordFusion(archetypes, topIntent || "general", userMessage).catch(
       () => {},
     );
-    _sessionArchetypes.set(ctx.sessionId, archetypes);
+    _sessionArchetypes.set(requestMeta.sessionId, archetypes);
   }
 
   // ---- PHASE: REPLY ASSEMBLY
@@ -637,7 +637,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
     tone,
     intentScores,
     finalReply,
-    ctx.sessionId,
+    requestMeta.sessionId,
   );
 
   // Update long-term memory
@@ -662,7 +662,7 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
 
   // Record exchange to conversation history
   // If an image was attached, prepend a note so future turns know it existed
-  const storedUserMessage = ctx.imageData
+  const storedUserMessage = requestMeta.imageData
     ? `[shared an image]${userMessage ? " " + userMessage : ""}`
     : userMessage;
   recordExchange(
@@ -672,13 +672,13 @@ export async function pneumaRespond(userMessage, onChunk = null, ctx = {}) {
       mode: tone,
       rhythm: rhythm.rhythmState,
     },
-    ctx.sessionId,
+    requestMeta.sessionId,
   );
 
   // Persist Pneuma's image description to MongoDB so it survives beyond the 6-turn window
-  if (ctx.imageData && ctx.sessionId) {
+  if (requestMeta.imageData && requestMeta.sessionId) {
     saveImageDescription(
-      ctx.sessionId,
+      requestMeta.sessionId,
       String(finalReply),
       userMessage || "",
     ).catch((err) => console.error("[ImageMemory] Save failed:", err.message));

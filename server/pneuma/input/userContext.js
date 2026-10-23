@@ -32,13 +32,13 @@ try {
   personalContext = null;
 }
 
-// Fallback for callers without ctx (personality.js). Remove once every caller threads ctx through.
+// Fallback for callers without requestMeta (personality.js). Remove once every caller threads requestMeta through.
 let currentUser = null;
 
 /**
  * Check if a message identifies a known user
  */
-export function detectKnownUser(message, ctx = null) {
+export function detectKnownUser(message, requestMeta = null) {
   if (!personalContext) return null;
 
   const msg = message.trim();
@@ -50,7 +50,7 @@ export function detectKnownUser(message, ctx = null) {
     );
     if (isCreator) {
       const user = { type: "creator", ...personalContext.creator };
-      if (ctx) ctx.currentUser = user;
+      if (requestMeta) requestMeta.currentUser = user;
       else currentUser = user;
       console.log(`[UserContext] Creator identified: ${user.name}`);
       return user;
@@ -64,7 +64,7 @@ export function detectKnownUser(message, ctx = null) {
     );
     if (isPartner) {
       const user = { type: "partner", ...personalContext.partner };
-      if (ctx) ctx.currentUser = user;
+      if (requestMeta) requestMeta.currentUser = user;
       else currentUser = user;
       console.log(`[UserContext] Partner identified: ${user.name}`);
       return user;
@@ -74,30 +74,30 @@ export function detectKnownUser(message, ctx = null) {
   return null;
 }
 
-export function getCurrentUser(ctx = null) {
-  return ctx ? ctx.currentUser : currentUser;
+export function getCurrentUser(requestMeta = null) {
+  return requestMeta ? requestMeta.currentUser : currentUser;
 }
 
-export function clearCurrentUser(ctx = null) {
-  if (ctx) ctx.currentUser = null;
+export function clearCurrentUser(requestMeta = null) {
+  if (requestMeta) requestMeta.currentUser = null;
   else currentUser = null;
 }
 
-export function isCreator(ctx = null) {
-  const user = ctx ? ctx.currentUser : currentUser;
+export function isCreator(requestMeta = null) {
+  const user = requestMeta ? requestMeta.currentUser : currentUser;
   return user?.type === "creator";
 }
 
-export function isPartner(ctx = null) {
-  const user = ctx ? ctx.currentUser : currentUser;
+export function isPartner(requestMeta = null) {
+  const user = requestMeta ? requestMeta.currentUser : currentUser;
   return user?.type === "partner";
 }
 
 /**
  * Generate context to inject into LLM prompt
  */
-export function getUserContextPrompt(ctx = null) {
-  const user = ctx ? ctx.currentUser : currentUser;
+export function getUserContextPrompt(requestMeta = null) {
+  const user = requestMeta ? requestMeta.currentUser : currentUser;
   if (!user) return "";
 
   if (user.type === "creator") {
@@ -164,13 +164,13 @@ const CREATOR_GREETINGS_ES = [
   "Ah, el artista en persona. ¿Qué traes?",
 ];
 
-export function getKnownUserGreeting(userType, message = "", ctx = null) {
+export function getKnownUserGreeting(userType, message = "", requestMeta = null) {
   // Process language from the message that triggered the greeting
   if (message) {
-    processLanguage(message, ctx);
+    processLanguage(message, requestMeta);
   }
 
-  const lang = getCurrentLanguage(ctx);
+  const lang = getCurrentLanguage(requestMeta);
 
   let greetings;
   if (userType === "creator") {

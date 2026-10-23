@@ -273,7 +273,7 @@ export async function getLLMContent(
   intentScores,
   context = {},
   onChunk = null,
-  ctx = {},
+  requestMeta = {},
 ) {
   // ---- PHASE: API KEY GUARD
   // Return null if no API key - personality layer handles fallbacks
@@ -286,7 +286,7 @@ export async function getLLMContent(
     // THE 4 ARE FOR DEDUPE. They are not the conversation — the conversation is the
     // 6 full turns further down. These 4 are a "don't repeat these" checklist, so
     // vectorMemory cannot hand back an exchange the user just had.
-    const recentExchanges = getCurrentExchanges(4, ctx.sessionId);
+    const recentExchanges = getCurrentExchanges(4, requestMeta.sessionId);
     const recentMemories = recentExchanges.map((ex) => ({
       text: `User: ${ex.user}\nPneuma: ${ex.pneuma}`,
       timestamp: ex.timestamp,
@@ -298,8 +298,8 @@ export async function getLLMContent(
     const [vectorMemories, longTermMem, imageDesc] = await Promise.all([
       retrieveMemories(message),
       loadMemory(),
-      !ctx.imageData && ctx.sessionId
-        ? loadImageDescription(ctx.sessionId)
+      !requestMeta.imageData && requestMeta.sessionId
+        ? loadImageDescription(requestMeta.sessionId)
         : Promise.resolve(null),
     ]);
     console.log(`[TIMING] memory reads (parallel): ${Date.now() - _tMem}ms`);
@@ -322,8 +322,8 @@ export async function getLLMContent(
       context.longTermMemory = longTermMem;
     }
 
-    // Merge ctx flags into context so buildSystemPrompt can see imageData etc.
-    context._ctx = ctx;
+    // Merge requestMeta flags into context so buildSystemPrompt can see imageData etc.
+    context._requestMeta = requestMeta;
 
     if (imageDesc) {
       context._imageDescription = imageDesc;
@@ -376,7 +376,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
     // NOT from context.conversationHistory — that threadMemory chain silently goes empty
     // when stale in-memory state blocks the restore, which made Pneuma say "no prior
     // conversation" even though the history was saved. This is the on-disk source of truth.
-    const turnExchanges = getCurrentExchanges(6, ctx.sessionId, 4000);
+    const turnExchanges = getCurrentExchanges(6, requestMeta.sessionId, 4000);
     const historySource =
       turnExchanges.length > 0
         ? turnExchanges
@@ -394,7 +394,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
         });
       }
     }
-    if (ctx.imageData) {
+    if (requestMeta.imageData) {
       historyMessages.push({
         role: "user",
         content: [
@@ -402,8 +402,8 @@ Do NOT ask the user what they want or need before answering — that is deflecti
             type: "image",
             source: {
               type: "base64",
-              media_type: ctx.imageData.mediaType,
-              data: ctx.imageData.base64,
+              media_type: requestMeta.imageData.mediaType,
+              data: requestMeta.imageData.base64,
             },
           },
           { type: "text", text: message || "What do you see?" },
@@ -434,7 +434,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
         systemBlocks,
         onChunk,
         useThinking,
-        ctx.abortSignal, // pull the button out of the ctx backpack and hand it down
+        requestMeta.abortSignal, // pull the button out of the requestMeta backpack and hand it down
       );
     } else {
       // Non-streaming path (unchanged)
@@ -518,7 +518,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
             systemWithFeedback,
             onChunk,
             false,
-            ctx.abortSignal, // same stop button on retry path
+            requestMeta.abortSignal, // same stop button on retry path
           );
         } else {
           const retryResponse = await anthropic.messages.create({

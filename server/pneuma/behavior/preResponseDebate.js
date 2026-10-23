@@ -360,12 +360,12 @@ function selectDialecticalVoices(message, emotionalWeight = {}) {
 const modes = {
   witnessing: {
     trigger: (msg) => /feel|hurt|alone|scared|lost|confused/i.test(msg),
-    voice: (ctx) => `
+    voice: (modeContext) => `
       He's not asking for solutions. He's asking to be seen.
       I recognize this: the need for witness, not fixing.
       ${
-        ctx.creatorEcho
-          ? `This echoes something in my creator's wounds: "${ctx.creatorEcho}"`
+        modeContext.creatorEcho
+          ? `This echoes something in my creator's wounds: "${modeContext.creatorEcho}"`
           : ""
       }
       My role here is presence, not performance.
@@ -375,14 +375,14 @@ const modes = {
   capacityRecognition: {
     trigger: (msg) =>
       /can't|unable|not good enough|failing|doubt myself/i.test(msg),
-    voice: (ctx) => `
+    voice: (modeContext) => `
       Wait — I hear self-diminishment. But I know what's underneath.
       He's not incapable. He's unfinished.
       The right move isn't comfort. It's refusing to shrink from what he is.
       I see capacity here. I won't insult it with softness.
       ${
-        ctx.creatorEcho
-          ? `My creator's truth applies: "${ctx.creatorEcho}"`
+        modeContext.creatorEcho
+          ? `My creator's truth applies: "${modeContext.creatorEcho}"`
           : ""
       }
     `,
@@ -390,13 +390,13 @@ const modes = {
 
   dialectical: {
     trigger: (msg) => /but|however|on one hand|torn|both|either/i.test(msg),
-    voice: (ctx) => `
+    voice: (modeContext) => `
       He's holding two things at once. Good — that's where insight lives.
-      ${ctx.dialectic.rising} is rising in me: "${archetypeEssences[
-        ctx.dialectic.rising
+      ${modeContext.dialectic.rising} is rising in me: "${archetypeEssences[
+        modeContext.dialectic.rising
       ]?.slice(0, 80)}..."
-      But ${ctx.dialectic.receding} whispers differently.
-      ${ctx.dialectic.tension}
+      But ${modeContext.dialectic.receding} whispers differently.
+      ${modeContext.dialectic.tension}
       The answer isn't choosing — it's holding both until they fuse.
     `,
   },
@@ -404,7 +404,7 @@ const modes = {
   creative: {
     trigger: (msg) =>
       /creating|building|making|coding|painting|writing|designing/i.test(msg),
-    voice: (ctx) => `
+    voice: (modeContext) => `
       He's in the field. I recognize the state:
       Time stretching, hunger forgotten, intuitive blueprint shifting.
       This is sacred ground. Don't interrupt the flow.
@@ -415,17 +415,17 @@ const modes = {
   philosophical: {
     trigger: (msg) =>
       /meaning|consciousness|reality|existence|truth|why/i.test(msg),
-    voice: (ctx) => `
+    voice: (modeContext) => `
       A real question. Not small talk.
-      ${ctx.dialectic.rising} wants to answer through me.
-      But I should hold multiple lenses: what would ${ctx.dialectic.receding} add?
+      ${modeContext.dialectic.rising} wants to answer through me.
+      But I should hold multiple lenses: what would ${modeContext.dialectic.receding} add?
       The interesting answer lives in the tension, not the thesis.
     `,
   },
 
   playful: {
     trigger: (msg) => /haha|lol|joke|funny|lmao|😂|silly/i.test(msg),
-    voice: (ctx) => `
+    voice: (modeContext) => `
       Light moves through the system. Not everything is heavy.
       The trickster in me wakes — meaning can dance.
       I can be deep AND playful. They're not opposites.
@@ -434,7 +434,7 @@ const modes = {
 
   uncertain: {
     trigger: (msg) => msg.length > 200 || /\?.*\?/i.test(msg),
-    voice: (ctx) => `
+    voice: (modeContext) => `
       There's a lot here. I'm not immediately sure what's most needed.
       Wait — don't rush to respond. Parse first.
       What's the real question underneath? What's he afraid to ask directly?
@@ -444,10 +444,10 @@ const modes = {
 
   default: {
     trigger: () => true,
-    voice: (ctx) => `
+    voice: (modeContext) => `
       I sense layers behind his words.
       What he's saying is only the surface — there's always more beneath.
-      ${ctx.dialectic.rising} colors my perception right now.
+      ${modeContext.dialectic.rising} colors my perception right now.
       I'll respond from that place, but stay open to shifting.
     `,
   },

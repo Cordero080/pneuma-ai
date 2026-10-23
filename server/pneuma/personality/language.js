@@ -8,9 +8,9 @@
 // ============================================================
 // SESSION LANGUAGE STATE
 // ============================================================
-// Fallback for callers that don't yet carry ctx (personality.js, userContext.js).
-// Once every caller threads ctx through, this variable and the fallback branches
-// below can be deleted. New callers must use ctx.currentLanguage instead.
+// Fallback for callers that don't yet carry requestMeta (personality.js, userContext.js).
+// Once every caller threads requestMeta through, this variable and the fallback branches
+// below can be deleted. New callers must use requestMeta.currentLanguage instead.
 let currentLanguage = "en"; // 'en' or 'es'
 
 // ============================================================
@@ -102,15 +102,15 @@ function detectLanguageSwitch(message) {
  * @param {string} message - User input
  * @returns {{ language: 'en' | 'es', isSwitch: boolean, switchResponse: string | null }}
  */
-export function processLanguage(message, ctx = null) {
+export function processLanguage(message, requestMeta = null) {
   // Check for explicit switch first
   const explicitSwitch = detectLanguageSwitch(message);
 
   if (explicitSwitch) {
-    if (ctx) ctx.currentLanguage = explicitSwitch;
+    if (requestMeta) requestMeta.currentLanguage = explicitSwitch;
     else currentLanguage = explicitSwitch;
     return {
-      language: ctx ? ctx.currentLanguage : currentLanguage,
+      language: requestMeta ? requestMeta.currentLanguage : currentLanguage,
       isSwitch: true,
       switchResponse:
         explicitSwitch === "es"
@@ -121,7 +121,7 @@ export function processLanguage(message, ctx = null) {
 
   // Auto-detect based on input
   if (isSpanishInput(message)) {
-    if (ctx) ctx.currentLanguage = "es";
+    if (requestMeta) requestMeta.currentLanguage = "es";
     else currentLanguage = "es";
   }
   // Note: We don't auto-switch back to English easily
@@ -129,7 +129,7 @@ export function processLanguage(message, ctx = null) {
   // or explicitly switches
 
   return {
-    language: ctx ? ctx.currentLanguage : currentLanguage,
+    language: requestMeta ? requestMeta.currentLanguage : currentLanguage,
     isSwitch: false,
     switchResponse: null,
   };
@@ -139,17 +139,17 @@ export function processLanguage(message, ctx = null) {
  * Get current language setting
  * @returns {'en' | 'es'}
  */
-export function getCurrentLanguage(ctx = null) {
-  return ctx ? ctx.currentLanguage : currentLanguage;
+export function getCurrentLanguage(requestMeta = null) {
+  return requestMeta ? requestMeta.currentLanguage : currentLanguage;
 }
 
 /**
  * Set language explicitly (for testing or API use)
  * @param {'en' | 'es'} lang
  */
-export function setLanguage(lang, ctx = null) {
+export function setLanguage(lang, requestMeta = null) {
   if (lang === "en" || lang === "es") {
-    if (ctx) ctx.currentLanguage = lang;
+    if (requestMeta) requestMeta.currentLanguage = lang;
     else currentLanguage = lang;
   }
 }
@@ -158,8 +158,8 @@ export function setLanguage(lang, ctx = null) {
  * Get language context for system prompt injection
  * @returns {string}
  */
-export function getLanguageContext(ctx = null) {
-  const lang = ctx ? ctx.currentLanguage : currentLanguage;
+export function getLanguageContext(requestMeta = null) {
+  const lang = requestMeta ? requestMeta.currentLanguage : currentLanguage;
   if (lang === "es") {
     return `
 LANGUAGE MODE: SPANISH (Español)
@@ -209,7 +209,7 @@ export function isLanguageSwitchRequest(message) {
  * @param {string} message
  * @returns {string | null}
  */
-export function getLanguageSwitchResponse(message, ctx = null) {
-  const result = processLanguage(message, ctx);
+export function getLanguageSwitchResponse(message, requestMeta = null) {
+  const result = processLanguage(message, requestMeta);
   return result.switchResponse;
 }

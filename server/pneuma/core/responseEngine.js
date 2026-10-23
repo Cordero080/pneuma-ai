@@ -341,7 +341,7 @@ export async function generate(
   identity, // Pneuma's identity rules (no fake agency, etc.)
   extraContext = {}, // optional: rhythm, time-of-day modifiers
 ) {
-  const { rhythm, rhythmModifiers, uncertainty, ctx = {} } = extraContext;
+  const { rhythm, rhythmModifiers, uncertainty, requestMeta = {} } = extraContext;
 
   // ============================================================
   // BEFORE the pipeline: check if the user is correcting Pneuma
@@ -487,7 +487,7 @@ export async function generate(
       intentScores,
       context,
       typeof extraContext.onChunk === "function" ? extraContext.onChunk : null,
-      ctx,
+      requestMeta,
     ); // ask Claude to write
     console.log(`[TIMING] getLLMContent (full pipeline): ${Date.now() - t1}ms`);
   }

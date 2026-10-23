@@ -46,7 +46,7 @@ const defaultHistory = {
 // ============================================================
 // Each entry: { conversation: object|null, lastActivityTime: number|null }
 // Callers without a sessionId resolve to DEFAULT_SESSION (backward-compat for
-// process.on handlers and any module that doesn't yet carry ctx).
+// process.on handlers and any module that doesn't yet carry requestMeta).
 const sessions = new Map();
 const DEFAULT_SESSION = "_default";
 const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 minutes of inactivity = new session
