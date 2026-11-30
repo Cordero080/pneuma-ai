@@ -59,7 +59,7 @@ export default function ContextualSynthesisModal() {
             },
             {
               title: "Collision Detection (Fallback)",
-              desc: "Loops all currently active archetypes, checks each pair against a 1,764-entry tension table, returns the highest-tension pair. Then branches: high/medium tension → collision directive (dwell in the friction). Low tension → resonance directive (find what only the combination can see). Each path pulls a pre-written exemplar from synthesisExemplars.js to show Claude what that kind of thinking looks like.",
+              desc: "Loops all currently active archetypes, checks each pair against a 98-pair tension table, returns the highest-tension pair. Then branches: high/medium tension → collision directive (dwell in the friction). Low tension → resonance directive (find what only the combination can see). Each path pulls a pre-written exemplar from synthesisExemplars.js to show Claude what that kind of thinking looks like.",
             },
           ]}
         />
@@ -120,7 +120,7 @@ something IN neither archetype alone but arising from their friction.`}</ModalCo
             },
             {
               title: "synthesisEngine.js → detectCollisions()",
-              desc: "Fallback path: loops active archetypes, checks 1,764-entry tension table, returns highest-tension pair with its tension level.",
+              desc: "Fallback path: loops active archetypes, checks the 98-pair tension table, returns highest-tension pair with its tension level.",
             },
             {
               title:

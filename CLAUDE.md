@@ -101,7 +101,7 @@ POST /chat (index.js)
 
 **`server/pneuma/intelligence/`** — Cognitive engines:
 
-- `llm.js` — System prompt builder with tiered loading (base ~2k tokens; deep blocks up to 18k tokens load conditionally)
+- `llm.js` — Claude API integration: streaming, tool loop, self-eval. The prompt is built in `intelligence/prompt/promptBuilder.js`, which returns two blocks: a fixed identity block (~18-19k tokens, the only one cached) and a per-message block carrying 13 conditional tier-2 blocks (~21k if all fired, ten suppressed when casual)
 - `archetypeSelector.js` — Archetype selection via OpenAI embeddings (text-embedding-3-small)
 - `synthesisEngine.js` — Detects when incompatible archetypes should collide
 - `archetypeRAG.js` — Vector-based passage retrieval from `data/archetype_knowledge/`

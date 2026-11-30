@@ -79,7 +79,7 @@ Server root (outside pneuma/): `index.js` 325 · `routes/{conv,media,dream}Route
 
 ## 2. What changed since the last major refactor (Aug 2026)
 
-**The headline: `llm.js` god-file split (Aug 29).** `llm.js` went from **2,617 → 622 lines**, cut into 6 focused modules, one at a time, each smoke-tested before commit. Nothing was deleted — these are pure moves (same behavior).
+**The headline: `llm.js` god-file split (Aug 29).** `llm.js` went from **2,617 → 622 lines** (693 today, after the Sept folder split), cut into 6 focused modules, one at a time, each smoke-tested before commit. Nothing was deleted — these are pure moves (same behavior).
 
 | Was in llm.js | → became | new file |
 | --- | --- | --- |

@@ -342,7 +342,7 @@ The retrieval system is in archetypeRAG.js. At startup, initializeArchetypeRAG()
 
 When a message comes in, the Concept Crossroads pipeline runs: it detects philosophical concepts in the message (~80 tracked concepts like suffering, consciousness, time), fires parallel embedding queries as "{concept} {thinker}" pairs for each concept × active thinker, scores passages on relevance + distinctiveness + collision potential, deduplicates near-identical results, and returns the top eight. For non-philosophical messages, it falls back to single-query cosine retrieval. All selected passages get injected into the system prompt under a "RELEVANT WISDOM FROM YOUR KNOWLEDGE BASE" section.`,
     keyPhrases: [
-      "48 thinker folders, 1,394+ passages — never say '48 archetypes.' Thinker folders ≠ archetype codenames (44 of those, in archetypes.js).",
+      "48 thinker folders, 1,394 passages — never say '48 archetypes.' Thinker folders ≠ archetype codenames (44 of those, in archetypes.js).",
       "topK=8, minScore=0.3, max 2 per thinker — passages selected for dialectical tension, not just relevance.",
     ],
     files: ["archetypeRAG.js"],

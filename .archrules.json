@@ -1,0 +1,198 @@
+{
+  "_comment": "Derived from the ACTUAL import graph by `arch_validate.py --init`, then tightened by hand. allow[] is the architecture as it exists today, so a new edge shows up as a violation. forbid[] names the rules worth explaining out loud. Warn-only: set \"strict\": true to enforce.",
+  "root": "server",
+  "aliases": {
+    "#prompt/": "server/pneuma/intelligence/prompt/",
+    "#selection/": "server/pneuma/intelligence/selection/",
+    "#retrieval/": "server/pneuma/intelligence/retrieval/",
+    "#llm/": "server/pneuma/intelligence/llm/"
+  },
+  "layers": {
+    "server": [
+      "server"
+    ],
+    "config": [
+      "server/config"
+    ],
+    "stores": [
+      "server/stores"
+    ],
+    "pneuma/behavior": [
+      "server/pneuma/behavior"
+    ],
+    "pneuma/core": [
+      "server/pneuma/core"
+    ],
+    "pneuma/memory": [
+      "server/pneuma/memory"
+    ],
+    "pneuma/intelligence/llm": [
+      "server/pneuma/intelligence/llm"
+    ],
+    "pneuma/intelligence/retrieval": [
+      "server/pneuma/intelligence/retrieval"
+    ],
+    "pneuma/intelligence/prompt": [
+      "server/pneuma/intelligence/prompt"
+    ],
+    "pneuma/intelligence/selection": [
+      "server/pneuma/intelligence/selection"
+    ],
+    "pneuma/config": [
+      "server/pneuma/config"
+    ],
+    "pneuma/input": [
+      "server/pneuma/input"
+    ],
+    "pneuma/personality": [
+      "server/pneuma/personality"
+    ],
+    "pneuma/archetypes": [
+      "server/pneuma/archetypes"
+    ],
+    "pneuma/utils": [
+      "server/pneuma/utils"
+    ],
+    "pneuma/state": [
+      "server/pneuma/state"
+    ],
+    "pneuma/eval": [
+      "server/pneuma/eval"
+    ],
+    "pneuma/services": [
+      "server/pneuma/services"
+    ],
+    "lib": [
+      "server/lib"
+    ],
+    "routes": [
+      "server/routes"
+    ]
+  },
+  "detectCycles": true,
+  "enforceAllowList": true,
+  "allow": {
+    "lib": [
+      "pneuma/intelligence/retrieval",
+      "pneuma/intelligence/selection"
+    ],
+    "pneuma/archetypes": [
+      "config",
+      "pneuma/memory"
+    ],
+    "pneuma/behavior": [
+      "config",
+      "pneuma/archetypes",
+      "pneuma/memory",
+      "pneuma/services",
+      "pneuma/state"
+    ],
+    "pneuma/core": [
+      "pneuma/archetypes",
+      "pneuma/behavior",
+      "pneuma/input",
+      "pneuma/intelligence/llm",
+      "pneuma/memory",
+      "pneuma/personality",
+      "pneuma/state",
+      "pneuma/utils"
+    ],
+    "pneuma/input": [
+      "pneuma/config",
+      "pneuma/personality"
+    ],
+    "pneuma/intelligence/llm": [
+      "config",
+      "pneuma/behavior",
+      "pneuma/intelligence/prompt",
+      "pneuma/memory",
+      "pneuma/services"
+    ],
+    "pneuma/intelligence/prompt": [
+      "pneuma/archetypes",
+      "pneuma/behavior",
+      "pneuma/input",
+      "pneuma/intelligence/retrieval",
+      "pneuma/intelligence/selection",
+      "pneuma/memory",
+      "pneuma/personality"
+    ],
+    "pneuma/intelligence/retrieval": [
+      "config"
+    ],
+    "pneuma/intelligence/selection": [
+      "config",
+      "pneuma/archetypes",
+      "pneuma/intelligence/prompt",
+      "pneuma/memory"
+    ],
+    "pneuma/memory": [
+      "config",
+      "server"
+    ],
+    "pneuma/personality": [
+      "pneuma/input",
+      "pneuma/services"
+    ],
+    "pneuma/services": [
+      "config"
+    ],
+    "pneuma/state": [
+      "config",
+      "pneuma/memory"
+    ],
+    "pneuma/utils": [
+      "pneuma/state"
+    ],
+    "routes": [
+      "pneuma/archetypes",
+      "pneuma/behavior",
+      "pneuma/input",
+      "pneuma/memory",
+      "pneuma/services",
+      "stores"
+    ],
+    "server": [
+      "config",
+      "lib",
+      "pneuma/archetypes",
+      "pneuma/behavior",
+      "pneuma/core",
+      "pneuma/input",
+      "pneuma/intelligence/llm",
+      "pneuma/intelligence/prompt",
+      "pneuma/intelligence/retrieval",
+      "pneuma/intelligence/selection",
+      "pneuma/services",
+      "routes"
+    ]
+  },
+  "forbid": [
+    {
+      "from": "pneuma/archetypes",
+      "to": "pneuma/memory",
+      "reason": "archetypes/ is the data layer \u2014 archetype definitions, depth frameworks, tension tables. It should be a leaf that anything can read. archetypeFusion.js reaches into memory/vectorMemory.js for getEmbedding + cosineSimilarity, which makes the data layer depend on storage.",
+      "fix": "Move getEmbedding/cosineSimilarity into a shared module both layers may import (services/ or a new embedding module), then have archetypes/ import that instead of memory/."
+    },
+    {
+      "from": "pneuma/intelligence/selection",
+      "to": "pneuma/intelligence/prompt",
+      "reason": "Direction should be one-way: prompt/ assembles and calls selection/ to decide who is in the room. archetypeContext.js imports _isMathRequest from prompt/promptBlocks.js, which closes the loop into a prompt <-> selection cycle.",
+      "fix": "_isMathRequest is a pure message classifier, not a prompt block. Move it to a neutral module (input/ or a small classifiers module) that both prompt/ and selection/ may import."
+    },
+    {
+      "from": "pneuma/memory",
+      "to": "server",
+      "reason": "db.js (the Mongo singleton) sits at the server root next to index.js, so infrastructure shares a layer with the HTTP entry point. Four memory modules import ../../db.js, which makes memory depend on the entry layer and produces a cycle through it.",
+      "fix": "Move db.js out of the entry layer into its own infrastructure layer (e.g. server/infra/db.js). Note: moving it into server/lib/ would NOT fix the cycle, because lib/startupChecks.js imports selection/ and retrieval/."
+    }
+  ],
+  "ignore": [],
+  "strict": false,
+  "_knownCycles": {
+    "_comment": "Real cycles present as of 2026-11-30, each with the forbid[] rule that explains it. Left visible on purpose rather than ignored.",
+    "pneuma/personality <-> pneuma/input": "personality.js imports input/synesthesia.js + input/userContext.js; userContext.js imports personality/language.js. Not covered by forbid[] because which direction is 'correct' is a real design decision, not an obvious error.",
+    "pneuma/intelligence/selection <-> pneuma/intelligence/prompt": "see forbid[1]",
+    "server -> selection -> archetypes -> memory -> server": "see forbid[2]"
+  }
+}

@@ -1085,7 +1085,7 @@ const CONCEPT_SECTIONS = [
           <br />
           <br />
           <strong>No</strong> — it goes in the stable block. That is{" "}
-          <FileRef name="basePrompt.js" />: 303 lines of fixed character
+          <FileRef name="basePrompt.js" />: 316 lines of fixed character
           definition, byte-identical on every single request. Because it never
           changes, <TermRef name="prompt caching" /> applies and it is paid for
           roughly once per cache window instead of once per message.

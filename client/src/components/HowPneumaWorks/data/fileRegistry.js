@@ -330,7 +330,7 @@ export const FILE_REGISTRY = {
     role: "Assembles the system prompt and splits it into a cached half and a fresh half.",
     mainFunction: "buildSystemPrompt(message, tone, intentScores, context)",
     whatItDoes:
-      "Decides which of the 12 tier-2 knowledge blocks load, calls buildArchetypeContext for the archetype block, pulls RAG passages and memory, then returns two strings: stableBlock (never changes) and dynamicBlock (31 slots, changes every message).",
+      "Decides which of the 13 tier-2 knowledge blocks load, calls buildArchetypeContext for the archetype block, pulls RAG passages and memory, then returns two strings: stableBlock (never changes) and dynamicBlock (31 slots, changes every message).",
     flowChain:
       "llm.js \u2192 buildSystemPrompt() \u2192 [basePrompt + tier-2 gates + archetypeContext + archetypeRAG] \u2192 { stableBlock, dynamicBlock, selectedArchetypes } \u2192 back to llm.js",
     direction: "REQUEST (assembly)",
@@ -341,7 +341,7 @@ export const FILE_REGISTRY = {
   },
   "basePrompt.js": {
     path: "server/pneuma/intelligence/prompt/basePrompt.js",
-    role: "Holds the 303 lines of fixed character definition \u2014 the cached half of the prompt.",
+    role: "Holds the 316 lines of fixed character definition \u2014 the cached half of the prompt.",
     mainFunction: "buildBaseInstruction(straightAnswerOverride)",
     whatItDoes:
       "Returns one long string: Pneuma's identity, the task directive, and the rules for how to read a message. Takes exactly one argument, because the straight-answer override is the only part of this block that varies per message.",
@@ -349,7 +349,7 @@ export const FILE_REGISTRY = {
       "promptBuilder.js \u2192 buildBaseInstruction() \u2192 stableBlock \u2192 sent with cache_control: ephemeral",
     direction: "REQUEST (assembly)",
     directionNote:
-      "Pure text, no logic. It was extracted from the middle of promptBuilder.js on 2026-09-28 so the assembly steps could be read without scrolling past 303 lines of prose.",
+      "Pure text, no logic. It was extracted from the middle of promptBuilder.js on 2026-09-28 so the assembly steps could be read without scrolling past 316 lines of prose.",
     keyInsight:
       "This is the text prompt caching applies to. Because it is byte-identical on every request, Anthropic can serve it from cache at a fraction of normal input cost \u2014 which is why Pneuma can afford a large, detailed identity without paying for it on every single message.",
   },

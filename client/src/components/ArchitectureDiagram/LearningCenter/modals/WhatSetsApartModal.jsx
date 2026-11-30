@@ -74,7 +74,7 @@ export default function WhatSetsApartModal() {
           Each of these decisions is an architectural choice, not a code trick.
           You can't copy the mechanism and get the same result — the value is in
           the design decisions encoded into the mechanism: which 44 thinkers,
-          what their thinking methods are, how 1,764 pairs were mapped
+          what their thinking methods are, how 98 pairs were hand-graded
           for tension, what to do when memory has a "why" attached, and what
           counts as a response that served the moment.
         </ModalDesc>
@@ -360,7 +360,7 @@ something IN neither archetype alone but arising from their friction.`}</ModalCo
             specific data, not from a vague blending instruction.
           </ModalDesc>
           <ModalDesc style={{ marginTop: "12px" }}>
-            The 1,764 tension pairs are the key design artifact. They represent
+            The 98 hand-graded tension pairs are the key design artifact. They represent
             a taxonomization of which philosophical frameworks genuinely
             conflict and how. That's not derivable from code — someone had to
             make those decisions. The code runs on that design work.

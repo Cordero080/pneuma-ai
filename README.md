@@ -94,7 +94,7 @@ POST /chat
       ├── archetypeSelector.js     # OpenAI embeddings — semantic archetype routing
       ├── archetypeRAG.js          # vector retrieval — 1,385 passages, concept×thinker queries
       ├── innerMonologue.js        # pre-thinking: dialectic, hypothesis, self-interruption
-      ├── synthesisEngine.js       # collision detection across 1,764 pre-mapped tension pairs
+      ├── synthesisEngine.js       # collision detection across 98 hand-graded tension pairs
       └── llm.js                   # Claude call #2 — tiered system prompt, tool use
   → responseEngine.js             # tone selection, continuity, deduplication
   → state.js + memory             # session update, vector write, disk persist
@@ -141,7 +141,7 @@ Each archetype carries **cognitive methods** — thinking tools from the source 
 
 When high-tension archetype pairs activate, the synthesis engine injects a collision directive. The response must emerge from that friction — not blend it away.
 
-**1,764 pre-mapped tension pairs.** Three synthesis modes:
+**98 hand-graded tension pairs** (a sparse adjacency list in `archetypeDepth.js`, not a full matrix — high tension covers 82 rival-links across 41 archetypes, medium 62, low 52). Three synthesis modes:
 
 - **Antithetical** — genuine disagreement; third position emerges that neither alone could produce
 - **Complementary** — agreement from opposite approaches; two roads converging makes the conclusion undeniable
