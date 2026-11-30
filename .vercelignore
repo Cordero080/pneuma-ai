@@ -1,0 +1,27 @@
+# Vercel builds ONLY the client (project Root Directory = "client").
+# Without this file the CLI uploaded ~86MB of the repo — .venv alone is 149MB
+# and isn't gitignored — which made deploys slow and then fail with
+# "fetch failed". Everything excluded here is irrelevant to the Vite build.
+
+# Backend — never deployed to Vercel
+server/
+
+# Local-first data stores (61MB embeddings cache, 23MB vector memory)
+data/
+
+# Private docs + study material
+docs/
+
+# Python virtualenv + caches
+.venv/
+__pycache__/
+*.pyc
+
+# Tooling / scratch
+.playwright-mcp/
+scripts/
+*.log
+*.ipynb
+
+# Build output (Vercel builds from source)
+client/dist/

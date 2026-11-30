@@ -51,3 +51,6 @@ server/pneuma/mismatch_log.json
 .vercel
 .env*.local
 data/*.webm
+
+# Python virtualenv (was uploading 149MB to Vercel)
+.venv/
