@@ -1,27 +1,36 @@
 # Vercel builds ONLY the client (project Root Directory = "client").
 # Without this file the CLI uploaded ~86MB of the repo — .venv alone is 149MB
-# and isn't gitignored — which made deploys slow and then fail with
-# "fetch failed". Everything excluded here is irrelevant to the Vite build.
+# and wasn't gitignored — which made deploys slow and then fail with
+# "fetch failed".
+#
+# EVERY ROOT-ONLY PATTERN MUST START WITH "/".
+# These are gitignore semantics: a bare `data/` matches a directory of that
+# name at ANY depth, so it also excluded
+#   client/src/components/HowPneumaWorks/data/
+#   client/src/components/RagLlmExplanation/data/
+#   client/src/components/ArchitectureDiagram/LearningCenter/data/
+# and the build died on `Could not resolve "./data/fileRegistry"`.
+# Leading slash = repo root only. Do not remove it.
 
 # Backend — never deployed to Vercel
-server/
+/server/
 
 # Local-first data stores (61MB embeddings cache, 23MB vector memory)
-data/
+/data/
 
 # Private docs + study material
-docs/
+/docs/
 
 # Python virtualenv + caches
-.venv/
-__pycache__/
+/.venv/
+/__pycache__/
 *.pyc
 
 # Tooling / scratch
-.playwright-mcp/
-scripts/
+/.playwright-mcp/
+/scripts/
 *.log
 *.ipynb
 
 # Build output (Vercel builds from source)
-client/dist/
+/client/dist/
