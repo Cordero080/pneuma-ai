@@ -214,11 +214,15 @@ const STUDY_SECTIONS = [
             "prompt bloat" and ensures the system only spends heavy tokens (like
             RAG context) when the routed intent requires it.
             <br />
-            <br />A casual greeting routes to a lightweight pipeline — no Tier 2
-            knowledge blocks, minimal system prompt (~2k tokens). A question
-            about the nature of consciousness routes to the full deep pipeline —
-            archetypes, RAG passages, pre-response debate, Tier 2 blocks (~18k
-            tokens). Same architecture, completely different token spend.
+            <br />A casual greeting routes to a lightweight pipeline — zero Tier 2
+            knowledge blocks, and the RAG passages skipped on a personal message.
+            A question about the nature of consciousness routes to the full deep
+            pipeline — archetypes, RAG passages, pre-response debate, and up to
+            ~21k tokens of Tier 2 blocks. The fixed identity block (~18–19k
+            tokens, measured) rides along either way, but it carries a cache
+            marker, so it is processed once per 5-minute window rather than
+            re-read every message. Same architecture, very different token spend
+            — on the variable half.
           </div>
         </div>
         <div className="sg-qa">
@@ -322,11 +326,12 @@ const STUDY_SECTIONS = [
         <div className="sg-qa">
           <div className="sg-q">Q: Give a concrete example.</div>
           <div className="sg-a">
-            If <code>intentScores.emotional &gt; 0.5</code>, the Beck (CBT)
+            If <code>intentScores.emotional &gt; 0.35</code>, the Beck (CBT)
             block loads into the system prompt. If it's 0.2, it doesn't. A
-            casual greeting loads zero Tier 2 blocks (~2k tokens). A question
-            about consciousness and death might score 0.7 philosophical + 0.6
-            numinous and load Kastrup + Heidegger + Jesus blocks.
+            casual greeting loads zero Tier 2 blocks. A question about
+            consciousness and death might score 0.7 philosophical + 0.6 numinous
+            and load Kastrup + Heidegger + Jesus — about 10.3k tokens of blocks
+            on top of the cached identity.
           </div>
         </div>
       </>
@@ -428,8 +433,10 @@ const STUDY_SECTIONS = [
         <div className="sg-qa">
           <div className="sg-q">Q: What is the tiered system prompt?</div>
           <div className="sg-a">
-            Originally <code>buildSystemPrompt()</code> loaded ~18,000 tokens
-            every call regardless of context. Now it's split:
+            Originally <code>buildSystemPrompt()</code> loaded every
+            deep-knowledge block on every call regardless of context. Now it's
+            split — and the split is drawn by one question: does this text change
+            from message to message?
             <ul
               style={{
                 marginTop: "0.5rem",
@@ -438,13 +445,20 @@ const STUDY_SECTIONS = [
               }}
             >
               <li>
-                <strong>Tier 1</strong> (~2k tokens, always loaded): Core
-                identity, archetypes, autonomy rules, pre-response debate format
+                <strong>Tier 1</strong> (~18–19k tokens, always loaded, and the
+                only block that is CACHED): core identity, reasoning method, and
+                the negative few-shot that names and forbids the default Claude
+                voice. Lives in <code>prompt/basePrompt.js</code> +{" "}
+                <code>prompt/systemIdentity.js</code>
               </li>
               <li>
-                <strong>Tier 2</strong> (conditional): Beck (CBT), Da Vinci,
-                Kastrup, Jesus/Wright, Heidegger, Creative generation — each
-                loads only when intent scores cross a threshold
+                <strong>Tier 2</strong> (conditional, never cached): 13 blocks —
+                Heidegger, Kastrup, Da Vinci, creative, psych heuristics, Jesus,
+                Beck, math, linguistic, reading heuristics, close reading,
+                self-correction, self-knowledge — each loading only when its
+                intent score or message regex crosses a threshold. ~21k tokens if
+                every one fired; ten of them are suppressed outright when the
+                tone is casual
               </li>
               <li>
                 <strong>Tier 3</strong> (already dynamic): RAG passages

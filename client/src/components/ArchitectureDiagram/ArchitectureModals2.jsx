@@ -878,18 +878,24 @@ export const SystemPromptModal = ({ isOpen, onClose, anchorEl }) => (
 
     <ModalSection title="Tiered Prompt Architecture">
       <ModalDesc>
-        Instead of sending one massive prompt every call (~18,000 tokens), the
-        system loads blocks conditionally based on what the conversation needs.
+        The prompt is split in two. Block 1 is the fixed identity — measured at
+        72,540 characters (roughly 18–19k tokens) — and it is sent on every call
+        but marked <code>cache_control: ephemeral</code>, so Anthropic processes
+        it once per 5-minute window and reads it cheaply after. Block 2 is
+        rebuilt every message, and that is the half tiering governs: 13
+        deep-knowledge blocks totalling ~21k tokens load only when their
+        threshold crosses. Caching is what makes the fixed half affordable;
+        tiering is what keeps the variable half small.
       </ModalDesc>
       <ModalFlow
         steps={[
           {
-            title: "Tier 1 — Always Loaded",
-            desc: "Core identity, voice rules, behavioral guardrails, response format. ~2,000 tokens every call.",
+            title: "Tier 1 — Always Loaded (Block 1, cached)",
+            desc: "Core identity, voice rules, behavioral guardrails, response format. ~18–19k tokens every call — but cached, so it is processed once per 5-minute window instead of every message.",
           },
           {
-            title: "Tier 2 — Conditional",
-            desc: "Six deep-knowledge blocks that load only when intent scores cross a threshold (see below).",
+            title: "Tier 2 — Conditional (Block 2, never cached)",
+            desc: "Thirteen deep-knowledge blocks that load only when their intent score or message regex crosses a threshold (see below). All 13 would total ~21k tokens; a casual message loads none of the suppressible ten.",
           },
           {
             title: "Tier 3 — Dynamic (RAG)",
@@ -902,16 +908,27 @@ export const SystemPromptModal = ({ isOpen, onClose, anchorEl }) => (
     <ModalSection title="Tier 2 Blocks (Conditional Loading)">
       <ModalCodeBlock>{`// Each block loads only when intentScores cross its threshold
 
-Beck cognitive toolkit    → emotional > 0.5
-Da Vinci / art philosophy → art > 0.3
-Kastrup / consciousness   → philosophical > 0.5 AND numinous > 0.3
-Jesus / N.T. Wright       → numinous > 0.4
-Heidegger + jargon decoder→ philosophical > 0.5
-Creative generation rules → message contains naming/brainstorm keywords
+// Thresholds read from promptBuilder.js. Sizes measured from promptBlocks.js.
 
-// Example: a casual greeting loads none of these.
-// A question about death and consciousness loads Heidegger + Kastrup.
-// A request to name a product loads the creative generation block.`}</ModalCodeBlock>
+heidegger          → philosophical > 0.35                       ~5,041 tok
+kastrup            → philosophical > 0.35 AND numinous > 0.25   ~3,453 tok
+daVinci            → art > 0.3                                  ~2,364 tok
+creative           → _isCreativeRequest(message)   [regex]       ~1,939 tok
+psychHeuristics    → emotional > 0.3                            ~1,817 tok
+jesus              → numinous > 0.3                             ~1,775 tok
+beck               → emotional > 0.35                           ~1,519 tok
+math               → _isMathRequest(message)       [regex]         ~880 tok
+linguistic         → _isCreativeRequest(msg) OR art > 0.25         ~864 tok
+readingHeuristics  → emotional > 0.25  AND NOT closeReading        ~746 tok
+closeReading       → pasted text >200 chars AND emotional > 0.3    ~702 tok
+selfCorrection     → frustration regex   [fires even when casual]  ~293 tok
+selfKnowledge      → self-inquiry regex  [fires even when casual]  variable
+
+// When tone === "casual", the ten suppressible blocks are all skipped —
+// a walk is a walk, not an invitation to philosophize.
+// closeReading and readingHeuristics NEVER load together: one teaches that
+// a hedge is armor (right about the user), the other reads a third party's
+// words (where that rule invents a stranger's interior).`}</ModalCodeBlock>
     </ModalSection>
 
     <ModalSection title="Prompt Structure">
@@ -923,7 +940,7 @@ Creative generation rules → message contains naming/brainstorm keywords
           },
           {
             title: "Conditional Deep Blocks (Tier 2)",
-            desc: "Beck / Da Vinci / Kastrup / Jesus / Heidegger — loaded only when relevant",
+            desc: "13 blocks — Heidegger / Kastrup / Da Vinci / creative / psych heuristics / Jesus / Beck / math / linguistic / reading heuristics / close reading / self-correction / self-knowledge — loaded only when relevant",
           },
           {
             title: "Archetype Integration",
@@ -943,7 +960,7 @@ Creative generation rules → message contains naming/brainstorm keywords
           },
           {
             title: "Tone Instruction",
-            desc: "Selected tone prompt (CASUAL, ORACULAR, VENTING, etc.)",
+            desc: "Selected tone prompt — one of the 5 drawn by the lottery: CASUAL, ANALYTIC, ORACULAR, INTIMATE, SHADOW",
           },
         ]}
       />
@@ -987,12 +1004,12 @@ export const ClaudeApiModal = ({ isOpen, onClose, anchorEl }) => (
     <ModalSection title="What Claude Sees">
       <ModalCodeBlock>{`SYSTEM PROMPT (what Claude reads first):
 ┌─────────────────────────────────────────────────┐
-│ TIER 1: IDENTITY CORE (always loaded, ~2k tok)  │
+│ TIER 1: IDENTITY CORE (always; ~18-19k, CACHED) │
 │ Who Pneuma is, voice, wit calibration...        │
 ├─────────────────────────────────────────────────┤
 │ TIER 2: CONDITIONAL BLOCKS (if relevant)        │
-│ e.g. Heidegger block if philosophical > 0.5     │
-│ e.g. Beck block if emotional > 0.5              │
+│ e.g. Heidegger block if philosophical > 0.35    │
+│ e.g. Beck block if emotional > 0.35             │
 ├─────────────────────────────────────────────────┤
 │ ACTIVE ARCHETYPES (selected for this message)   │
 │ Jung: shadow work, individuation...             │

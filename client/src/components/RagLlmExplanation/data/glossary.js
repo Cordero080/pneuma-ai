@@ -11,14 +11,14 @@ export const GLOSSARY = [
     plain:
       "Roughly one word or word-piece. The unit the API charges by and the unit that counts toward the context limit.",
     example:
-      "The word 'unbelievable' is ~3 tokens. Pneuma's system prompt in deep mode is ~18,000 tokens.",
+      "The word 'unbelievable' is ~3 tokens. Pneuma's fixed identity block alone measures 72,540 characters — roughly 18-19k tokens — and a deep message adds up to ~21k more in conditional blocks.",
   },
   {
     term: "System prompt",
     plain:
       "Instructions given to the LLM before the user's message. The LLM reads these first, then reads what the user said.",
     example:
-      "Pneuma's system prompt contains the active archetypes, RAG passages, pre-response debate, memory context, and tone. It can be up to 18k tokens in deep mode.",
+      "Pneuma's system prompt is sent as two blocks: a fixed identity block (~18-19k tokens, cached) and a per-message block carrying the active archetypes, RAG passages, pre-response debate, memory context and tone (up to ~21k more in deep mode).",
   },
   {
     term: "Embedding / Vector",
@@ -95,6 +95,6 @@ export const GLOSSARY = [
     plain:
       "The maximum amount of text an LLM can hold in memory at once. Anything outside the window is invisible to it.",
     example:
-      "Claude's context window is large enough for Pneuma's 18k-token system prompt + conversation history + the user's message — but only barely in deep mode. That's why prompt caching is a stretch goal.",
+      "Claude's context window comfortably holds Pneuma's two-block system prompt (~18-19k fixed + up to ~21k conditional) plus 6 conversation turns and the user's message. Prompt caching is already shipped — cache_control: ephemeral sits on the fixed block in llm.js, so it costs full price roughly once per 5-minute window instead of every message.",
   },
 ];

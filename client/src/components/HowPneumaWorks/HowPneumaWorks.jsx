@@ -1427,7 +1427,7 @@ function FeaturesTab() {
           </div>
           <div className="cs-body">
             On every message, retrieves the most semantically relevant passages
-            from 1,394 curated passages across 48 archetypes. Max 2 passages per
+            from 1,394 curated passages across 48 thinkers. Max 2 passages per
             thinker, 8 total. A slot reserved via{" "}
             <TermRef name="CONTRAST_MAP" /> for a deliberately opposing voice —
             if Rumi dominates, Kafka gets pulled in. Standard RAG retrieves.
@@ -1441,13 +1441,20 @@ function FeaturesTab() {
         <div className="cs-number">05</div>
         <div className="cs-content">
           <div className="cs-title">
-            Tiered System Prompt — <FileRef name="llm.js" />
+            Tiered System Prompt — <FileRef name="promptBuilder.js" />
           </div>
           <div className="cs-body">
-            Base prompt ~2k tokens. Deep knowledge blocks (Heidegger, Beck,
-            Kastrup, Da Vinci, creative rules) load conditionally based on
-            intent scores — only when warranted. Deep mode reaches ~18k tokens.
-            Key function: <code>makeParams(message, tone, context)</code>.
+            The prompt is returned as two blocks. The fixed identity block
+            measures 72,540 characters — roughly 18–19k tokens — and is the only
+            one marked <TermRef name="prompt caching" />, so it is processed once
+            per 5-minute window instead of every message. The second block is
+            rebuilt per message and is what tiering governs: 13 deep-knowledge
+            blocks (Heidegger, Kastrup, Da Vinci, Beck, psych and reading
+            heuristics, Jesus, creative, linguistic, math, close reading,
+            self-correction, self-knowledge) totalling ~21k tokens load only when
+            their intent score or message regex crosses a threshold — and ten of
+            them are suppressed outright when the tone is casual. Key function:{" "}
+            <code>buildSystemPrompt(message, tone, intentScores, context)</code>.
           </div>
         </div>
       </div>

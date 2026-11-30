@@ -139,7 +139,7 @@ export default function WhatSetsApartModal() {
               },
               {
                 title: "Tiered Loading",
-                desc: "Conditional delivery. Tier 1 always loads (~2,000 tokens). Tier 2 blocks load only when intent scores cross specific thresholds. Tier 3 is RAG — always dynamic.",
+                desc: "Conditional delivery. Tier 1 always loads (~18–19k tokens) but is CACHED, so it is processed once per 5-minute window rather than every message. Tier 2 blocks — 13 of them, ~21k tokens if all fired — load only when intent scores or message regexes cross thresholds. Tier 3 is RAG — always dynamic, and suppressed entirely on personal messages.",
               },
               {
                 title: "Context Window",
@@ -155,16 +155,28 @@ export default function WhatSetsApartModal() {
 // The TIER 1 text itself lives in prompt/basePrompt.js;
 // the TIER 2 block bodies live in prompt/promptBlocks.js.
 
-// TIER 1 — Always loaded (~2,000 tokens)
-// Core identity, archetype essences, response rules
+// TIER 1 — Always loaded, and CACHED (measured 72,540 chars ≈ 18-19k tok)
+// Core identity, reasoning method, the anti-Claude-voice few-shot.
+// cache_control: { type: "ephemeral" } is set on this block ONLY.
 
-// TIER 2 — Conditional (each block ~800–1,200 tokens)
-if (intentScores.emotional > 0.5)      → load Beck CBT block
-if (intentScores.philosophical > 0.5)  → load Heidegger block
-if (intentScores.numinous > 0.4)       → load Kastrup block
-if (intentScores.numinous > 0.4)       → load Jesus/Wright block
-if (intentScores.art > 0.3)            → load Da Vinci block
-if (message contains creative keywords) → load creative rules block
+// TIER 2 — Conditional, never cached (13 blocks, ~293-5,041 tok each)
+if (emotional > 0.35)                   → beck            ~1,519 tok
+if (emotional > 0.3)                    → psychHeuristics ~1,817 tok
+if (emotional > 0.25 && !closeReading)  → readingHeuristics ~746 tok
+if (philosophical > 0.35)               → heidegger       ~5,041 tok
+if (philosophical > 0.35 && numinous > 0.25) → kastrup    ~3,453 tok
+if (numinous > 0.3)                     → jesus           ~1,775 tok
+if (art > 0.3)                          → daVinci         ~2,364 tok
+if (_isCreativeRequest(message))        → creative        ~1,939 tok
+if (_isCreativeRequest(msg) || art > 0.25) → linguistic     ~864 tok
+if (_isMathRequest(message))            → math              ~880 tok
+if (pasted text && emotional > 0.3)     → closeReading      ~702 tok
+if (frustration regex)                  → selfCorrection    ~293 tok
+if (self-inquiry regex)                 → selfKnowledge   variable
+
+// tone === "casual" suppresses ten of these. selfCorrection and
+// selfKnowledge fire regardless of tone — you need them most when
+// the tone machinery has already picked wrong.
 
 // TIER 3 — Always dynamic (RAG passages via vector similarity)
 // Retrieved per-archetype based on message embedding`}</ModalCodeBlock>
@@ -174,12 +186,12 @@ if (message contains creative keywords) → load creative rules block
           <ModalFlow
             steps={[
               {
-                title: "Before (Feb 2026)",
-                desc: "~18,000 tokens loaded every single call. Heidegger + Beck + Kastrup + Jesus + Da Vinci + creative rules — all present regardless of what you said.",
+                title: "Before",
+                desc: "Every deep-knowledge block present on every call — Heidegger + Beck + Kastrup + Jesus + Da Vinci + creative rules, all loaded regardless of what you said, and the whole prompt reprocessed from scratch each message.",
               },
               {
-                title: "After",
-                desc: "~2,000 tokens base. Deep knowledge blocks load only when the message warrants them. ~85% token reduction on casual interactions.",
+                title: "After — two separate levers",
+                desc: "CACHING handles the fixed half: the ~18–19k identity block is processed once per 5-minute window, not per message. TIERING handles the variable half: of ~21k tokens of deep-knowledge blocks, a casual message loads none of the ten suppressible ones. Measured October 2026: 1,276,930 input tokens against 25,077 output — a 51:1 ratio, which is exactly why the prompt side is where the optimization lives.",
               },
               {
                 title: "Why It Matters Beyond Cost",

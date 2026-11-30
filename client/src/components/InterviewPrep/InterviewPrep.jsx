@@ -45,7 +45,7 @@ const FILE_REGISTRY = {
     directionNote:
       "The actual Claude API call happens here. This is where the three systems' outputs physically collide into one prompt.",
     keyInsight:
-      "Uses a tiered prompt system: Tier 1 always loads (~2k tokens), Tier 2 loads based on intent scores, Tier 3 is the RAG passages. A deep philosophical question can load up to 18k tokens. Even in casual mode, any of the 44 archetypes can surface a brief observation — casual emergence is configured here and applies across the full library, not just the active core.",
+      "Uses a tiered prompt system built in prompt/promptBuilder.js: Tier 1 is the fixed identity block, always loaded and the only one cached (measured 72,540 chars ≈ 18-19k tokens). Tier 2 is 13 conditional deep-knowledge blocks (~21k tokens if all fired) gated on intent scores and message regexes, ten of which are suppressed when the tone is casual. Tier 3 is the RAG passages, skipped entirely on personal messages. Even in casual mode, any of the 44 archetypes can surface a brief observation — casual emergence is configured here and applies across the full library, not just the active core.",
   },
   "archetypeSelector.js": {
     path: "server/pneuma/intelligence/selection/archetypeSelector.js",
@@ -468,7 +468,7 @@ I also built a second tool, read_pneuma_file, which lets Claude navigate its own
       "Stream first. If stop_reason is tool_use, execute and loop. Common case = single stream call.",
       "Tool description frames Wikipedia as factual grounding, not general search — that framing shapes when Claude invokes it.",
     ],
-    files: ["llm.js"],
+    files: ["llm.js", "promptBuilder.js"],
   },
   {
     id: 11,
@@ -624,11 +624,11 @@ Second weakness: behavioral early exits return template-based responses. Pushbac
       "How does the tiered prompt loading work and what does it cost in tokens?",
     answer: `The tiered system is in buildSystemPrompt() inside llm.js, and it was necessary because if I included all 44 archetypes with their full frameworks and cognitive tools every time, that alone would be over 8,600 tokens — before user frame, pre-response debate, RAG, or tone instructions. That would leave almost no room for the conversation or the actual response.
 
-Tier 1 is always loaded: core identity, the five always-active archetypes (renaissancePoet, idealistPhilosopher, curiousPhysicist, sufiPoet, stoicEmperor), user frame from buildUserFrame(), and pre-response debate. This is around 2,000 tokens in a casual conversation. Tier 2 loads conditionally: the tone-specific archetype pool (6-15 archetypes, selected by tone mapping), their depth data (frameworks and cognitive tools), and the synthesis directive if a collision is detected. This adds roughly 800 tokens in a deep conversation. Tier 3 is the RAG context from archetypeRAG.js — the eight retrieved passages (topK=8 since Concept Crossroads) — around 500-600 tokens.
+Tier 1 is the fixed identity block — core identity, reasoning method, and the negative few-shot that names and forbids the default Claude voice. It lives in prompt/basePrompt.js plus prompt/systemIdentity.js and measures 72,540 characters, roughly 18-19k tokens. It is sent on every call, including a casual one. What makes that affordable is not tiering but caching: it is the only block carrying cache_control: ephemeral, so it is processed once per 5-minute window rather than re-read every message. Tier 2 is what tiering actually governs — 13 conditional deep-knowledge blocks in prompt/promptBlocks.js, ranging from ~293 tokens (selfCorrection) to ~5,041 (heidegger), about 21k tokens if every one fired. Ten of the 13 are suppressed outright when the tone is casual; selfCorrection and selfKnowledge fire regardless, because you need them most when the tone machinery has already picked wrong. Also in Tier 2: the archetype pool with its depth data, and the dialectical-field block when a collision is detected. Tier 3 is the RAG context from archetypeRAG.js — eight retrieved passages — and it is suppressed entirely on personal messages (emotional > 0.45 with philosophical < 0.4 and numinous < 0.3), because retrieved philosophy is the point of a philosophical question and poison on a personal one.
 
-In deep synthesis mode with oracular tone, the full prompt can reach 18,000 tokens. But for a casual message, it stays around 2,000. The getMemoryStats() call from vectorMemory.js checks if the system is overloaded — if so, Tier 3 is dropped entirely and Tier 2 falls back to compact one-liner archetype summaries via getMinimalInjection() instead of full depth blocks. The token tracker in tokenTracker.js records usage per message and can inject a budget warning if the session is approaching limits.`,
+So the honest range is: a casual message still carries the ~18-19k cached identity block and almost none of the conditional 21k; a deep philosophical message carries the identity block plus several thousand tokens of blocks on top. Be precise about getMemoryStats() from vectorMemory.js if asked: it flags isOverloaded above 500 entries, and the ONLY thing that flag does is inject a note telling Pneuma to casually mention upgrading to a real database. It does not drop Tier 3 and it does not switch to compact summaries — getMinimalInjection() and buildCompactSynthesisContext() exist in synthesisEngine.js with zero callers. Say that as a known piece of dead code, not as a live fallback. The token tracker in tokenTracker.js does record usage per message and injects a budget warning at 15/10/5/1 percent remaining; measured October 2026 it logged 1,276,930 input tokens against 25,077 output over 99 calls — a 51:1 ratio, which is the real argument for why the prompt side is where optimization lives.`,
     keyPhrases: [
-      "~2k tokens casual, up to ~18k tokens deep synthesis — tiering is what makes that range possible.",
+      "Two levers, not one: caching handles the fixed ~18-19k identity block, tiering handles the ~21k of conditional blocks. Measured 51:1 input-to-output ratio is why.",
       "getMemoryStats() gates Tier 3 — the system can detect overload and degrade gracefully.",
     ],
     files: ["llm.js", "archetypeRAG.js", "vectorMemory.js"],
@@ -638,15 +638,20 @@ In deep synthesis mode with oracular tone, the full prompt can reach 18,000 toke
     tier: "senior",
     concept: "Performance Optimization",
     question:
-      "Why isn't prompt caching implemented yet, and what would it save?",
-    answer: `Prompt caching isn't implemented yet because I wanted to fully understand the caching mechanics before adding them — specifically the constraint that the cache breaks if even one character changes. My system prompt is dynamically assembled on every call: pre-response debate changes based on the current message, user frame updates as memory accumulates, rhythm awareness reflects time of day. If those sections are cache-broken every call, I'm getting no benefit and paying the cache overhead anyway.
+      "How did you implement prompt caching, and what does it actually save?",
+    answer: `Prompt caching is implemented. The hard part was not the API call — it was finding the boundary. A cache entry breaks if a single character ahead of it changes, and my system prompt is dynamically assembled on every call: pre-response debate changes with the message, the user frame updates as memory accumulates, RAG passages change with the topic. Cache the whole thing and you break it every turn, paying the write surcharge for nothing.
 
-The right implementation — documented in STRETCH_GOALS.md — is to cache the stable sections only: the static tool definitions (Wikipedia and file reader add about 1,700 tokens that never change) and the stable portions of the system prompt like core identity and tone definitions. The dynamic sections — pre-response debate, user frame, RAG context — stay outside the cache boundary. I'd add cache_control: {"type": "ephemeral"} to the last tool definition and convert the stable system prompt portions to longhand block format with cache control markers in makeParams() in llm.js.
+So the prompt is returned from buildSystemPrompt() as two blocks, split by exactly one question: does this text change from message to message? Block 1 is pure character definition — basePrompt.js plus systemIdentity.js, measured at 72,540 characters, roughly 18-19k tokens — and it carries cache_control: { type: "ephemeral" }. Block 2 is everything per-message: the archetype pool, the dialectical field, RAG passages, memory, tone hints, the 13 conditional blocks. It is never cached, deliberately, so the cached prefix in front of it stays valid turn to turn. In llm.js that is literally a two-element array: systemBlocks = [{ text: stableBlock, cache_control: { type: "ephemeral" } }, { text: finalDynamicBlock }].
 
-In deep mode at 18,000 tokens, if the stable portion is even 6,000-8,000 tokens, caching would meaningfully cut input token costs on follow-up messages in the same session. The cache lasts one hour and requires a minimum of 1,024 tokens to be eligible, so it's well-suited for this use case. I want the eval data and the certification behind me before adding it — adding a caching layer to a dynamically assembled prompt requires careful testing to verify cache hit rates.`,
+The detail I would lead with is the retry path, because it is where this design nearly broke. When the Haiku self-eval scores a response below 0.6, I regenerate once with the critique appended to the prompt. If I appended it to block 1, every regeneration would invalidate the cache. So the feedback is appended to block 2 only — systemWithFeedback = [systemBlocks[0], { text: systemBlocks[1].text + feedbackNote }] — and the cached identity survives the retry.
+
+What it saves: the ephemeral cache has a 5-minute TTL, the first call writes it at roughly a 25 percent surcharge on those tokens, and every call inside the window reads it at about 10 percent of normal input cost. With a ~19k-token fixed block and a measured 51:1 input-to-output ratio, that is the single largest cost lever in the system — it is why the identity can be large without being expensive. It is instrumented too: llm.js logs cache_creation_input_tokens and cache_read_input_tokens on every call, so a broken boundary shows up as a cache-read of zero rather than failing silently.
+
+Two honest caveats. First, nothing enforces the boundary — if someone later puts per-message content into block 1, the cache dies with no error and no test catches it. Second, I am using one cache breakpoint; Anthropic allows up to four, so semi-stable content like the archetype pool for a given conversation could also be cached. That is the next improvement, not something I have built.`,
     keyPhrases: [
-      "Cache breaks on any character change — the dynamic sections must stay outside the cache boundary.",
-      "Tool definitions are 1,700 tokens that never change — highest-confidence cache candidate.",
+      "The boundary is drawn by one question: does this text change from message to message?",
+      "The retry appends feedback to block 2 ONLY, so the cached identity survives a regeneration.",
+      "Nothing enforces the boundary — put dynamic content in block 1 and the cache dies silently.",
     ],
     files: ["llm.js"],
   },

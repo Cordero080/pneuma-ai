@@ -30,8 +30,8 @@ export default function ArchitecturePhilosophyModal() {
               desc: "Documenting saperVedere or wuWei as named thinking operations — not summaries — required reading primary sources and deciding what each thinker's methodology was.",
             },
             {
-              title: "The 1,764 tension pairs",
-              desc: "Every combination of 42 archetypes mapped for incompatibility level (high / medium / low). A pre-computed design artifact. You can't derive this from the mechanism — someone decided it.",
+              title: "The hand-mapped tension graph",
+              desc: "A sparse adjacency list in archetypeDepth.js: 98 archetype pairs hand-graded for incompatibility (high / medium / low — 41, 31 and 26 archetypes carry entries respectively). Not a full matrix — only the pairs where the friction is real. A pre-computed design artifact you can't derive from the mechanism; someone decided each one.",
             },
             {
               title: "Collision → synthesis, not blending",

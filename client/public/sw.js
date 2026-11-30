@@ -1,4 +1,9 @@
-const CACHE_NAME = "pneuma-arch-v1";
+// BUMP THIS ON EVERY RELEASE. The activate handler below deletes any cache whose
+// name !== CACHE_NAME, so changing this string is the ONLY thing that purges stale
+// precached HTML. Left frozen at v1, an offline phone kept serving the old
+// index.html (and with it the old Learning Center) forever, even after a deploy.
+// Durable fix would be injecting the build hash here at build time.
+const CACHE_NAME = "pneuma-arch-v2";
 const OFFLINE_URL = "/architecture";
 
 // Assets to cache immediately on install
@@ -41,10 +46,15 @@ self.addEventListener("fetch", (event) => {
   // Skip non-GET requests
   if (event.request.method !== "GET") return;
 
-  // Skip API calls (we want those fresh)
+  // Skip API calls (we want those fresh).
+  // The server runs on 3001 — this said :3000, so GET /conversations was being
+  // cached and the sidebar could show a stale conversation list.
   if (
     event.request.url.includes("/api/") ||
-    event.request.url.includes(":3000/")
+    event.request.url.includes(":3001/") ||
+    event.request.url.includes("/conversations") ||
+    event.request.url.includes("/momentum") ||
+    event.request.url.includes("/dreams")
   ) {
     return;
   }

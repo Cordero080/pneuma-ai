@@ -152,7 +152,7 @@ export const TERM_REGISTRY = {
   "tier system": {
     what: "A prompt loading strategy where content is organized into tiers of increasing depth and cost — Tier 1 always loads, Tier 2 loads conditionally, Tier 3 only when warranted.",
     inPneuma:
-      "Tier 1 (~2k tokens): core identity, always-active archetypes, user frame, pre-response debate. Tier 2 (conditional): tone-specific archetype pool, depth blocks, synthesis directives — loads when intent scores cross thresholds. Tier 3: RAG passages and contrast voices. A casual message stays at ~2k tokens. A deep philosophical question can reach 18k. The tier gates are in buildSystemPrompt() in llm.js.",
+      "Two blocks, split by one question: does this text change from message to message? Block 1 is the fixed identity — core identity, reasoning method, voice rules — measured at 72,540 characters (roughly 18-19k tokens). It is sent every call but it is the only block marked cache_control: ephemeral, so it is processed once per 5-minute window instead of every message. Block 2 is rebuilt per message: the archetype pool, RAG passages, memory, tone hints, and 13 conditional deep-knowledge blocks totalling ~21k tokens that load only when their intent score or message regex crosses a threshold. Ten of those 13 are suppressed outright when the tone is casual. So caching handles the fixed half and tiering handles the variable half. The tier gates are in buildSystemPrompt() in prompt/promptBuilder.js; the block bodies are in prompt/promptBlocks.js.",
   },
   momentum: {
     what: "Time-decaying activation weights that track which archetypes have been recently useful — biasing future selection toward voices that resonated.",
