@@ -56,6 +56,15 @@ export const ARCHETYPE_EMBEDDINGS_FILE = path.join(
   "archetype_embeddings.json"
 );
 
+// Pre-computed ESSENCE embeddings used by archetypeSelector for semantic routing.
+// Separate file from the passage cache above: 39 short essence strings, not 1,394
+// passages. Before this existed, all 39 were re-embedded through OpenAI on every
+// single server boot.
+export const ARCHETYPE_ESSENCE_EMBEDDINGS_FILE = path.join(
+  DATA_DIR,
+  "archetype_essence_embeddings.json"
+);
+
 // ============================================================
 // HELPER: Ensure data directory exists
 // Call this at startup to prevent write errors

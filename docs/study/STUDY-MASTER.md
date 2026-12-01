@@ -250,7 +250,7 @@ User types message
       → personality.js buildResponse()
     → fusion.js builds finalReply (memory phrases, rhythm phrases, etc.)
     → conversationHistory.js recordExchange()
-    → longTermMemory.js updateMemory()
+    → longTermMemory.js updateUserFacts()
     → state.js saveState()
   → index.js returns { reply, engine, mode }
   → ChatBox.jsx displays reply + updates ConsciousnessIndicator
@@ -453,7 +453,7 @@ Every concept from the Anthropic courses exists in Pneuma. This table maps the a
 | Anthropic Concept                       | Where it lives in Pneuma                        | What to look for                                                                                                                                                                                       |
 | --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **XML tagging**                         | `llm.js:buildSystemPrompt()`                    | Context blocks wrapped in structured delimiters to prevent Claude confusing instructions with data                                                                                                     |
-| **System prompt vs user prompt divide** | `llm.js` tiered loading                         | Base ~2k tokens (stable identity) vs deep blocks (conditional, loaded by intent) — the cache anchor IS the system prompt                                                                               |
+| **System prompt vs user prompt divide** | `llm.js` tiered loading                         | Stable identity block ~18-19k tokens, cached, sent every call; deep blocks conditional, ~21k if all fired — the cache anchor IS the system prompt                                                                               |
 | **Chain of Thought / scratchpad**       | `preResponseDebate.js`                             | Real LLM pre-thinking step — Claude Haiku is called with the active archetypes to react, find tension, and produce emergent insight BEFORE the main response. This IS CoT — but with a separate model. |
 | **Prompt chaining**                     | The full pipeline in `fusion.js`                | intent detection → archetype selection → RAG retrieval → synthesis → generation. Each step's output feeds the next.                                                                                    |
 | **Prefilling responses**                | `llm.js` structured outputs                     | Forcing structured JSON from Claude by providing the start of the assistant turn                                                                                                                       |
@@ -531,7 +531,7 @@ When two incompatible archetypes are both active (Camus × Frankl on meaning, Ju
 ### U4 — The Prompt Has a Two-Block Architecture for Cache Efficiency
 
 **Where you'll see it:** llm.js chunk 4 (buildSystemPrompt)
-`stableBlock` (~identity, always cached by Anthropic's prompt caching) + `dynamicBlock` (freshly assembled per-request from ~21 sub-blocks based on intent scores). The stable part never changes, so it stays in the ephemeral cache. The dynamic part loads conditionally: a casual "hey" loads ~2k tokens, a deep philosophical question loads up to 18k. This isn't just optimization — it's the architectural decision that makes the tiered system possible.
+`stableBlock` (~identity, always cached by Anthropic's prompt caching) + `dynamicBlock` (freshly assembled per-request from 31 array slots, 13 of them conditional tier-2 blocks gated on intent scores). The stable part never changes, so it stays in the ephemeral cache. The dynamic part loads conditionally: a casual "hey" loads almost none of the 13 tier-2 blocks, a deep philosophical question can load several of them (~21k tokens if every one fired). Note the fixed block (~18-19k tokens) goes out either way — caching is what makes that cheap, not tiering. This isn't just optimization — it's the architectural decision that makes the tiered system possible.
 
 ### U5 — Personality Evolves Through Evidence, Not Programming
 

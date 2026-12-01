@@ -5,8 +5,22 @@
 // Output: The most semantically relevant archetype
 // ============================================================
 
+import fs from "fs";
+import crypto from "crypto";
 import { archetypeEssences } from "../../archetypes/archetypes.js";
 import { getEmbedding, cosineSimilarity } from "../../memory/vectorMemory.js";
+import { ARCHETYPE_ESSENCE_EMBEDDINGS_FILE } from "../../../config/paths.js";
+
+// Must match the model string in vectorMemory.js:53, which is what getEmbedding()
+// actually sends to OpenAI. It is stored in the cache so that changing the model
+// there invalidates every cached vector instead of silently mixing two models'
+// output in one comparison.
+const EMBEDDING_MODEL = "text-embedding-3-small";
+
+// Cache shape on disk:
+//   { model: "text-embedding-3-small",
+//     entries: { [archetypeKey]: { hash, embedding } } }
+// hash = sha256 of the essence text, so editing an essence re-embeds only that one.
 
 // Cache for archetype embeddings
 // Format: { [archetypeKey]: number[] }
@@ -150,6 +164,48 @@ function buildArchetypeBiasMap(evolutionVectors) {
   return biasMap;
 }
 
+// essenceHash — fingerprint of one essence string. Changing a single character
+// changes the hash, which is how an edited essence gets re-embedded while the
+// other 38 stay cached.
+function essenceHash(text) {
+  return crypto.createHash("sha256").update(text).digest("hex");
+}
+
+// loadEssenceCache — read the cache from disk. Same shape as loadEmbeddings() in
+// archetypeRAG.js: returns an empty cache rather than throwing, so a corrupt or
+// missing file just means "embed everything", never a failed boot.
+function loadEssenceCache() {
+  if (fs.existsSync(ARCHETYPE_ESSENCE_EMBEDDINGS_FILE)) {
+    try {
+      const parsed = JSON.parse(
+        fs.readFileSync(ARCHETYPE_ESSENCE_EMBEDDINGS_FILE, "utf8"),
+      );
+      if (parsed && parsed.model && parsed.entries) return parsed;
+    } catch (error) {
+      console.error(
+        "[Archetype Selector] Error loading essence cache:",
+        error.message,
+      );
+    }
+  }
+  return { model: EMBEDDING_MODEL, entries: {} };
+}
+
+// saveEssenceCache — write the cache back, mirroring saveEmbeddings() in archetypeRAG.js.
+function saveEssenceCache(cache) {
+  try {
+    fs.writeFileSync(
+      ARCHETYPE_ESSENCE_EMBEDDINGS_FILE,
+      JSON.stringify(cache, null, 2),
+    );
+  } catch (error) {
+    console.error(
+      "[Archetype Selector] Error saving essence cache:",
+      error.message,
+    );
+  }
+}
+
 // [1] initializeArchetypeEmbeddings — loads or computes embeddings for all archetype essences at startup. No deps.
 export async function initializeArchetypeEmbeddings() {
   if (isInitialized) return;
@@ -157,14 +213,40 @@ export async function initializeArchetypeEmbeddings() {
   console.log("[Archetype Selector] Initializing archetype embeddings...");
   const keys = Object.keys(archetypeEssences);
 
-  // Process in parallel-ish (OpenAI rate limits might apply, but for ~30 items it's usually fine)
-  // We'll do it sequentially to be safe and avoid rate limits on startup
+  const cache = loadEssenceCache();
+  // A model change invalidates everything: vectors from two different models are
+  // not comparable, so a stale one would quietly corrupt every similarity score.
+  const modelChanged = cache.model !== EMBEDDING_MODEL;
+  if (modelChanged && Object.keys(cache.entries).length > 0) {
+    console.log(
+      `[Archetype Selector] Embedding model changed ${cache.model} -> ${EMBEDDING_MODEL}; re-embedding all essences.`,
+    );
+  }
+  const entries = modelChanged ? {} : cache.entries;
+
+  let reused = 0;
+  let embedded = 0;
+
+  // Sequential on purpose — only the uncached ones hit the network, and on a warm
+  // cache that is zero calls.
   for (const key of keys) {
     const essence = archetypeEssences[key];
+    const hash = essenceHash(essence);
+    const cached = entries[key];
+
+    // Reuse when the cached vector was built from this exact essence text.
+    if (cached && cached.hash === hash && Array.isArray(cached.embedding)) {
+      archetypeEmbeddings[key] = cached.embedding;
+      reused++;
+      continue;
+    }
+
     try {
       const embedding = await getEmbedding(essence);
       if (embedding) {
         archetypeEmbeddings[key] = embedding;
+        entries[key] = { hash, embedding };
+        embedded++;
       }
     } catch (error) {
       console.error(
@@ -173,6 +255,18 @@ export async function initializeArchetypeEmbeddings() {
       );
     }
   }
+
+  // Drop cached archetypes that no longer exist in archetypes.js.
+  for (const staleKey of Object.keys(entries)) {
+    if (!(staleKey in archetypeEssences)) delete entries[staleKey];
+  }
+
+  if (embedded > 0 || modelChanged) {
+    saveEssenceCache({ model: EMBEDDING_MODEL, entries });
+  }
+  console.log(
+    `[Archetype Selector] Essence cache: ${reused} reused, ${embedded} embedded.`,
+  );
 
   isInitialized = true;
   console.log(

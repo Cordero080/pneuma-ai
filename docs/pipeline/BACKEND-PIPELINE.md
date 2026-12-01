@@ -140,7 +140,7 @@ and presenting it as this codebase's.
 
 So `import { buildSystemPrompt } from "#prompt/promptBuilder.js"` resolves identically from anywhere in the server. This is a built-in Node feature — no bundler, no plugin. (Vite config would not help here; Vite only builds the client.)
 
-**`basePrompt.js` (new, 2026-09-28).** The 303 lines of static character-definition text that make up the *stable* half of the prompt were extracted out of `promptBuilder.js`, taking it from 1,024 to 723 lines. It exports one function, `buildBaseInstruction(straightAnswerOverride)` — one parameter, because the straight-answer override is the only part of that block that varies per message. This is the text that gets `cache_control: ephemeral` in Step 7.
+**`basePrompt.js` (new, 2026-09-28).** The static character-definition text that makes up the *stable* half of the prompt was extracted out of `promptBuilder.js`. Current sizes, measured 2026-11-30: `basePrompt.js` **316** lines, `promptBuilder.js` **772** lines. (Was documented as 303 and 723 at the time of the split.) It exports one function, `buildBaseInstruction(straightAnswerOverride)` — one parameter, because the straight-answer override is the only part of that block that varies per message. This is the text that gets `cache_control: ephemeral` in Step 7.
 
 ---
 
@@ -217,7 +217,7 @@ Returns a one-word acknowledgment ("Okay.", "Got it.") and exits — does NOT pr
 **Behavioral signal guards** (after context load):
 
 - **Pushback guard** (`disagreement.js`) — detects when Pneuma should push back on the user. Only fires when `confidence > 0.55`.
-- **Uncertainty signal** (`uncertainty.js`) — detects unanswerable, paradoxical, or existential questions. NOT a stopping guard: unlike pushback/quiet it never early-returns in `fusion.js` (`analyzeUncertainty()` runs at line 441, nothing returns on it). It sets flags that color the response downstream — `shouldAdmitUncertainty` at `score > 0.5`, `shouldSitWithIt` at `score > 0.7 && isExistential`. There is no `0.6` threshold.
+- **Uncertainty guard** (`uncertainty.js`) — detects unanswerable, paradoxical, or existential questions. **It IS a stopping guard** (corrected 2026-11-30; this previously said the opposite). `uncertainty.js:173-174` sets `shouldAdmitUncertainty` at `score > 0.5` and `shouldSitWithIt` at `score > 0.7 && isExistential`; `fusion.js` then **early-returns** with `mode: "uncertain"` when `shouldAdmitUncertainty && uncertainty.score > 0.6`. So there are two thresholds, not one: 0.5 sets the flag, 0.6 gates the return.
 - **Quiet guard** (`uncertainty.js`) — detects moments that warrant silence. Example: _"I hear you."_ or _"..."_
 
 **Files:**
@@ -458,7 +458,8 @@ Surviving passages go through deduplication (near-identical content, cosine > 0.
 
 - `server/pneuma/intelligence/retrieval/archetypeRAG.js` — `retrieveArchetypeKnowledge()`, `extractConcepts()`, `_multiQueryRetrieval()`, `_evaluatePassages()`, `_selectBestPassages()`, `_singleQueryFallback()`
 - `data/archetype_knowledge/` — 48 thinker folders, each with `passages.json`
-- `data/archetype_embeddings.json` — pre-computed embeddings cache (~51MB). Passage embeddings are **cached to disk and computed incrementally** — only passages not already in the cache get embedded on startup. (Contrast the 39 archetype _essences_ in `archetypeSelector.js`, which are **recomputed on every server boot** — no disk cache.)
+- `data/archetype_embeddings.json` — pre-computed passage embeddings cache (~51MB). Cached to disk and computed incrementally — only passages not already in the cache get embedded on startup.
+- `data/archetype_essence_embeddings.json` — the 39 archetype _essence_ embeddings used for semantic routing (~1.7MB). **Added 2026-12-01.** Previously these were recomputed on every server boot (39 sequential OpenAI calls, ~60s). Now cached, keyed by a sha256 of each essence string plus the model name, so a vector is re-embedded only when that essence's text changes or the embedding model changes. Warm boot: 39 reused, 0 embedded, 0.01s.
 
 **Archetypes added: ZERO. Top 8 passages only.**
 
@@ -470,7 +471,7 @@ Searches past conversations stored in MongoDB. Message gets embedded and MongoDB
 
 Personal memory — nothing to do with philosophical passages or archetypes.
 
-**Execution note:** vectorMemory runs earlier in the code than archetypeRAG — it fires inside the memory fetch block alongside `loadMemory()` and `loadImageDescription()`. All three are independent and now run simultaneously via `Promise.all` (previously sequential).
+**Execution note:** vectorMemory runs earlier in the code than archetypeRAG — it fires inside the memory fetch block alongside `loadUserFacts()` and `loadImageDescription()`. All three are independent and now run simultaneously via `Promise.all` (previously sequential).
 
 **patternDigest — the portrait of the user over time.** This is the one memory source that models _who you are becoming_, not just what you said. It is a read/write loop spanning two stages of the pipeline:
 
@@ -538,12 +539,12 @@ Everything combines into one prompt. Claude reads it and responds via SSE stream
 - Domain vocabulary register — precision terms from `domainVocabulary.js`, detected from message content via `detectDomains()`, interleaved round-robin across matched domains, capped at 24 terms. Skipped when `intentScores.casual >= 0.7`. Added 2026-07-28 — the module existed with zero callers before this.
 - Last 6 conversation turns as native API turns
 
-Prompt size scales automatically: ~2k tokens for a casual message, up to ~18k for deep philosophical questions (deep knowledge blocks load conditionally based on intent scores).
+Prompt size, measured 2026-11-30 (corrected — this previously said "~2k for a casual message, up to ~18k for deep", which attached the 18k figure to the wrong half): the **fixed identity block is 72,540 characters ≈ 18-19k tokens and is sent on EVERY call**, casual included. What makes that affordable is caching, not tiering — it is the only block carrying `cache_control: ephemeral`. **Tiering governs the other half**: 13 conditional tier-2 blocks totalling ~21k tokens if all fired, ten of which are suppressed outright when the tone is casual.
 
 **Prompt caching — the token-cost mechanism (separate from tiering).** Tiering controls how many tokens are _assembled_; caching controls what they _cost_. The system prompt is sent to the API as a two-element array (`llm/llm.js:362`):
 
 ```js
-// server/pneuma/intelligence/llm/llm.js:1187-1190
+// server/pneuma/intelligence/llm/llm.js:362  (was :1187-1190 pre-split)
 const systemBlocks = [
   { type: "text", text: stableBlock, cache_control: { type: "ephemeral" } }, // identity + base — CACHED
   { type: "text", text: finalDynamicBlock }, // per-request — FRESH
@@ -554,7 +555,7 @@ const systemBlocks = [
 
 **Casual dominant suppression:** When the selected tone is `casual`, all tier 2 knowledge blocks (Beck, Heidegger, Kastrup, Jesus, daVinci, math, reading heuristics, linguistic) are suppressed entirely. This prevents Pneuma from treating a mundane statement ("just got back from a walk") as an invitation to philosophize. Added after eval identified C03 as a behavioral failure (score 2.0 → 3.67 after fix).
 
-**All 12 tier-2 blocks — what each one is and its exact trigger.** (This said 10 until 2026-09-28; the table below has always listed 12.) These are knowledge/instruction blocks — what Pneuma has available to draw from. Not archetypes, not tone. Multiple can fire on the same message. All suppressed when tone is `casual` (see above), except `selfKnowledge` and `selfCorrection`, which fire regardless of tone.
+**All 13 tier-2 blocks — what each one is and its exact trigger.** (This said 10 until 2026-09-28, then 12; corrected to 13 on 2026-11-30 — `_tier2_closeReading` was wired but missing from the table below.) These are knowledge/instruction blocks — what Pneuma has available to draw from. Not archetypes, not tone. Multiple can fire on the same message. All suppressed when tone is `casual` (see above), except `selfKnowledge` and `selfCorrection`, which fire regardless of tone.
 
 | Block                      | Contains                                        | Trigger (from `llm.js`)                                                                      |
 | -------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -568,6 +569,7 @@ const systemBlocks = [
 | `_tier2_math`              | Technical/math capabilities                     | `_isMathRequest(message)` — regex/keyword, not an intent score (fixed 2026-07-30, see below) |
 | `_tier2_linguistic`        | Etymology, wordplay, register                   | `_isCreativeRequest(message) OR art > 0.25`                                                  |
 | `_tier2_readingHeuristics` | Reading emotional subtext                       | `emotional > 0.25`                                                                           |
+| `_tier2_closeReading`      | Reading someone else's pasted words accurately  | Structural, not keyword-based: message > 200 chars AND attributed or quoted text AND `emotional > 0.3`. Fires regardless of tone. **Mutually exclusive with `readingHeuristics`** — that block teaches "the hedge is armor," true of the user's own hedging and wrong about a third party's words, where it invents a stranger's interior. |
 | `_tier2_selfKnowledge`     | Pneuma's own architecture, self-referentially   | Regex match on "your architecture," "how do you work," etc. Fires regardless of tone.        |
 | `_tier2_selfCorrection`    | Self-correction instructions — **see bug note below** | Regex match on user frustration ("not helping," "you're wrong," "wtf," "never mind," "you failed"). Fires regardless of tone. |
 
@@ -776,7 +778,7 @@ node pneuma/eval/scorer.js --latest               # score most recent run
 
 **Baseline scores (2026-06-16, pre-fix):**
 
-- Overall avg: 4.28 / 5
+- Overall avg: 4.25 / 5  (corrected 2026-11-30 — `run_2026-06-16T18-07-24_scored.json` reports `overall_avg: "4.25"`; the later full run `run_2026-06-16T23-58-59_scored.json` reports 4.43)
 - Dialectical novelty: 3.69 (weakest dimension)
 - Intent alignment: 4.40
 - Voice consistency: 4.66
