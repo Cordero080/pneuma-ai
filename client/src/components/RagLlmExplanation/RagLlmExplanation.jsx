@@ -445,7 +445,7 @@ const STUDY_SECTIONS = [
               }}
             >
               <li>
-                <strong>Tier 1</strong> (~18–19k tokens, always loaded, and the
+                <strong>Tier 1</strong> (~14.5k tokens, always loaded, and the
                 only block that is CACHED): core identity, reasoning method, and
                 the negative few-shot that names and forbids the default Claude
                 voice. Lives in <code>prompt/basePrompt.js</code> +{" "}

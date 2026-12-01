@@ -879,7 +879,7 @@ export const SystemPromptModal = ({ isOpen, onClose, anchorEl }) => (
     <ModalSection title="Tiered Prompt Architecture">
       <ModalDesc>
         The prompt is split in two. Block 1 is the fixed identity — measured at
-        72,540 characters (roughly 18–19k tokens) — and it is sent on every call
+        58,145 characters (roughly 18–19k tokens) — and it is sent on every call
         but marked <code>cache_control: ephemeral</code>, so Anthropic processes
         it once per 5-minute window and reads it cheaply after. Block 2 is
         rebuilt every message, and that is the half tiering governs: 13
@@ -891,7 +891,7 @@ export const SystemPromptModal = ({ isOpen, onClose, anchorEl }) => (
         steps={[
           {
             title: "Tier 1 — Always Loaded (Block 1, cached)",
-            desc: "Core identity, voice rules, behavioral guardrails, response format. ~18–19k tokens every call — but cached, so it is processed once per 5-minute window instead of every message.",
+            desc: "Core identity, voice rules, behavioral guardrails, response format. ~14.5k tokens every call — but cached, so it is processed once per 5-minute window instead of every message.",
           },
           {
             title: "Tier 2 — Conditional (Block 2, never cached)",
@@ -971,7 +971,7 @@ selfKnowledge      → self-inquiry regex  [fires even when casual]  variable
         Conversation history is{" "}
         <strong>no longer injected into the system prompt string</strong>. It's
         now sent as proper alternating user/assistant turns in the Claude API
-        messages array (last 6 exchanges). This gives Claude a real conversation
+        messages array (a token-budgeted window (3000 tok, max 12, min 2 exchanges)). This gives Claude a real conversation
         thread to reason about instead of a compressed text summary.
       </ModalDesc>
     </ModalSection>
@@ -1046,7 +1046,7 @@ CLAUDE GENERATES: → [predicts tokens that fit]`}</ModalCodeBlock>
     </ModalSection>
 
     <ModalSection title="API Configuration">
-      <ModalCodeBlock>{`// Build real conversation thread (last 6 exchanges)
+      <ModalCodeBlock>{`// Build real conversation thread (a token-budgeted window (3000 tok, max 12, min 2 exchanges))
 const historyMessages = [];
 for (const exchange of context.conversationHistory.slice(-6)) {
   if (exchange.user && exchange.pneuma) {

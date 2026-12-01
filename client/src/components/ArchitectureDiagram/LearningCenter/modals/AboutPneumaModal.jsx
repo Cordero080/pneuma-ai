@@ -45,7 +45,7 @@ export default function AboutPneumaModal() {
             },
             {
               title: "Conversation history threads",
-              desc: "The last 6 exchanges are sent as real alternating turns — Claude sees what it already said and can continue a thought.",
+              desc: "The a token-budgeted window (3000 tok, max 12, min 2 exchanges) are sent as real alternating turns — Claude sees what it already said and can continue a thought.",
             },
             {
               title: "Response is evaluated",

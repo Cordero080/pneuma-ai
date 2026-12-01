@@ -11,14 +11,14 @@ export const GLOSSARY = [
     plain:
       "Roughly one word or word-piece. The unit the API charges by and the unit that counts toward the context limit.",
     example:
-      "The word 'unbelievable' is ~3 tokens. Pneuma's fixed identity block alone measures 72,540 characters — roughly 18-19k tokens — and a deep message adds up to ~21k more in conditional blocks.",
+      "The word 'unbelievable' is ~3 tokens. Pneuma's fixed identity block alone measures 58,145 characters — roughly 18-19k tokens — and a deep message adds up to ~21k more in conditional blocks.",
   },
   {
     term: "System prompt",
     plain:
       "Instructions given to the LLM before the user's message. The LLM reads these first, then reads what the user said.",
     example:
-      "Pneuma's system prompt is sent as two blocks: a fixed identity block (~18-19k tokens, cached) and a per-message block carrying the active archetypes, RAG passages, pre-response debate, memory context and tone (up to ~21k more in deep mode).",
+      "Pneuma's system prompt is sent as two blocks: a fixed identity block (~14.5k tokens, cached) and a per-message block carrying the active archetypes, RAG passages, pre-response debate, memory context and tone (up to ~21k more in deep mode).",
   },
   {
     term: "Embedding / Vector",

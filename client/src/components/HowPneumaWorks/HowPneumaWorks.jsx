@@ -1445,7 +1445,7 @@ function FeaturesTab() {
           </div>
           <div className="cs-body">
             The prompt is returned as two blocks. The fixed identity block
-            measures 72,540 characters — roughly 18–19k tokens — and is the only
+            measures 58,145 characters — roughly 18–19k tokens — and is the only
             one marked <TermRef name="prompt caching" />, so it is processed once
             per 5-minute window instead of every message. The second block is
             rebuilt per message and is what tiering governs: 13 deep-knowledge
@@ -1673,7 +1673,7 @@ function FeaturesTab() {
             Conversation Threading — <FileRef name="conversationHistory.js" />
           </div>
           <div className="cs-body">
-            Last 6 exchanges sent as native alternating user/assistant API turns
+            a token-budgeted window (3000 tok, max 12, min 2 exchanges) sent as native alternating user/assistant API turns
             — not a summary, not a flat block. Claude genuinely continues a
             thread and can refer back to what it said two exchanges ago. Key
             function: <code>loadHistory() / saveHistory()</code>.

@@ -39,7 +39,7 @@ export const FILE_REGISTRY = {
     directionNote:
       "The actual Claude API call happens here. This is where the three systems' outputs physically collide into one prompt.",
     keyInsight:
-      "Uses a tiered prompt system built in prompt/promptBuilder.js: Tier 1 is the fixed identity block, always loaded and the only one cached (measured 72,540 chars \u2248 18-19k tokens). Tier 2 is 13 conditional deep-knowledge blocks (~21k tokens if all fired) gated on intent scores and message regexes, ten of which are suppressed when the tone is casual. Tier 3 is the RAG passages, skipped entirely on personal messages. Even in casual mode, any of the 44 archetypes can surface a brief observation \u2014 casual emergence is configured here and applies across the full library, not just the active core.",
+      "Uses a tiered prompt system built in prompt/promptBuilder.js: Tier 1 is the fixed identity block, always loaded and the only one cached (measured 58,145 chars \u2248 18-19k tokens). Tier 2 is 13 conditional deep-knowledge blocks (~21k tokens if all fired) gated on intent scores and message regexes, ten of which are suppressed when the tone is casual. Tier 3 is the RAG passages, skipped entirely on personal messages. Even in casual mode, any of the 44 archetypes can surface a brief observation \u2014 casual emergence is configured here and applies across the full library, not just the active core.",
   },
   "archetypeSelector.js": {
     path: "server/pneuma/intelligence/selection/archetypeSelector.js",
@@ -228,10 +228,10 @@ export const FILE_REGISTRY = {
   },
   "conversationHistory.js": {
     path: "server/pneuma/memory/conversationHistory.js",
-    role: "Persists and loads the last 6 exchanges as native API turns.",
+    role: "Persists and loads the a token-budgeted window (3000 tok, max 12, min 2 exchanges) as native API turns.",
     mainFunction: "loadHistory() / saveHistory()",
     whatItDoes:
-      "Saves conversations to disk and loads the last 6 exchanges as alternating user/assistant turns — the native Anthropic API format. This means Claude genuinely continues a thread rather than seeing a flat summary.",
+      "Saves conversations to disk and loads the a token-budgeted window (3000 tok, max 12, min 2 exchanges) as alternating user/assistant turns — the native Anthropic API format. This means Claude genuinely continues a thread rather than seeing a flat summary.",
     flowChain:
       "fusion.js → loadHistory() at request start → turns injected into messages[] in llm.js API call → saveHistory() after response",
     direction: "REQUEST + RESPONSE",

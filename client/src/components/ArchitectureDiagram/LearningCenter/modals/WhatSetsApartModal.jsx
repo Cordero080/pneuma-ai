@@ -139,7 +139,7 @@ export default function WhatSetsApartModal() {
               },
               {
                 title: "Tiered Loading",
-                desc: "Conditional delivery. Tier 1 always loads (~18–19k tokens) but is CACHED, so it is processed once per 5-minute window rather than every message. Tier 2 blocks — 13 of them, ~21k tokens if all fired — load only when intent scores or message regexes cross thresholds. Tier 3 is RAG — always dynamic, and suppressed entirely on personal messages.",
+                desc: "Conditional delivery. Tier 1 always loads (~14.5k tokens) but is CACHED, so it is processed once per 5-minute window rather than every message. Tier 2 blocks — 13 of them, ~21k tokens if all fired — load only when intent scores or message regexes cross thresholds. Tier 3 is RAG — always dynamic, and suppressed entirely on personal messages.",
               },
               {
                 title: "Context Window",
@@ -155,7 +155,7 @@ export default function WhatSetsApartModal() {
 // The TIER 1 text itself lives in prompt/basePrompt.js;
 // the TIER 2 block bodies live in prompt/promptBlocks.js.
 
-// TIER 1 — Always loaded, and CACHED (measured 72,540 chars ≈ 18-19k tok)
+// TIER 1 — Always loaded, and CACHED (measured 58,145 chars ≈ 18-19k tok)
 // Core identity, reasoning method, the anti-Claude-voice few-shot.
 // cache_control: { type: "ephemeral" } is set on this block ONLY.
 

@@ -971,7 +971,7 @@ function ArchitectureDiagram({ onBack }) {
               <span className="arch-tag">claude-sonnet-4-20250514</span>
               <span className="arch-tag">temp: 0.8</span>
               <span className="arch-tag">max: 2200 tokens</span>
-              <span className="arch-tag">last 6 exchanges as real turns</span>
+              <span className="arch-tag">a token-budgeted window (3000 tok, max 12, min 2 exchanges) as real turns</span>
             </div>
           </div>
 
