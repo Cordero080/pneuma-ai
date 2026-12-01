@@ -30,6 +30,7 @@ import {
   buildCreativeGenerationBlock,
   _isCreativeRequest,
   buildSelfKnowledgeBlock,
+  buildArchitectureBlock,
   buildMathBlock,
   _isMathRequest,
   buildLinguisticBlock,
@@ -71,7 +72,7 @@ import { buildBaseInstruction } from "#prompt/basePrompt.js";
 //                     • memoryContext    — what it remembers about the user
 //                     • thinkerContext   — passages retrieved by RAG
 //                     • toneHints[tone]  — how to sound, from STOP 3
-//                     • 12 _tier2_ blocks — expensive, load only when their
+//                     • 14 _tier2_ blocks — expensive, load only when their
 //                       intent threshold is crossed (bodies in promptBlocks.js)
 //
 //  THE SPLIT IS THE POINT: unchanging text gets cached and paid for once.
@@ -102,7 +103,8 @@ export async function buildSystemPrompt(
   // ============================================================
   // TIER 2 CONDITIONAL BLOCKS
   // Only loaded when intentScores cross the threshold.
-  // This reduces ~18k token prompts to ~2k base + what's needed.
+  // Measured 2026-12-01: the always-on cached block is 58,145 chars (~14.5k tok);
+  // these conditional blocks add up to ~21k more, but only when their trigger fires.
   // ============================================================
 
   // When tone is casual, suppress all deep tier 2 injection.
@@ -148,6 +150,10 @@ export async function buildSystemPrompt(
   const _tier2_selfKnowledge = _isSelfInquiry
     ? buildSelfKnowledgeBlock(CORE_BASE_ARCHETYPES, CONTEXTUAL_SYNTHESIS_PAIRS)
     : "";
+  // Pneuma's own file tree + system capabilities. Lived in the always-on cached
+  // block until 2026-12-01, costing ~3,600 tokens of attention on every message.
+  // Same trigger as the block above — both only matter on a self-inquiry.
+  const _tier2_architecture = _isSelfInquiry ? buildArchitectureBlock() : "";
 
   // Math block: analytical questions, code, physics, step-by-step problems.
   // Was checking intentScores.analytical — a key no scorer produces — so
@@ -232,6 +238,7 @@ This person is in distress or asking you something direct. For THIS reply, every
     _tier2_heidegger && "heidegger",
     _tier2_creative && "creative",
     _tier2_selfKnowledge && "selfKnowledge",
+    _tier2_architecture && "architecture",
     _tier2_math && "math",
     _tier2_linguistic && "linguistic",
     _tier2_readingHeuristics && "readingHeuristics",
@@ -736,6 +743,7 @@ Do NOT: find the deeper meaning, reframe the mundane as profound, ask what they 
     thinkerContext,
     toneHints[tone] || "",
     _tier2_selfKnowledge,
+    _tier2_architecture,
     _tier2_beck,
     _tier2_psychHeuristics,
     _tier2_readingHeuristics,
