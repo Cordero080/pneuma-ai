@@ -86,7 +86,6 @@ app.get("/", (req, res) => {
 //   • currentUser        — filled in if the system recognizes who's talking
 //   • diagnosticMode     — flag, flipped by "enter diagnostics"
 //   • directMode         — flag, flipped by "drop the quotes"
-//   • lastUsedArchetypes — so it doesn't reuse the same archetypes twice in a row
 //   • imageData          — the attached photo, if there is one
 //
 // NEXT → pneumaRespond()  in  fusion.js  (STOP 2)
@@ -123,7 +122,6 @@ app.post("/chat", imageUpload.single("image"), async (req, res) => {
     currentUser: null, // set by detectKnownUser() when a known user is identified
     diagnosticMode: false, // toggled by "enter diagnostics" / "exit diagnostics" commands
     directMode: false, // toggled by "drop the quotes" / "be yourself" commands
-    lastUsedArchetypes: [], // prevents archetype repetition within one response
     imageData, // set when user attaches an image; consumed by llm.js for vision
     // currentLLMContent intentionally left out here — personality.js passes it a
     // different way. See personality.js.
@@ -245,7 +243,6 @@ app.post("/voice", async (req, res) => {
     currentUser: null,
     diagnosticMode: false,
     directMode: false,
-    lastUsedArchetypes: [],
     // voiceEmotions/archetypeBoosts get filled in below once transcription/emotion
     // analysis runs — not consumed downstream yet, but no longer silently discarded.
     voiceEmotions: null,
