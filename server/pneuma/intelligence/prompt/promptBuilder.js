@@ -20,6 +20,7 @@ import { generatePreThinking } from "../../behavior/preResponseDebate.js";
 import { getAutonomyContext } from "../../behavior/autonomy.js";
 import { getArchetypeContext } from "#retrieval/archetypeRAG.js";
 import { buildUserFrame } from "../../memory/longTermMemory.js";
+import { buildLessonsBlock } from "../../memory/lessons.js";
 import {
   buildBeckBlock,
   buildPsychHeuristicsBlock,
@@ -154,6 +155,17 @@ export async function buildSystemPrompt(
   // block until 2026-12-01, costing ~3,600 tokens of attention on every message.
   // Same trigger as the block above — both only matter on a self-inquiry.
   const _tier2_architecture = _isSelfInquiry ? buildArchitectureBlock() : "";
+
+  // MISTAKE MEMORY: past self-eval failures in this tone/intent. Reads one small
+  // JSON file — no API call, no embedding. Returns "" when there is nothing
+  // relevant, so the slot costs nothing on a clean history.
+  const _topIntentForLessons = Object.entries(intentScores || {}).sort(
+    (a, b) => b[1] - a[1],
+  )[0]?.[0];
+  const lessonsBlock = buildLessonsBlock(tone, _topIntentForLessons);
+  if (lessonsBlock) {
+    console.log(`[Lessons] Injected past-mistake block for tone="${tone}"`);
+  }
 
   // Math block: analytical questions, code, physics, step-by-step problems.
   // Was checking intentScores.analytical — a key no scorer produces — so
@@ -770,6 +782,7 @@ Do NOT: find the deeper meaning, reframe the mundane as profound, ask what they 
     // mid-array it loaded and was ignored — the model kept reading sincerity as
     // performance despite an explicit rule against it.
     _tier2_closeReading,
+    lessonsBlock,
     formattingInstruction,
     _casualMundaneGuard,
   ]

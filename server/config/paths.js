@@ -41,6 +41,11 @@ export const ARCHETYPE_FUSIONS_FILE = path.join(
 );
 export const PNEUMA_DREAMS_FILE = path.join(DATA_DIR, "pneuma_dreams.json");
 
+// Mistake memory — what the self-eval flagged on past responses. Flat JSON on
+// purpose: a lesson is one short string, and embedding it would cost an API call
+// per write and per read to search a list capped at 50.
+export const LESSONS_FILE = path.join(DATA_DIR, "lessons.json");
+
 // Temporary files
 export const TEMP_AUDIO_FILE = path.join(DATA_DIR, "temp_audio.webm");
 

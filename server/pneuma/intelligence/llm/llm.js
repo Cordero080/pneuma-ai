@@ -21,6 +21,7 @@ import { loadUserFacts } from "../../memory/longTermMemory.js";
 import { getCurrentExchanges } from "../../memory/conversationHistory.js";
 import { loadImageDescription } from "../../memory/imageMemory.js";
 import { PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL } from "#llm/tools.js";
+import { recordLesson } from "../../memory/lessons.js";
 
 // ============================================================
 // DYNAMIC ARCHETYPE INJECTION
@@ -502,6 +503,15 @@ Do NOT ask the user what they want or need before answering — that is deflecti
         console.log(
           `[Eval] Regenerating — score ${evalResult.score}: ${evalResult.issue}`,
         );
+        // MISTAKE MEMORY: the judge already wrote down what went wrong. Keep it,
+        // so this failure can be shown back before a future response in the same
+        // register. Costs no extra model call — it reuses the eval above.
+        recordLesson({
+          tone,
+          topIntent: _topEvalIntent?.[0],
+          score: evalResult.score,
+          issue: evalResult.issue,
+        });
         const feedbackNote = `\n\n[INTERNAL EVAL — do not reference this]: ${evalResult.issue}. Adjust accordingly.`;
 
         let retryText, retryUsage;
