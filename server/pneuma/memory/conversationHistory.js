@@ -5,6 +5,7 @@
 // ------------------------------------------------------------
 
 import fs from "fs";
+import { HISTORY } from "../../config/models.js";
 import {
   loadUserFacts,
   saveUserFacts,
@@ -675,6 +676,58 @@ export function getCurrentExchanges(count = 5, sessionId = null, maxLen = 200) {
     pneuma: (ex.pneuma || ex.orpheus || "").slice(0, maxLen),
     timestamp: new Date(ex.timestamp).getTime(),
   }));
+}
+
+// getExchangesWithinBudget — the verbatim conversation turns that ride in the
+// prompt, chosen by TOKEN BUDGET instead of a hardcoded count.
+//
+// WHY THIS REPLACED `getCurrentExchanges(6, ...)`: six was a guess that behaved
+// badly at both ends. Six long exchanges could blow past 10k tokens; six one-word
+// exchanges wasted a window that could have held twenty. A budget adapts to what
+// the turns actually weigh.
+//
+// Walks newest-first and takes exchanges until the budget is spent, then returns
+// them in chronological order. Storage is untouched — every exchange is still
+// saved forever; this only decides what gets RESENT each message.
+//
+// INPUT:  sessionId; optional overrides for budget/caps
+// OUTPUT: { exchanges: [{user, pneuma, timestamp}], usedTokens, count }
+export function getExchangesWithinBudget(sessionId = null, opts = {}) {
+  const budget = opts.tokenBudget ?? HISTORY.tokenBudget;
+  const maxEx = opts.maxExchanges ?? HISTORY.maxExchanges;
+  const minEx = opts.minExchanges ?? HISTORY.minExchanges;
+  const maxChars = opts.maxCharsPerTurn ?? HISTORY.maxCharsPerTurn;
+
+  const s = getOrCreateSession(sessionId);
+  if (!s.conversation || !s.conversation.exchanges) {
+    return { exchanges: [], usedTokens: 0, count: 0 };
+  }
+
+  const all = s.conversation.exchanges;
+  const picked = [];
+  let usedTokens = 0;
+
+  // Newest first — recency is what the live thread needs.
+  for (let i = all.length - 1; i >= 0 && picked.length < maxEx; i--) {
+    const ex = all[i];
+    const user = (ex.user || "").slice(0, maxChars);
+    const pneuma = (ex.pneuma || ex.orpheus || "").slice(0, maxChars);
+    if (!user || !pneuma) continue;
+
+    // ~4 chars per token. An estimate, deliberately: an exact count would mean an
+    // API call per message to save tokens, which defeats the purpose.
+    const cost = Math.ceil((user.length + pneuma.length) / 4);
+
+    // The floor wins over the budget. Better to overspend slightly than to hand
+    // the model a conversation with no thread in it.
+    if (usedTokens + cost > budget && picked.length >= minEx) break;
+
+    picked.push({ user, pneuma, timestamp: new Date(ex.timestamp).getTime() });
+    usedTokens += cost;
+  }
+
+  picked.reverse(); // back to chronological order for the API messages array
+  return { exchanges: picked, usedTokens, count: picked.length };
 }
 
 /**

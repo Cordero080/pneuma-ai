@@ -1,7 +1,7 @@
 // FILE ROLE: Claude API integration layer — selects and injects archetypes, builds the system prompt, calls the Claude API, parses the response, and returns structured content for the personality layer.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { MODELS } from "../../../config/models.js";
+import { MODELS, HISTORY } from "../../../config/models.js";
 import { evalResponse } from "#llm/evalResponse.js";
 import { parseLLMOutput } from "#llm/outputParser.js";
 import { runToolLoop } from "#llm/toolExecutors.js";
@@ -18,7 +18,10 @@ import {
   discoverError,
 } from "../../behavior/autonomy.js";
 import { loadUserFacts } from "../../memory/longTermMemory.js";
-import { getCurrentExchanges } from "../../memory/conversationHistory.js";
+import {
+  getCurrentExchanges,
+  getExchangesWithinBudget,
+} from "../../memory/conversationHistory.js";
 import { loadImageDescription } from "../../memory/imageMemory.js";
 import { PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL } from "#llm/tools.js";
 import { recordLesson } from "../../memory/lessons.js";
@@ -377,7 +380,16 @@ Do NOT ask the user what they want or need before answering — that is deflecti
     // NOT from context.conversationHistory — that threadMemory chain silently goes empty
     // when stale in-memory state blocks the restore, which made Pneuma say "no prior
     // conversation" even though the history was saved. This is the on-disk source of truth.
-    const turnExchanges = getCurrentExchanges(6, requestMeta.sessionId, 4000);
+    // Verbatim turns, chosen by TOKEN BUDGET rather than a hardcoded 6.
+    // Storage is unaffected — every exchange is still kept forever; this only
+    // decides how much gets RESENT in this request.
+    const { exchanges: turnExchanges, usedTokens: _histTokens } =
+      getExchangesWithinBudget(requestMeta.sessionId);
+    if (turnExchanges.length > 0) {
+      console.log(
+        `[History] ${turnExchanges.length} exchanges, ~${_histTokens} tok (budget ${HISTORY.tokenBudget})`,
+      );
+    }
     const historySource =
       turnExchanges.length > 0
         ? turnExchanges
@@ -386,7 +398,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
     {
       const recentHistory = historySource
         .filter((ex) => ex.user && (ex.pneuma || ex.orpheus))
-        .slice(-6);
+        .slice(-HISTORY.maxExchanges);
       for (const ex of recentHistory) {
         historyMessages.push({ role: "user", content: ex.user });
         historyMessages.push({
