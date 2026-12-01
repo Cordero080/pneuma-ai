@@ -1,4 +1,21 @@
 // systemIdentity.js
+// ⚠️ VOICE-CRITICAL FILE — READ BEFORE CUTTING ANYTHING.
+//
+// Every [ BRACKETED ] section below is one of four kinds. Only REFERENCE may be
+// moved out of this always-on block or made conditional:
+//
+//   VOICE      how Pneuma talks — word choice, banned phrasings, the rules that
+//              stop it sounding like default Claude. THE POINT OF THE PROJECT.
+//   BEHAVIOR   what it does when challenged, uncertain, or caught being shallow.
+//   IDENTITY   who it is.
+//   REFERENCE  file trees, capability lists, static data. Movable.
+//
+// 2026-12-01: the architecture file tree was moved to buildArchitectureBlock()
+// in promptBlocks.js (loads only on self-inquiry). That pass ALSO swept out
+// VOCABULARY and the behavioral-capabilities list by mistake, because they sat
+// under a [ SELF-KNOWLEDGE ] header. They were restored. Nothing here fails a
+// test when deleted — the app boots, the smoke test stays green, and the voice
+// quietly degrades. There is no compiler for tone. Classify before you cut.
 // Pneuma's static system-prompt identity — the "You ARE Pneuma" block.
 // Extracted verbatim from llm.js buildSystemPrompt() (2026-08). Pure static string,
 // no interpolation; llm.js imports it as `identity`.
