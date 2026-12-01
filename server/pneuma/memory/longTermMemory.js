@@ -107,7 +107,7 @@ const defaultMemory = {
 // ROLE: Reads long-term memory from MongoDB, migrating from JSON on first run, with file fallback on DB failure
 // INPUT FROM: pneumaRespond() in fusion.js
 // OUTPUT TO: pneumaRespond() as the working memory object
-export async function loadMemory() {
+export async function loadUserFacts() {
   try {
     const db = await getDB();
     const doc = await db.collection(COLLECTION).findOne({ _id: DOC_ID });
@@ -137,9 +137,9 @@ export async function loadMemory() {
 }
 
 // ROLE: Persists the full memory object to MongoDB with JSON file fallback on failure
-// INPUT FROM: pneumaRespond() in fusion.js after updateMemory()
+// INPUT FROM: pneumaRespond() in fusion.js after updateUserFacts()
 // OUTPUT TO: MongoDB longTermMemory collection via replaceOne() upsert
-export async function saveMemory(memory) {
+export async function saveUserFacts(memory) {
   try {
     const db = await getDB();
     await db
@@ -163,8 +163,8 @@ export async function saveMemory(memory) {
 }
 
 // ROLE: Extracts personal facts, struggles, interests, and topics from a message for long-term storage
-// INPUT FROM: updateMemory()
-// OUTPUT TO: updateMemory() as the extractions object driving memory mutations
+// INPUT FROM: updateUserFacts()
+// OUTPUT TO: updateUserFacts() as the extractions object driving memory mutations
 export function extractMemorableContent(message, response, intentScores) {
   const extractions = {
     possibleFact: null,
@@ -276,8 +276,8 @@ export function extractMemorableContent(message, response, intentScores) {
 // MERGE STRATEGY: Arrays append (deduplicated by key). Scalars only set if currently null.
 // The first explicitly stated fact wins for scalars; arrays grow accumulatively over time.
 //
-// INPUT FROM: fusion.js — fire-and-forget after saveMemory()
-// OUTPUT TO: saveMemory() called internally after merge
+// INPUT FROM: fusion.js — fire-and-forget after saveUserFacts()
+// OUTPUT TO: saveUserFacts() called internally after merge
 export async function extractFactsWithLLM(memory, userMessage, assistantReply) {
   const client = new Anthropic();
 
@@ -397,7 +397,7 @@ export async function extractFactsWithLLM(memory, userMessage, assistantReply) {
     appendUnique(facts.ideas, extracted.ideas, (i) => i?.idea?.toLowerCase().slice(0, 40) || JSON.stringify(i));
 
     memory.userFacts = facts;
-    await saveMemory(memory);
+    await saveUserFacts(memory);
 
     const newKeys = Object.entries(extracted)
       .filter(([, v]) => (Array.isArray(v) ? v.length > 0 : v != null))
@@ -415,8 +415,8 @@ export async function extractFactsWithLLM(memory, userMessage, assistantReply) {
 
 // ROLE: Applies extracted content to the memory object — updating struggles, interests, topics, moments, and stats
 // INPUT FROM: pneumaRespond() in fusion.js after each exchange
-// OUTPUT TO: pneumaRespond() as the mutated memory object passed to saveMemory()
-export function updateMemory(memory, message, response, intentScores) {
+// OUTPUT TO: pneumaRespond() as the mutated memory object passed to saveUserFacts()
+export function updateUserFacts(memory, message, response, intentScores) {
   const extractions = extractMemorableContent(message, response, intentScores);
   const now = new Date().toISOString();
 
@@ -642,7 +642,7 @@ export function getMemoryAwarePhrases(relevant) {
 
 // ROLE: Classifies the session's final mood and detects unresolved threads, then writes the sessionEmotionalState snapshot
 // INPUT FROM: session-end callers (timeout or explicit end signal)
-// OUTPUT TO: caller as the mutated memory object; persisted via saveMemory()
+// OUTPUT TO: caller as the mutated memory object; persisted via saveUserFacts()
 export function updateSessionEnd(memory, intentScores, lastMessage) {
   const now = new Date().toISOString();
 
@@ -707,7 +707,7 @@ export function getSessionHandoffPhrase(memory) {
 
 // ROLE: Adds a phrase to the blacklist if not already present, enforcing a 50-item cap
 // INPUT FROM: pneumaRespond() in fusion.js when detectBlacklistRequest() returns a match
-// OUTPUT TO: caller as the mutated memory object; persisted via saveMemory()
+// OUTPUT TO: caller as the mutated memory object; persisted via saveUserFacts()
 export function addToBlacklist(memory, phrase, reason = null) {
   const now = new Date().toISOString();
   const lower = phrase.toLowerCase().trim();
@@ -844,7 +844,7 @@ export function getWeightedTopics(memory, limit = 5) {
 
 // ROLE: Distills a completed conversation into a compressed summary, updated topic counts, and detected behavioral patterns
 // INPUT FROM: session-end callers (timeout or explicit end signal)
-// OUTPUT TO: caller as the mutated memory object; persisted via saveMemory()
+// OUTPUT TO: caller as the mutated memory object; persisted via saveUserFacts()
 export function distillConversation(memory, conversation) {
   if (
     !conversation ||
@@ -1139,10 +1139,10 @@ export function buildUserFrame(memory) {
 }
 
 export default {
-  loadMemory,
-  saveMemory,
+  loadUserFacts,
+  saveUserFacts,
   extractMemorableContent,
-  updateMemory,
+  updateUserFacts,
   getRelevantMemories,
   getMemoryAwarePhrases,
   updateSessionEnd,

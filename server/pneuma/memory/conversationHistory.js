@@ -6,8 +6,8 @@
 
 import fs from "fs";
 import {
-  loadMemory,
-  saveMemory,
+  loadUserFacts,
+  saveUserFacts,
   distillConversation,
 } from "./longTermMemory.js";
 import { CONVERSATIONS_FILE, ensureDataDirectory } from "../../config/paths.js";
@@ -246,9 +246,9 @@ function finalizeConversation(sessionId = null) {
   // DISTILLATION: Extract meaning into long-term memory
   // "The river is shaped by stones but doesn't remember each one"
   try {
-    const memory = loadMemory();
+    const memory = loadUserFacts();
     const updatedMemory = distillConversation(memory, s.conversation);
-    saveMemory(updatedMemory);
+    saveUserFacts(updatedMemory);
   } catch (err) {
     console.error(
       "[ConversationHistory] Failed to distill to memory:",

@@ -49,9 +49,9 @@ import {
   getMindChangePhrase,
 } from "../behavior/uncertainty.js"; // ^ decides if Pneuma should say less or admit it doesn't know
 import {
-  loadMemory,
-  saveMemory,
-  updateMemory,
+  loadUserFacts,
+  saveUserFacts,
+  updateUserFacts,
   extractFactsWithLLM,
   getRelevantMemories,
   getMemoryAwarePhrases,
@@ -371,12 +371,12 @@ export async function pneumaRespond(userMessage, onChunk = null, requestMeta = {
   }
 
   // Load long-term memory
-  let longTermMem = await loadMemory();
+  let longTermMem = await loadUserFacts();
 
   const blacklistPhrase = detectBlacklistRequest(userMessage);
   if (blacklistPhrase) {
     longTermMem = addToBlacklist(longTermMem, blacklistPhrase);
-    await saveMemory(longTermMem);
+    await saveUserFacts(longTermMem);
     console.log(`[Pneuma V2] Blacklisted phrase: "${blacklistPhrase}"`);
     return {
       reply: `Got it. I won't say "${blacklistPhrase}" again.`,
@@ -440,13 +440,13 @@ export async function pneumaRespond(userMessage, onChunk = null, requestMeta = {
     );
 
     // Still update memories
-    longTermMem = updateMemory(
+    longTermMem = updateUserFacts(
       longTermMem,
       userMessage,
       pushbackReply,
       intentScores,
     );
-    await saveMemory(longTermMem);
+    await saveUserFacts(longTermMem);
 
     state = evolve(state, userMessage, intentScores);
     state = updateThreadMemory(
@@ -641,7 +641,7 @@ export async function pneumaRespond(userMessage, onChunk = null, requestMeta = {
   );
 
   // Update long-term memory
-  longTermMem = updateMemory(
+  longTermMem = updateUserFacts(
     longTermMem,
     userMessage,
     finalReply,
@@ -651,7 +651,7 @@ export async function pneumaRespond(userMessage, onChunk = null, requestMeta = {
   // Update session emotional state (for next session handoff)
   longTermMem = updateSessionEnd(longTermMem, intentScores, userMessage);
 
-  await saveMemory(longTermMem);
+  await saveUserFacts(longTermMem);
 
   // Fire-and-forget: LLM-based identity extraction — builds Pablo's self-portrait over time.
   // Never awaited — runs in the background, saves its own results. Silent failure on error.

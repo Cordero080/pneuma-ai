@@ -17,7 +17,7 @@ import {
   chooseToRemember,
   discoverError,
 } from "../../behavior/autonomy.js";
-import { loadMemory } from "../../memory/longTermMemory.js";
+import { loadUserFacts } from "../../memory/longTermMemory.js";
 import { getCurrentExchanges } from "../../memory/conversationHistory.js";
 import { loadImageDescription } from "../../memory/imageMemory.js";
 import { PNEUMA_FILE_TOOL, WIKIPEDIA_TOOL } from "#llm/tools.js";
@@ -111,7 +111,7 @@ if (!hasApiKey) {
  */
 // ROLE: Main LLM call — builds prompts, calls Claude API with tool loop, parses output, triggers autonomy side-effects, and saves memory
 // INPUT FROM: generate() in responseEngine.js
-// OUTPUT TO: parseLLMOutput(); fires saveMemory() in vectorMemory.js and analyzeForAutonomy() in autonomy.js; returns parsed content to responseEngine.js
+// OUTPUT TO: parseLLMOutput(); fires saveEmbedding() in vectorMemory.js and analyzeForAutonomy() in autonomy.js; returns parsed content to responseEngine.js
 // ============================================================
 // resolveToolUse + runToolLoop moved to ./toolExecutors.js on 2026-08-29.
 // runToolLoop is imported at the top of this file and used by both generation paths.
@@ -297,7 +297,7 @@ export async function getLLMContent(
     const _tMem = Date.now();
     const [vectorMemories, longTermMem, imageDesc] = await Promise.all([
       retrieveMemories(message),
-      loadMemory(),
+      loadUserFacts(),
       !requestMeta.imageData && requestMeta.sessionId
         ? loadImageDescription(requestMeta.sessionId)
         : Promise.resolve(null),

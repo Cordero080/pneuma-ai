@@ -92,11 +92,11 @@ const FILE_REGISTRY = {
   "longTermMemory.js": {
     path: "server/pneuma/memory/longTermMemory.js",
     role: "Stores patterns about the user across sessions — emotional state, recurring topics, preferences.",
-    mainFunction: "updateMemory(memory, userMessage, reply, intentScores)",
+    mainFunction: "updateUserFacts(memory, userMessage, reply, intentScores)",
     whatItDoes:
       "After every response, analyzes the exchange for patterns (emotional register, topics, relationship dynamics) and updates the user's long-term profile. Also manages session handoff phrases when a new session starts.",
     flowChain:
-      "fusion.js → updateMemory() after generate() returns → saveMemory() persists to MongoDB → next session: loadMemory() → getSessionHandoffPhrase() → prepended to response",
+      "fusion.js → updateUserFacts() after generate() returns → saveUserFacts() persists to MongoDB → next session: loadUserFacts() → getSessionHandoffPhrase() → prepended to response",
     direction: "RESPONSE (update) + REQUEST (load)",
     directionNote:
       "Loads at the start of every request, saves at the end. The loaded data feeds into the extras passed to generate().",

@@ -1644,7 +1644,7 @@ function FeaturesTab() {
             mention count, significant moments with emotional weight, behavioral
             patterns with confidence scores, and session emotional state that
             carries between conversations. Key function:{" "}
-            <code>updateMemory(memory, userMessage, reply)</code>.
+            <code>updateUserFacts(memory, userMessage, reply)</code>.
           </div>
         </div>
       </div>
