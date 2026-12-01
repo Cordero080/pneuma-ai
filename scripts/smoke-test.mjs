@@ -13,7 +13,13 @@
 
 const BASE = process.env.SMOKE_URL || "http://localhost:3001";
 const marker = `SMOKE-${Date.now()}`; // unique tag so we can find this run's conversation
-const sessionId = `smoke-${Date.now()}`;
+// NOTE: deliberately NOT prefixed "smoke-". isTestSession() in
+// conversationHistory.js matches /^(smoke-|eval_)/ and makes
+// saveCurrentConversation() return early, so a "smoke-" session is never written
+// to disk. Assertion 3 below checks that the conversation DID persist, so using
+// that prefix made the test assert the opposite of what the code does — it could
+// never pass. Uses the real conv- shape instead, and deletes itself at the end.
+const sessionId = `conv-smoketest-${Date.now()}`;
 
 const results = [];
 // assert(label, condition) — records a pass/fail line instead of throwing, so
@@ -91,6 +97,16 @@ async function main() {
     const aiMsgs = (conv.messages || []).filter((m) => m.sender === "ai");
     const allHaveText = aiMsgs.length >= 1 && aiMsgs.every((m) => (m.text || "").trim().length > 0);
     assert("AI messages load with non-empty text (history not blank)", allHaveText, `${aiMsgs.length} ai msgs`);
+
+    // Clean up: this session persists on purpose (see sessionId above), so the
+    // test removes its own conversation instead of leaving litter in
+    // conversations.json. Also exercises the DELETE route.
+    try {
+      const del = await fetch(`${BASE}/conversations/${mine.id}`, { method: "DELETE" });
+      assert("test conversation cleaned up", del.ok, `DELETE -> ${del.status}`);
+    } catch (e) {
+      assert("test conversation cleaned up", false, e.message);
+    }
   }
 
   // ---- verdict ----

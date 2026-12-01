@@ -1068,7 +1068,7 @@ There is one more in `core/responseEngine.js`: a plain "hi" skips the intent cal
 | File | Holds |
 | --- | --- |
 | `promptBuilder.js` | The assembler. Returns two blocks. 772 lines. |
-| `basePrompt.js` | **316** lines of fixed text, which with `systemIdentity.js` totals **58,145 characters ≈ 14.5k tokens**. |
+| `basePrompt.js` | **316** lines of fixed text, which with `systemIdentity.js` totals **66,041 characters ≈ 14.5k tokens**. |
 | `promptBlocks.js` | **13** blocks that load only when an intent score or message regex crosses a threshold. ~21k tokens if all fired. |
 
 Two sibling folders feed it: `intelligence/selection/` decides **who is in the room**
@@ -1167,7 +1167,7 @@ a better interview answer than a number that happens to be right.
 | "`promptBlocks.js` — 12 blocks" | **13** blocks |
 | "Only two files call `generate()`" | **3** (`intentClassifier.js`, `chat.mjs`, `compareGeneration.mjs`) |
 | "Eight still import the Anthropic SDK directly" | Correct — 9 total including the seam itself |
-| "the half that never changes gets cached and is **nearly free**" | Softened. A cache *read* is ~10% of input cost, not free, and the block is ~14.5k tokens — large enough that the 10% still matters |
+| "the half that never changes gets cached and is **nearly free**" | Softened. A cache *read* is ~10% of input cost, not free, and the block is ~16.5k tokens — large enough that the 10% still matters |
 
 ### Related corrections already applied elsewhere
 

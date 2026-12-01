@@ -879,7 +879,7 @@ export const SystemPromptModal = ({ isOpen, onClose, anchorEl }) => (
     <ModalSection title="Tiered Prompt Architecture">
       <ModalDesc>
         The prompt is split in two. Block 1 is the fixed identity — measured at
-        58,145 characters (roughly 18–19k tokens) — and it is sent on every call
+        66,041 characters (roughly 18–19k tokens) — and it is sent on every call
         but marked <code>cache_control: ephemeral</code>, so Anthropic processes
         it once per 5-minute window and reads it cheaply after. Block 2 is
         rebuilt every message, and that is the half tiering governs: 13
@@ -891,7 +891,7 @@ export const SystemPromptModal = ({ isOpen, onClose, anchorEl }) => (
         steps={[
           {
             title: "Tier 1 — Always Loaded (Block 1, cached)",
-            desc: "Core identity, voice rules, behavioral guardrails, response format. ~14.5k tokens every call — but cached, so it is processed once per 5-minute window instead of every message.",
+            desc: "Core identity, voice rules, behavioral guardrails, response format. ~16.5k tokens every call — but cached, so it is processed once per 5-minute window instead of every message.",
           },
           {
             title: "Tier 2 — Conditional (Block 2, never cached)",

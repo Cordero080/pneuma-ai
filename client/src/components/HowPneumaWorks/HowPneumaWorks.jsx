@@ -1445,7 +1445,7 @@ function FeaturesTab() {
           </div>
           <div className="cs-body">
             The prompt is returned as two blocks. The fixed identity block
-            measures 58,145 characters — roughly 18–19k tokens — and is the only
+            measures 66,041 characters — roughly 18–19k tokens — and is the only
             one marked <TermRef name="prompt caching" />, so it is processed once
             per 5-minute window instead of every message. The second block is
             rebuilt per message and is what tiering governs: 13 deep-knowledge
