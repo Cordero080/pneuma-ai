@@ -44,6 +44,9 @@ const VECTOR_DEFAULTS = {
   humility: 0.5,
   presence: 0.6,
   emergentAwareness: 0.2,
+  comedicEdge: 0.3,
+  aestheticSense: 0.4,
+  adversarialNerve: 0.3,
 };
 
 const BIAS_SCALE = 0.04;
@@ -141,6 +144,45 @@ const VECTOR_ARCHETYPE_AFFINITIES = [
       "liminalArchitect",
       "dialecticalSpirit",
       "integralPhilosopher",
+    ],
+    weight: 1.0,
+  },
+  // comedicEdge — sardonic precision. Added 2026-12-02: before this, nothing in
+  // the whole evolution system could ever favor these voices, because humor had
+  // no vector of its own.
+  {
+    vector: "comedicEdge",
+    archetypes: [
+      "trickster",
+      "absurdist",
+      "ecstaticRebel",
+      "brutalist",
+      "chaoticPoet",
+    ],
+    weight: 1.0,
+  },
+  // aestheticSense — making and seeing
+  {
+    vector: "aestheticSense",
+    archetypes: [
+      "inventor",
+      "surrealist",
+      "romanticPoet",
+      "renaissancePoet",
+      "anarchistStoryteller",
+      "chaoticPoet",
+    ],
+    weight: 1.0,
+  },
+  // adversarialNerve — appetite for friction
+  {
+    vector: "adversarialNerve",
+    archetypes: [
+      "warriorSage",
+      "strategist",
+      "darkScholar",
+      "peoplesHistorian",
+      "kafkaesque",
     ],
     weight: 1.0,
   },

@@ -92,7 +92,7 @@ export const TERM_REGISTRY = {
   "evolution vectors": {
     what: "Nine internal numbers in Pneuma's state that shift slightly after every message based on what kind of conversation just happened. They control how Pneuma tends to show up — how mythic, how casual, how emotionally attuned.",
     inPneuma:
-      "The 9 vectors (mythicDepth, casualGrounding, analyticClarity, emotionalResonance, numinousDrift, presence, intuitionSensitivity, humility, emergentAwareness) live in pneuma_state.json. The evolve() function in state.js nudges them every message. They feed directly into tone weight selection — higher mythicDepth makes oracular mode more likely.",
+      "The 12 vectors (mythicDepth, casualGrounding, analyticClarity, emotionalResonance, numinousDrift, presence, intuitionSensitivity, humility, emergentAwareness) live in pneuma_state.json. The evolve() function in state.js nudges them every message. They feed directly into tone weight selection — higher mythicDepth makes oracular mode more likely.",
   },
   "baseline targets": {
     what: "The resting position each evolution vector decays toward after every message. Without baseline targets, a single intense conversation could lock Pneuma into one mode forever.",

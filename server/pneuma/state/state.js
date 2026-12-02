@@ -53,6 +53,14 @@ const defaultState = {
     emotionalResonance: 0.5,
     numinousDrift: 0.2,
     emergentAwareness: 0.2, // Meta-awareness: recognizes internal state shifts
+    // Added 2026-12-02. Before these, `philo` appeared in 6 of the 7 drifting
+    // baselines and `humor` in none — it was folded into casualGrounding at half
+    // weight, a dial that means relaxed, not funny. So Pneuma drifted
+    // philosophical no matter what the conversation actually was, and the
+    // trickster/absurdist/surrealist half of the library could never gain ground.
+    comedicEdge: 0.3, // sardonic precision — Carlin, Pryor, Hicks
+    aestheticSense: 0.4, // making and seeing — da Vinci, surrealists, poets
+    adversarialNerve: 0.3, // appetite for friction — Musashi, Sun Tzu, Zinn
   },
 
   // Tone weights (for selection)
@@ -103,6 +111,9 @@ const defaultState = {
       emergentAwareness: 0.2,
       intuitionSensitivity: 0.4,
       humility: 0.5,
+      comedicEdge: 0.3,
+      aestheticSense: 0.4,
+      adversarialNerve: 0.3,
     },
   },
 
@@ -236,6 +247,17 @@ export function evolve(state, message, intentScores = {}) {
   if (intentScores.humor > 0.3) {
     v.casualGrounding = nudge(v.casualGrounding, 0.85, baseRate);
     v.mythicDepth = nudge(v.mythicDepth, 0.15, baseRate);
+    v.comedicEdge = nudge(v.comedicEdge || 0.3, 0.8, baseRate);
+  }
+
+  // The three dimensions added 2026-12-02. Each gets a DIRECT path from its own
+  // intent, the way philosophical and numinous always had.
+  if (intentScores.art > 0.3) {
+    v.aestheticSense = nudge(v.aestheticSense || 0.4, 0.8, baseRate);
+  }
+  if (intentScores.conflict > 0.3) {
+    v.adversarialNerve = nudge(v.adversarialNerve || 0.3, 0.75, baseRate);
+    v.comedicEdge = nudge(v.comedicEdge || 0.3, 0.5, baseRate * 0.5);
   }
 
   // intuitionSensitivity and humility were declared in defaultState but never
@@ -269,6 +291,9 @@ export function evolve(state, message, intentScores = {}) {
   v.numinousDrift = clamp(v.numinousDrift, 0.0, 0.6);
   v.emotionalResonance = clamp(v.emotionalResonance, 0.2, 0.8);
   v.analyticClarity = clamp(v.analyticClarity, 0.3, 0.8);
+  v.comedicEdge = clamp(v.comedicEdge ?? 0.3, 0.1, 0.8);
+  v.aestheticSense = clamp(v.aestheticSense ?? 0.4, 0.1, 0.9);
+  v.adversarialNerve = clamp(v.adversarialNerve ?? 0.3, 0.1, 0.8);
 
   // ============================================================
   // EMERGENT AWARENESS TRIGGERS
@@ -382,6 +407,9 @@ const BASELINE_ORIGIN = {
   emergentAwareness: 0.2,
   intuitionSensitivity: 0.4,
   humility: 0.5,
+  comedicEdge: 0.3,
+  aestheticSense: 0.4,
+  adversarialNerve: 0.3,
 };
 const BASELINE_DRIFT_RATE = 0.005;
 const BASELINE_MAX_DRIFT = 0.2;
@@ -435,6 +463,15 @@ export function updateBaselineFromPatterns(state, patterns) {
   );
   driftTarget("humility", confusion * 0.5 - philo * 0.1);
   driftTarget("emergentAwareness", paradox * 0.5 + confusion * 0.3);
+
+  // Direct paths, so wit and making and friction can actually accumulate.
+  // `humor` is used at full weight here, not the 0.5 it gets inside `casual`.
+  const humor = patterns.humor || 0;
+  const art = patterns.art || 0;
+  const conflict = patterns.conflict || 0;
+  driftTarget("comedicEdge", humor * 0.9 + conflict * 0.2 - numinous * 0.2);
+  driftTarget("aestheticSense", art * 0.9 + paradox * 0.2);
+  driftTarget("adversarialNerve", conflict * 0.8 + humor * 0.2 - emotional * 0.2);
 
   console.log(
     "[State] Baseline drift applied:",
