@@ -966,6 +966,25 @@ on stdin: a violating file reported the boundary with file, line, import, rule, 
 fix; a clean file was silent; a `.md` file was silent; a file in a project with no rules was
 silent. All four exited 0.
 
+
+### The two rules added 2026-12-02
+
+**Map the Blast Radius Before You Edit.** Four questions before touching
+anything: who calls this, what are its siblings, who reads what it writes, what
+documents it — then re-check the same list afterwards. Came from a real failure:
+`saveEmbedding()` had no test-session guard while its sibling
+`saveCurrentConversation()` did, so every end-to-end run wrote junk into the
+semantic memory those same tests then searched. One guard existed; nobody asked
+what else writes.
+
+**Isolation must cover every write path.** When anything separates real data from
+test data — a session prefix, an env flag, a table suffix — every writer to every
+store has to honour it. One unguarded writer makes the scheme decorative.
+
+Neither is automated. `arch_validate.py` answers "did this import break the
+architecture"; it cannot answer "what did I forget to update". That gap is
+currently filled by discipline, which is the honest status.
+
 <a name="19"></a>
 ## 1.9 Known limitations
 
