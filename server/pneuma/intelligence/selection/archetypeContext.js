@@ -566,12 +566,40 @@ AVAILABLE ON-DEMAND ARCHETYPES (by domain):
     const collision = detectCollisions(finalCoreBase);
 
     if (collision.hasCollision) {
+      // The base 5 are the same on every message, so sorting by tension alone
+      // always surfaced the same primary pair — measured: idealistPhilosopher x
+      // curiousPhysicist (Kastrup vs Feynman) on every single message, mystic-seat
+      // rotation included. That caps dialectical novelty by construction: the same
+      // two minds cannot keep reaching a third position.
+      //
+      // Second sort key: prefer a pair containing at least one archetype that is
+      // NOT part of the always-on base — an intent-driven addition, the semantic
+      // match, the trickster roll, or a shadow. Those vary per message, so the
+      // collision does too. Tension still wins first; this only breaks ties
+      // between pairs of equal tension. If no varying pair exists, the base pair
+      // is still chosen, so there is always a collision.
+      const _baseSet = new Set(
+        finalCoreBase.slice(0, CORE_BASE_ARCHETYPES.length),
+      );
+      const _varies = (p) => p.archetypes.some((a) => !_baseSet.has(a));
+
+      // Scored, not sorted by tension alone. A pure tension sort is what produced
+      // the same primary pair on every message: the base pair is HIGH, and an
+      // added archetype only ever reaches MEDIUM against the base, so the base
+      // always won.
+      //
+      // VARIETY_BONUS 1.5 is chosen deliberately: it lets a MEDIUM varying pair
+      // (1 + 1.5 = 2.5) outrank a HIGH base pair (2), but LOW pairs are already
+      // filtered out above, so the weakest collision that can ever win is medium.
+      // A HIGH varying pair (3.5) still beats everything. With no varying pair in
+      // the pool, the base pair wins as before — there is always a collision.
+      const order = { high: 2, medium: 1 };
+      const VARIETY_BONUS = 1.5;
+      const _pairScore = (p) => (order[p.tension] || 0) + (_varies(p) ? VARIETY_BONUS : 0);
+
       const activePairs = collision.pairs
         .filter((p) => p.tension === "high" || p.tension === "medium")
-        .sort((a, b) => {
-          const order = { high: 2, medium: 1 };
-          return (order[b.tension] || 0) - (order[a.tension] || 0);
-        })
+        .sort((a, b) => _pairScore(b) - _pairScore(a))
         .slice(0, 4);
 
       if (activePairs.length > 0) {
