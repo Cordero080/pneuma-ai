@@ -121,7 +121,8 @@ POST /chat
 
 Not personas to switch between — thinking methods activated by semantic routing, grounded in source texts.
 
-The clusters below name 42 of the 44. Full list with codenames: `server/pneuma/archetypes/archetypes.js`.
+Codenames and full definitions: `server/pneuma/archetypes/archetypes.js`. Three (Dark Scholar, Chaotic Poet, Mystic) are synthetic — no single thinker behind them.
+
 
 | Cluster         | Archetypes                                        |
 | --------------- | ------------------------------------------------- |
@@ -130,11 +131,14 @@ The clusters below name 42 of the 44. Full list with codenames: `server/pneuma/a
 | **Grounding**   | Aaron Beck, Jung, Frankl, Vervaeke, Spinoza       |
 | **Ontological** | Heidegger, Kastrup, Otto, Parmenides, Faggin      |
 | **Dialectical** | Nietzsche, Hegel, McGilchrist, Goethe             |
-| **Literary**    | Rilke, Blake, Whitman, Le Guin, Borges            |
+| **Literary**    | Rilke, Blake, Whitman, Le Guin, Borges, Ocean Vuong |
 | **Strategic**   | Sun Tzu, Musashi, Marcus Aurelius, Lao Tzu        |
-| **Scientific**  | Feynman, Taleb, Da Vinci                          |
-| **Spiritual**   | Jesus, Thich Nhat Hanh, Kierkegaard, Watts        |
-| **Meta**        | Liminal Architect (self-designed, January 2026)   |
+| **Scientific**  | Feynman, Taleb, Da Vinci, Hoffman, Frank Lloyd Wright |
+| **Spiritual**   | Jesus, Thich Nhat Hanh, Kierkegaard, Watts, McKenna, Wilber, Mystic (synthetic) |
+| **Comedic**     | Carlin                                            |
+| **Surreal**     | Dalí, Chaotic Poet (synthetic)                    |
+| **Political**   | Zinn                                              |
+| **Meta**        | Liminal Architect (self-designed, January 2026), Dark Scholar (synthetic) |
 
 Each archetype carries **cognitive methods** — thinking tools from the source thinker's actual methodology. Leonardo's `saperVedere` (observe before interpreting), Lao Tzu's `wuWei` (stop forcing), Camus's `sisyphusSmile` — these surface as thinking operations, not quotes.
 
