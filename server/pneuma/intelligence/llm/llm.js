@@ -575,7 +575,7 @@ Do NOT ask the user what they want or need before answering — that is deflecti
       const memoryText = `User: ${message}\nPneuma: ${
         parsed.answer || parsed.insight
       }`;
-      saveEmbedding(memoryText).catch((err) =>
+      saveEmbedding(memoryText, { sessionId: requestMeta.sessionId }).catch((err) =>
         console.error("[Memory] Save failed:", err),
       );
 

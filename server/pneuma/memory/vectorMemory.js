@@ -76,6 +76,18 @@ export function cosineSimilarity(vecA, vecB) {
 export async function saveEmbedding(text, metadata = {}) {
   if (!text || text.length < 10) return;
 
+  // Don't let test traffic into semantic memory. conversationHistory.js already
+  // keeps "smoke-"/"eval_" sessions out of conversations.json via isTestSession(),
+  // but saveEmbedding had no equivalent guard — so every end-to-end run quietly
+  // seeded the vector store that those same runs later search, and the junk then
+  // showed up in real recall. Caller passes metadata.sessionId.
+  if (
+    typeof metadata.sessionId === "string" &&
+    /^(smoke-|eval_|conv-smoketest-)/.test(metadata.sessionId)
+  ) {
+    return;
+  }
+
   const embedding = await getEmbedding(text);
   if (!embedding) return;
 
