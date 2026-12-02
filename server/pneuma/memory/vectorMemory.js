@@ -145,13 +145,30 @@ export async function retrieveMemories(query, limit = 5) {
       ])
       .toArray();
 
-    return results
+    const hits = results
       .filter((r) => r.score > 0.35)
       .map((r) => ({
         text: r.text,
         score: r.score,
         timestamp: r.metadata?.timestamp,
       }));
+
+    // An Atlas index that is missing, still building, or misconfigured does NOT
+    // throw — $vectorSearch just returns an empty array. The catch below only
+    // fires on an exception, so for as long as that was the only fallback path,
+    // retrieveMemories() returned [] on every call and brute force never ran.
+    // Episodic recall was dead and nothing reported it. Treat empty-with-documents
+    // as a failed index, not as "no matches".
+    if (hits.length === 0) {
+      const total = await db.collection(COLLECTION).countDocuments();
+      if (total > 0) {
+        console.warn(
+          `[VectorMemory] $vectorSearch returned 0 of ${total} documents — index "vectorIndex" is not serving. Falling back to brute force.`,
+        );
+        return await bruteForceRetrieve(queryEmbedding, limit);
+      }
+    }
+    return hits;
   } catch (err) {
     // Index not created yet in Atlas UI — brute-force fallback
     console.warn(
@@ -205,6 +222,46 @@ function bruteForceRetrieveFromJSON(queryEmbedding, limit) {
       .slice(0, limit);
   } catch (err) {
     console.error("[VectorMemory] JSON retrieval failed:", err.message);
+    return [];
+  }
+}
+
+// ROLE: Returns the most RECENT memories, newest first — no query, no similarity.
+// INPUT FROM: analyzeMemoryPatterns() in dreamMode.js
+// OUTPUT TO: that caller, as [{ text, timestamp }]
+//
+// WHY THIS EXISTS: baseline evolution asks "which intents dominate this user's
+// history?" It used to sample via retrieveMemories() with the hardcoded query
+// "conversation themes meaning philosophy emotion curiosity depth" — which returns
+// the memories most similar to THAT phrase. The sample was skewed toward
+// philosophical and emotional exchanges before Haiku ever scored it, so casual
+// conversation was under-counted by construction and the measurement biased
+// toward the answer it then acted on. A time-ordered sample measures the
+// distribution that actually exists.
+export async function getRecentMemories(limit = 25) {
+  try {
+    const db = await getDB();
+    if (db) {
+      const docs = await db
+        .collection(COLLECTION)
+        .find({}, { projection: { text: 1, metadata: 1 } })
+        .sort({ "metadata.timestamp": -1 })
+        .limit(limit)
+        .toArray();
+      return docs.map((d) => ({ text: d.text, timestamp: d.metadata?.timestamp }));
+    }
+  } catch (err) {
+    console.warn("[VectorMemory] Recent fetch failed:", err.message);
+  }
+  // JSON fallback — same shape, same ordering.
+  try {
+    if (!fs.existsSync(VECTOR_MEMORY_FILE)) return [];
+    const docs = JSON.parse(fs.readFileSync(VECTOR_MEMORY_FILE, "utf8"));
+    return docs
+      .slice(-limit)
+      .reverse()
+      .map((d) => ({ text: d.text, timestamp: d.metadata?.timestamp }));
+  } catch {
     return [];
   }
 }

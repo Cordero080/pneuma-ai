@@ -12,7 +12,7 @@
 // Exit code 0 = all assertions passed. Exit 1 = something broke (details above).
 
 const BASE = process.env.SMOKE_URL || "http://localhost:3001";
-const marker = `SMOKE-${Date.now()}`; // unique tag so we can find this run's conversation
+const marker = `SMOKE-${Date.now()}`; // also used to purge the embeddings this run creates // unique tag so we can find this run's conversation
 // NOTE: deliberately NOT prefixed "smoke-". isTestSession() in
 // conversationHistory.js matches /^(smoke-|eval_)/ and makes
 // saveCurrentConversation() return early, so a "smoke-" session is never written

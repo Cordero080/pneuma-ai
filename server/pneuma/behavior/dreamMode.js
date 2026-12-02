@@ -6,7 +6,7 @@
 
 import fs from "fs";
 import Anthropic from "@anthropic-ai/sdk";
-import { retrieveMemories } from "../memory/vectorMemory.js";
+import { retrieveMemories, getRecentMemories } from "../memory/vectorMemory.js";
 import {
   getMomentumStats,
   getTopArchetypes,
@@ -646,10 +646,11 @@ let lastBaselineEvolutionTime = loadState().lastBaselineEvolutionTime ?? 0;
 // [7] analyzeMemoryPatterns — retrieves 25 broad memories, asks Haiku to score all 10 intent categories.
 //     Waits for: retrieveMemories() (MongoDB), Anthropic Haiku API.
 export async function analyzeMemoryPatterns() {
-  const memories = await retrieveMemories(
-    "conversation themes meaning philosophy emotion curiosity depth",
-    25,
-  );
+  // Chronological, not similarity-matched. See getRecentMemories() for why: the
+  // old query string skewed the sample toward philosophy/emotion before Haiku
+  // scored it, so the "dominant intent" it reported was partly an artifact of
+  // how the memories were fetched.
+  const memories = await getRecentMemories(25);
 
   if (memories.length < 5) {
     console.log("[Dream] Baseline evolution: not enough memories to analyze");
@@ -657,7 +658,7 @@ export async function analyzeMemoryPatterns() {
   }
 
   const memoriesText = memories
-    .map((m, i) => `${i + 1}. ${m.text.slice(0, 150)}`)
+    .map((m, i) => `${i + 1}. ${m.text.slice(0, 400)}`)
     .join("\n");
 
   const prompt = `You are analyzing a set of conversation memories to identify dominant intent patterns.
